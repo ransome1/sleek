@@ -11,6 +11,7 @@ import {
   TodoData,
   TodoObject,
 } from "@sleek-types";
+import { keepIfEqual } from "./Shared";
 
 const { ipcRenderer } = window.api;
 
@@ -18,6 +19,7 @@ interface IpcComponentProps {
   setHeaders: React.Dispatch<React.SetStateAction<HeadersObject | null>>;
   setAttributes: React.Dispatch<React.SetStateAction<Attributes | null>>;
   setFilters: React.Dispatch<React.SetStateAction<Filters>>;
+  setHiddenCategories: React.Dispatch<React.SetStateAction<string[]>>;
   setTodoData: React.Dispatch<React.SetStateAction<TodoData | null>>;
   setTodoObject: React.Dispatch<React.SetStateAction<TodoObject | null>>;
   setAttributeFields: React.Dispatch<React.SetStateAction<TodoObject | null>>;
@@ -30,6 +32,7 @@ const IpcComponent: React.FC<IpcComponentProps> = ({
   setHeaders,
   setAttributes,
   setFilters,
+  setHiddenCategories,
   setTodoData,
   setTodoObject,
   setAttributeFields,
@@ -46,12 +49,18 @@ const IpcComponent: React.FC<IpcComponentProps> = ({
 
   const handleRequestedData = useCallback(
     (requestedData: RequestedData | null): void => {
-      if (requestedData?.headers) setHeaders(requestedData.headers);
-      if (requestedData?.attributes) setAttributes(requestedData.attributes);
-      if (requestedData?.filters) setFilters(requestedData.filters);
-      if (requestedData?.todoData) setTodoData(requestedData.todoData);
+      if (requestedData?.headers)
+        setHeaders(keepIfEqual(requestedData.headers));
+      if (requestedData?.attributes)
+        setAttributes(keepIfEqual(requestedData.attributes));
+      if (requestedData?.filters)
+        setFilters(keepIfEqual(requestedData.filters));
+      if (requestedData?.hiddenCategories)
+        setHiddenCategories(keepIfEqual(requestedData.hiddenCategories));
+      if (requestedData?.todoData)
+        setTodoData(keepIfEqual(requestedData.todoData));
     },
-    [setHeaders, setAttributes, setFilters, setTodoData],
+    [setHeaders, setAttributes, setFilters, setHiddenCategories, setTodoData],
   );
 
   const handleUpdateAttributeFields = useCallback(

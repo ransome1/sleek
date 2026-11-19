@@ -55,6 +55,9 @@ const App = (): JSX.Element => {
   );
   const [headers, setHeaders] = useState<HeadersObject | null>(null);
   const [filters, setFilters] = useState<Filters>({} as Filters);
+  const [hiddenCategories, setHiddenCategories] = useState<string[]>(
+    () => (store.getFilters("hiddenCategories") as string[]) ?? [],
+  );
   const [attributes, setAttributes] = useState<Attributes | null>(null);
   const [isSettingsOpen, setIsSettingsOpen] = useState<boolean>(false);
   const [contextMenu, setContextMenu] = useState<ContextMenuType | null>(null);
@@ -98,6 +101,7 @@ const App = (): JSX.Element => {
         setHeaders={setHeaders}
         setAttributes={setAttributes}
         setFilters={setFilters}
+        setHiddenCategories={setHiddenCategories}
         setTodoData={setTodoData}
         setTodoObject={setTodoObject}
         setAttributeFields={setAttributeFields}
@@ -133,6 +137,7 @@ const App = (): JSX.Element => {
                 settings={settings}
                 attributes={attributes}
                 filters={filters}
+                hiddenCategories={hiddenCategories}
                 searchFieldRef={searchFieldRef}
                 setContextMenu={setContextMenu}
                 setPromptItem={setPromptItem}

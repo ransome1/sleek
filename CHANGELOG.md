@@ -4,11 +4,18 @@ All notable changes to sleek will be documented in this file. The format is base
 
 ## [Unreleased]
 
-## [2.1.2] - 2026-11-17
+## [2.1.2]
 
 ### Fixed
 
 - Fixed a memory leak where IPC event listeners piled up in the renderer, which caused a `MaxListenersExceededWarning` and repeated handler calls after changing filters or settings many times.
+- Fixed an issue where an active search was no longer applied to the results after clicking a filter in the drawer or hiding or showing an attribute category.
+- Fixed the drawer slowing down while moving the mouse over attributes. Hovering over an attribute no longer redraws the whole drawer.
+- Fixed the todo list and drawer being redrawn when moving or resizing the window or dragging the drawer's edge.
+
+### Enhanced
+
+- Completing a todo or changing a filter now redraws the todo list and drawer once instead of twice.
 
 ## [2.1.1] - 2026-10-18
 

@@ -27,6 +27,7 @@ export interface RequestedData {
   attributes: Attributes;
   filters: Filters;
   headers: HeadersObject;
+  hiddenCategories: string[];
   todoData: TodoData;
 }
 

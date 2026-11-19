@@ -1,8 +1,15 @@
-import { expect, describe, it } from "vitest";
+import { expect, describe, it, beforeEach, vi } from "vitest";
 import { DateTime, Settings as LuxonSettings, WeekdayNumbers } from "luxon";
-import { attributeDisplayValue, friendlyDate } from "./Shared";
-import { SettingStore } from "@sleek-types";
+import {
+  attributeDisplayValue,
+  friendlyDate,
+  HandleFilterSelect,
+  keepIfEqual,
+} from "./Shared";
+import { Filters, SettingStore } from "@sleek-types";
 import { i18n } from "./Settings/LanguageSelector";
+
+const { store } = window.api;
 
 // Mock translation function
 // @ts-expect-error We're not gonna get into this...
@@ -15,6 +22,61 @@ const mockSettings: SettingStore = {
   language: "en",
   weekStart: 1, // Monday
 };
+
+describe("keepIfEqual", () => {
+  it("should keep the previous reference when content is equal", () => {
+    const previous = { a: [1, 2] };
+    const result = keepIfEqual({ a: [1, 2] })(previous);
+    expect(result).toBe(previous);
+  });
+
+  it("should return the next value when content differs", () => {
+    const previous = { a: [1, 2] };
+    const next = { a: [1, 3] };
+    expect(keepIfEqual(next)(previous)).toBe(next);
+  });
+
+  it("should accept a null previous value", () => {
+    const next = ["contexts"];
+    expect(keepIfEqual(next)(null)).toBe(next);
+    expect(keepIfEqual(next)(undefined)).toBe(next);
+  });
+});
+
+describe("HandleFilterSelect", () => {
+  beforeEach(() => {
+    vi.mocked(store.setFilters).mockClear();
+  });
+
+  it("should not mutate the passed filters object or its arrays", () => {
+    const filters = {
+      contexts: [{ value: ["@home"], exclude: false, groupedName: null }],
+    } as Filters;
+    const snapshot = structuredClone(filters);
+    const filtersArray = filters.contexts;
+
+    HandleFilterSelect("projects", ["+work"], filters, false, null);
+
+    expect(filters).toEqual(snapshot);
+    expect(filters.contexts).toBe(filtersArray);
+    expect(store.setFilters).toHaveBeenCalledWith("attributes", {
+      ...snapshot,
+      projects: [{ value: ["+work"], exclude: false, groupedName: null }],
+    });
+  });
+
+  it("should remove an existing filter without mutating the input", () => {
+    const filters = {
+      contexts: [{ value: ["@home"], exclude: false, groupedName: null }],
+    } as Filters;
+    const snapshot = structuredClone(filters);
+
+    HandleFilterSelect("contexts", ["@home"], filters, false, null);
+
+    expect(filters).toEqual(snapshot);
+    expect(store.setFilters).toHaveBeenCalledWith("attributes", {});
+  });
+});
 
 describe("attributeDisplayValue", () => {
   it.each(["projects", "contexts"] as const)(

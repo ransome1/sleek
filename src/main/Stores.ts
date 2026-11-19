@@ -184,6 +184,26 @@ const rerenderDefinition = {
   showAttributesFromHiddenTodosInDrawer: true,
 };
 
+const silentSettingKeys = {
+  windowDimensions: true,
+  windowPosition: true,
+  windowMaximized: true,
+  drawerWidth: true,
+};
+
+function isOnlySilentSettingChange(oldValue, newValue) {
+  const keys = new Set([...Object.keys(oldValue), ...Object.keys(newValue)]);
+  let hasChanges = false;
+
+  for (const key of keys) {
+    if (JSON.stringify(newValue[key]) !== JSON.stringify(oldValue[key])) {
+      if (!silentSettingKeys[key]) return false;
+      hasChanges = true;
+    }
+  }
+  return hasChanges;
+}
+
 function findChanges(oldValue, newValue) {
   const differences = {};
 
@@ -226,10 +246,6 @@ function getFiltersStore(): Store {
           filters.set("hiddenCategories", []);
         },
       },
-    });
-
-    _filtersStore.onDidAnyChange(() => {
-      dataRequest("");
     });
   }
   return _filtersStore;
@@ -290,7 +306,9 @@ SettingsStore.onDidAnyChange((newValue, oldValue) => {
   try {
     if (mainWindow && mainWindow.webContents) {
       findChanges(oldValue, newValue);
-      mainWindow.webContents.send("settingsChanged", newValue);
+      if (!isOnlySilentSettingChange(oldValue, newValue)) {
+        mainWindow.webContents.send("settingsChanged", newValue);
+      }
     } else {
       console.warn("The window is not available, skipping setting change.");
     }

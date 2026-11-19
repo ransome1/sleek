@@ -27,6 +27,7 @@ interface DrawerComponentProps {
   settings: SettingStore;
   attributes: Attributes | null;
   filters: Filters;
+  hiddenCategories: string[];
   searchFieldRef: React.RefObject<HTMLInputElement | null>;
   setContextMenu: React.Dispatch<React.SetStateAction<ContextMenu | null>>;
   setPromptItem: React.Dispatch<React.SetStateAction<PromptItem | null>>;
@@ -38,6 +39,7 @@ const DrawerComponent: React.FC<DrawerComponentProps> = memo(
     settings,
     attributes,
     filters,
+    hiddenCategories,
     searchFieldRef,
     setContextMenu,
     setPromptItem,
@@ -47,19 +49,10 @@ const DrawerComponent: React.FC<DrawerComponentProps> = memo(
     const [drawerWidth, setDrawerWidth] = useState<number>(
       store.getConfig("drawerWidth") || 500,
     );
-    const [hiddenCategories, setHiddenCategories] = useState<string[]>(
-      () => (store.getFilters("hiddenCategories") as string[]) ?? [],
-    );
     const containerRef = useRef<HTMLDivElement | null>(null);
     const startXRef = useRef<number>(0);
 
     const { t } = useTranslation();
-
-    // Sync hiddenCategories from store when filters change
-    useEffect(() => {
-      const updated = (store.getFilters("hiddenCategories") as string[]) ?? [];
-      setHiddenCategories(updated);
-    }, [filters]);
 
     const handleTabChange = (
       _event: React.ChangeEvent<unknown>,
@@ -160,6 +153,7 @@ const DrawerComponent: React.FC<DrawerComponentProps> = memo(
             settings={settings}
             attributes={attributes}
             filters={filters}
+            hiddenCategories={hiddenCategories}
             setContextMenu={setContextMenu}
             setPromptItem={setPromptItem}
             onNotification={onNotification}

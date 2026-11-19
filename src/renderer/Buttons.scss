@@ -128,6 +128,17 @@ button {
       margin-top: 0.15em;
       font-size: inherit;
     }
+    .badge-hide-icon {
+      display: none;
+    }
+  }
+  &:hover .MuiBadge-badge {
+    .badge-count {
+      display: none;
+    }
+    .badge-hide-icon {
+      display: inline-block;
+    }
   }
   &.excluded {
     .overlay {
