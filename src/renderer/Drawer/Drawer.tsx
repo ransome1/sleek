@@ -13,13 +13,7 @@ import DrawerFilters from "./Filters";
 import { handleReset } from "../Shared";
 import { useTranslation } from "react-i18next";
 import "./Drawer.scss";
-import {
-  Attributes,
-  Filters,
-  SettingStore,
-  ContextMenu,
-  PromptItem,
-} from "@sleek-types";
+import { Attributes, Filters, SettingStore, ContextMenu } from "@sleek-types";
 
 const { store } = window.api;
 
@@ -30,7 +24,6 @@ interface DrawerComponentProps {
   hiddenCategories: string[];
   searchFieldRef: React.RefObject<HTMLInputElement | null>;
   setContextMenu: React.Dispatch<React.SetStateAction<ContextMenu | null>>;
-  setPromptItem: React.Dispatch<React.SetStateAction<PromptItem | null>>;
   onNotification: React.Dispatch<SnackbarAction>;
 }
 
@@ -42,7 +35,6 @@ const DrawerComponent: React.FC<DrawerComponentProps> = memo(
     hiddenCategories,
     searchFieldRef,
     setContextMenu,
-    setPromptItem,
     onNotification,
   }) => {
     const [activeTab, setActiveTab] = useState<string>("attributes");
@@ -155,7 +147,6 @@ const DrawerComponent: React.FC<DrawerComponentProps> = memo(
             filters={filters}
             hiddenCategories={hiddenCategories}
             setContextMenu={setContextMenu}
-            setPromptItem={setPromptItem}
             onNotification={onNotification}
           />
         )}

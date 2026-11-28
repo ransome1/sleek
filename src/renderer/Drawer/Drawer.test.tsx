@@ -22,7 +22,6 @@ describe("Drawer", () => {
       attributes: null,
       searchFieldRef: { current: null },
       setContextMenu: vi.fn(),
-      setPromptItem: vi.fn(),
       onNotification: vi.fn(),
     };
 

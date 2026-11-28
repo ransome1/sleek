@@ -10,6 +10,7 @@ import { useTranslation } from "react-i18next";
 import { SnackbarAction } from "@sleek-types";
 import { useAttributeContextMenu } from "../Shared/useAttributeContextMenu";
 import { useRowContextMenu } from "../Shared/useRowContextMenu";
+import { escapeHtml } from "../Shared/escapeHtml";
 
 import RendererComponent from "./Renderer";
 import { HandleFilterSelect, IsSelected } from "../Shared";
@@ -56,7 +57,6 @@ const Row: React.FC<RowProps> = memo(
       });
     const { handleRowContextMenu } = useRowContextMenu({
       setContextMenu,
-      setPromptItem,
       t,
       ipcRenderer,
     });
@@ -144,7 +144,7 @@ const Row: React.FC<RowProps> = memo(
         setPromptItem({
           id: "delete",
           headline: t("prompt.delete.headline"),
-          text: `${t("prompt.delete.text")}: <code>${todoObject.string}</code>`,
+          text: `${t("prompt.delete.text")}: <code>${escapeHtml(todoObject.string)}</code>`,
           button1: t("delete"),
           onButton1: handleConfirmDelete,
         });

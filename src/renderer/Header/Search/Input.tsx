@@ -102,7 +102,10 @@ const InputComponent: React.FC<InputComponentProps> = memo(
                     )}
                   </IconButton>
                 ) : (
-                  <IconButton disabled data-testid="header-search-clear-icon">
+                  <IconButton
+                    disabled
+                    data-testid="header-search-button-expand"
+                  >
                     <ExpandMoreIcon style={{ color: "gray" }} />
                   </IconButton>
                 )}
@@ -131,7 +134,7 @@ const InputComponent: React.FC<InputComponentProps> = memo(
                       "https://github.com/ransome1/sleek/wiki/Filter-Expressions-for-Advanced-Search",
                     )
                   }
-                  data-testid="header-search-clear-icon"
+                  data-testid="header-search-button-help"
                 >
                   <HelpOutlineOutlinedIcon />
                 </IconButton>
@@ -139,7 +142,7 @@ const InputComponent: React.FC<InputComponentProps> = memo(
                   <IconButton
                     tabIndex={0}
                     onClick={() => setSearchString("")}
-                    data-testid="header-search-clear-icon"
+                    data-testid="header-search-button-clear"
                   >
                     <ClearIcon />
                   </IconButton>

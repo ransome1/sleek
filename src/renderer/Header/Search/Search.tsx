@@ -11,6 +11,7 @@ import {
   SettingStore,
 } from "@sleek-types";
 import { FilterOptionsState } from "@mui/material";
+import { escapeHtml } from "../../Shared/escapeHtml";
 
 const { ipcRenderer, store } = window.api;
 
@@ -133,7 +134,7 @@ const SearchComponent: React.FC<SearchComponentProps> = memo(
       if (inputValue !== "" && !isExisting) {
         filtered.push({
           inputValue,
-          title: `${t("search.filters.create")}: <code>${inputValue}</code>`,
+          title: `${t("search.filters.create")}: <code>${escapeHtml(inputValue)}</code>`,
         });
       }
       return filtered;

@@ -214,8 +214,12 @@ function findChanges(oldValue, newValue) {
         newValue: newValue[key],
       };
       if (rerenderDefinition[key]) {
-        const requestedData = dataRequest(searchString);
-        mainWindow!.webContents.send("requestData", requestedData);
+        try {
+          const requestedData = dataRequest(searchString);
+          mainWindow!.webContents.send("requestData", requestedData);
+        } catch (error) {
+          if (error instanceof Error) HandleError(error);
+        }
         return false;
       }
     }
@@ -256,13 +260,16 @@ export const FiltersStore = {
   set: (key: string, value: unknown) => getFiltersStore().set(key, value),
 };
 
-let _colorsStore: Store | null = null;
+type ColorsStoreData = { colors: typeof colorsData };
 
-function getColorsStore(): Store {
+let _colorsStore: Store<ColorsStoreData> | null = null;
+
+function getColorsStore(): Store<ColorsStoreData> {
   if (!_colorsStore) {
-    _colorsStore = new Store({
+    _colorsStore = new Store<ColorsStoreData>({
       cwd: userDataDirectory,
       name: "colors",
+      defaults: { colors: colorsData },
       migrations: {
         "2.0.26-rc.1": (colors) => {
           console.log("Creating colors store → 2.0.26");

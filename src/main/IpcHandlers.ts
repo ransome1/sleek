@@ -1,4 +1,4 @@
-import { ipcMain, IpcMainEvent, shell, clipboard } from "electron";
+import { app, ipcMain, IpcMainEvent, shell, clipboard } from "electron";
 import { changeCompleteState } from "./DataRequest/ChangeCompleteState";
 import {
   SettingsStore,
@@ -346,6 +346,10 @@ function handleRevealInFileManager(_: IpcMainEvent, filePath: string): void {
   }
 }
 
+function handleAppGetVersion(event: IpcMainEvent): void {
+  event.returnValue = app.getVersion();
+}
+
 // ─── Handler registry ────────────────────────────────────────────────────
 
 function handleToggleTodoComplete(
@@ -370,6 +374,10 @@ export const ipcHandlers: IpcHandlerEntry[] = [
   {
     channel: "toggleTodoComplete",
     handler: handleToggleTodoComplete,
+  },
+  {
+    channel: "appGetVersion",
+    handler: handleAppGetVersion,
   },
   {
     channel: "storeGetConfig",

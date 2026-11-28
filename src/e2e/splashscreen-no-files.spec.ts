@@ -118,9 +118,7 @@ test.describe("Splash Screen - No Files State", () => {
     await page.keyboard.press("Control+Enter");
 
     // Verify no todo creation dialog appears
-    await expect(
-      page.locator("[data-testid='dialog-create-todo']"),
-    ).not.toBeVisible();
+    await expect(page.locator("#DialogComponent")).not.toBeVisible();
 
     // Verify splash screen is still visible
     await expect(page.locator("#splashScreen")).toBeVisible();
@@ -158,7 +156,7 @@ test.describe("Splash Screen - No Files State", () => {
 
     // Verify left sidebar is not rendered
     await expect(
-      page.locator("[data-testid='drawer-content']"),
+      page.locator("[data-testid='drawer-tab-attributes']"),
     ).not.toBeVisible();
   });
 
@@ -174,6 +172,8 @@ test.describe("Splash Screen - No Files State", () => {
     ).not.toBeVisible();
 
     // Verify file tabs are not visible
-    await expect(page.locator("[data-testid='file-tabs']")).not.toBeVisible();
+    await expect(
+      page.locator("[data-testid^='header-filetabs-tab-']"),
+    ).not.toBeVisible();
   });
 });

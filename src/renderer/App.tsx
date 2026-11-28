@@ -62,7 +62,6 @@ const App = (): JSX.Element => {
   const [isSettingsOpen, setIsSettingsOpen] = useState<boolean>(false);
   const [contextMenu, setContextMenu] = useState<ContextMenuType | null>(null);
   const [promptItem, setPromptItem] = useState<PromptItem | null>(null);
-  const [triggerArchiving] = useState<boolean>(false);
   const [welcomeScreenShown, setWelcomeScreenShown] = useState<boolean>(
     settings.welcomeScreenShown ?? false,
   );
@@ -109,7 +108,7 @@ const App = (): JSX.Element => {
         setSettings={setSettings}
         setIsSettingsOpen={setIsSettingsOpen}
       />
-      {settings.matomo && <MatomoComponent settings={settings} />}
+      <MatomoComponent settings={settings} />
       {!welcomeScreenShown && (
         <WelcomeScreen
           onComplete={(allowAnalytics: boolean) => {
@@ -140,7 +139,6 @@ const App = (): JSX.Element => {
                 hiddenCategories={hiddenCategories}
                 searchFieldRef={searchFieldRef}
                 setContextMenu={setContextMenu}
-                setPromptItem={setPromptItem}
                 onNotification={dispatchSnackbar}
               />
             )}
@@ -237,10 +235,7 @@ const App = (): JSX.Element => {
             </Alert>
           </Snackbar>
           {settings?.files?.length > 0 && (
-            <Archive
-              triggerArchiving={triggerArchiving}
-              setPromptItem={setPromptItem}
-            />
+            <Archive setPromptItem={setPromptItem} />
           )}
           {promptItem && (
             <Prompt

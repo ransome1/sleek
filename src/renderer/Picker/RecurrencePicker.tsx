@@ -28,7 +28,6 @@ const getStrictIndicator = (recurrence: string | null): boolean =>
 interface RecurrencePickerComponentProps {
   recurrence: string | null;
   handleChange: (key: string, value: string) => void;
-  open?: boolean;
   anchorEl?: HTMLElement | null;
   onClose?: () => void;
 }

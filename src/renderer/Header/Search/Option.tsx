@@ -12,6 +12,7 @@ import AddCircleIcon from "@mui/icons-material/AddCircle";
 import { useTranslation } from "react-i18next";
 import "./Option.scss";
 import { PromptItem, SearchFilter } from "@sleek-types";
+import { escapeHtml } from "../../Shared/escapeHtml";
 
 const toggleSuppress = (
   option: SearchFilter,
@@ -71,7 +72,7 @@ const OptionComponent: React.FC<OptionComponentProps> = memo(
       setPromptItem({
         id: "confirmSearchFilterDelete",
         headline: t("prompt.searchFilters.delete.headline"),
-        text: `${t("prompt.searchFilters.delete.body")} <code>${option.label}</code>`,
+        text: `${t("prompt.searchFilters.delete.body")} <code>${escapeHtml(String(option.label))}</code>`,
         button1: t("delete"),
         onButton1: () =>
           handleDeleteFilterConfirm(option, searchFilters, setSearchFilters),

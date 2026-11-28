@@ -1,6 +1,7 @@
 import { ContextMenuItem, AttributeKey, SnackbarAction } from "@sleek-types";
 import React from "react";
 import { SettingStore } from "@sleek-types";
+import { escapeHtml } from "./escapeHtml";
 
 export function createAttributeContextMenuItems(
   t: (key: string) => string,
@@ -34,7 +35,7 @@ export function createAttributeContextMenuItems(
         text:
           t("drawer.attributes.rename.description") +
           " <code>" +
-          value +
+          escapeHtml(value) +
           "</code>",
         button1: t("drawer.attributes.rename.button"),
         input: {
@@ -84,7 +85,7 @@ export function createAttributeContextMenuItems(
       text:
         t("drawer.attributes.remove.description") +
         " <code>" +
-        value +
+        escapeHtml(value) +
         "</code>",
       button1: t("remove"),
       onButton1: () => {

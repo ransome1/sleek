@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import Prompt from "./Prompt";
 
 vi.mock("react-i18next", () => ({
@@ -50,5 +50,215 @@ describe("Prompt", () => {
     expect(handleButton1).toHaveBeenCalledTimes(1);
     btn2.click();
     expect(handleButton2).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("Prompt characterization", () => {
+  const basePromptItem = {
+    headline: "Confirm",
+    text: "Continue?",
+    button1: "Yes",
+  };
+
+  it("should render HTML in text as DOM elements", () => {
+    // CHARACTERIZATION: Prompt intentionally renders caller-provided HTML via
+    // dangerouslySetInnerHTML. Callers must escape user data before building text.
+    render(
+      <Prompt
+        open
+        onClose={vi.fn()}
+        promptItem={{
+          ...basePromptItem,
+          text: "Delete <b>bold</b> <img src=x> todo",
+          onButton1: vi.fn(),
+        }}
+        setPromptItem={vi.fn()}
+        setContextMenu={vi.fn()}
+      />,
+    );
+
+    expect(document.querySelector("b")).not.toBeNull();
+    expect(document.querySelector("b")).toHaveTextContent("bold");
+    expect(document.querySelector("img")).not.toBeNull();
+  });
+
+  it("should call onButton1 with the input value when pressing Enter by default", () => {
+    const onButton1 = vi.fn();
+    const setPromptItem = vi.fn();
+    render(
+      <Prompt
+        open
+        onClose={vi.fn()}
+        promptItem={{
+          ...basePromptItem,
+          onButton1,
+          input: {
+            label: "Name",
+            defaultValue: "start",
+            validate: () => true,
+          },
+        }}
+        setPromptItem={setPromptItem}
+        setContextMenu={vi.fn()}
+      />,
+    );
+
+    fireEvent.keyDown(screen.getByRole("dialog"), { key: "Enter" });
+
+    expect(onButton1).toHaveBeenCalledWith("start");
+    expect(setPromptItem).toHaveBeenCalledWith(null);
+  });
+
+  it("should call onButton2 when Enter is pressed and enterKeyTriggersButton is 2", () => {
+    const onButton1 = vi.fn();
+    const onButton2 = vi.fn();
+    const setPromptItem = vi.fn();
+    render(
+      <Prompt
+        open
+        onClose={vi.fn()}
+        promptItem={{
+          ...basePromptItem,
+          button2: "No",
+          onButton1,
+          onButton2,
+          enterKeyTriggersButton: 2,
+        }}
+        setPromptItem={setPromptItem}
+        setContextMenu={vi.fn()}
+      />,
+    );
+
+    fireEvent.keyDown(screen.getByRole("dialog"), { key: "Enter" });
+
+    expect(onButton2).toHaveBeenCalledTimes(1);
+    expect(onButton1).not.toHaveBeenCalled();
+    expect(setPromptItem).toHaveBeenCalledWith(null);
+  });
+
+  it("should do nothing on Enter when enterKeyTriggersButton is 2 but onButton2 is missing", () => {
+    // CHARACTERIZATION: records current behavior; the handler is missing, so Enter returns early
+    const onButton1 = vi.fn();
+    const onClose = vi.fn();
+    const setPromptItem = vi.fn();
+    render(
+      <Prompt
+        open
+        onClose={onClose}
+        promptItem={{
+          ...basePromptItem,
+          onButton1,
+          enterKeyTriggersButton: 2,
+        }}
+        setPromptItem={setPromptItem}
+        setContextMenu={vi.fn()}
+      />,
+    );
+
+    fireEvent.keyDown(screen.getByRole("dialog"), { key: "Enter" });
+
+    expect(onButton1).not.toHaveBeenCalled();
+    expect(onClose).not.toHaveBeenCalled();
+    expect(setPromptItem).not.toHaveBeenCalled();
+  });
+
+  it("should treat the Return key the same as Enter", () => {
+    // CHARACTERIZATION: records current behavior; suspected bug, to be fixed in a later phase
+    // "Return" is not a standard KeyboardEvent.key value, so this branch is suspected dead code.
+    const onButton1 = vi.fn();
+    const setPromptItem = vi.fn();
+    render(
+      <Prompt
+        open
+        onClose={vi.fn()}
+        promptItem={{ ...basePromptItem, onButton1 }}
+        setPromptItem={setPromptItem}
+        setContextMenu={vi.fn()}
+      />,
+    );
+
+    fireEvent.keyDown(screen.getByRole("dialog"), { key: "Return" });
+
+    expect(onButton1).toHaveBeenCalledTimes(1);
+    expect(setPromptItem).toHaveBeenCalledWith(null);
+  });
+
+  it("should pass typed input to onButton1 when clicking the button", () => {
+    const onButton1 = vi.fn();
+    const setPromptItem = vi.fn();
+    render(
+      <Prompt
+        open
+        onClose={vi.fn()}
+        promptItem={{
+          ...basePromptItem,
+          onButton1,
+          input: {
+            label: "Name",
+            validate: () => true,
+          },
+        }}
+        setPromptItem={setPromptItem}
+        setContextMenu={vi.fn()}
+      />,
+    );
+
+    fireEvent.change(screen.getByRole("textbox"), {
+      target: { value: "typed value" },
+    });
+    fireEvent.click(screen.getByTestId("prompt-button-Yes"));
+
+    expect(onButton1).toHaveBeenCalledWith("typed value");
+    expect(setPromptItem).toHaveBeenCalledWith(null);
+  });
+
+  it("should call onValidationError and keep the prompt open when validation fails", () => {
+    const onButton1 = vi.fn();
+    const onValidationError = vi.fn();
+    const setPromptItem = vi.fn();
+    render(
+      <Prompt
+        open
+        onClose={vi.fn()}
+        promptItem={{
+          ...basePromptItem,
+          onButton1,
+          input: {
+            label: "Name",
+            validate: (value) => (value ? true : "required"),
+            onValidationError,
+          },
+        }}
+        setPromptItem={setPromptItem}
+        setContextMenu={vi.fn()}
+      />,
+    );
+
+    fireEvent.click(screen.getByTestId("prompt-button-Yes"));
+
+    expect(onValidationError).toHaveBeenCalledWith("required");
+    expect(onButton1).not.toHaveBeenCalled();
+    expect(setPromptItem).not.toHaveBeenCalled();
+  });
+
+  it("should call onClose and not setPromptItem when clicking cancel", () => {
+    const onClose = vi.fn();
+    const setPromptItem = vi.fn();
+    const onButton1 = vi.fn();
+    render(
+      <Prompt
+        open
+        onClose={onClose}
+        promptItem={{ ...basePromptItem, onButton1 }}
+        setPromptItem={setPromptItem}
+        setContextMenu={vi.fn()}
+      />,
+    );
+
+    fireEvent.click(screen.getByTestId("prompt-button-cancel"));
+
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(setPromptItem).not.toHaveBeenCalled();
+    expect(onButton1).not.toHaveBeenCalled();
   });
 });

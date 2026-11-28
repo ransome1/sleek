@@ -30,7 +30,6 @@ import {
   AttributeKey,
   SettingStore,
   ContextMenu,
-  PromptItem,
 } from "@sleek-types";
 import { i18n } from "../Settings/LanguageSelector";
 
@@ -44,7 +43,6 @@ interface DrawerAttributesComponentProps {
   filters: Filters | null;
   hiddenCategories: string[];
   setContextMenu: React.Dispatch<React.SetStateAction<ContextMenu | null>>;
-  setPromptItem: React.Dispatch<React.SetStateAction<PromptItem | null>>;
   onNotification: React.Dispatch<SnackbarAction>;
 }
 

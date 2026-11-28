@@ -5,6 +5,9 @@ interface StoreReply {
 }
 
 contextBridge.exposeInMainWorld("api", {
+  appVersion(): string {
+    return ipcRenderer.sendSync("appGetVersion");
+  },
   store: {
     getConfig(key): StoreReply {
       return ipcRenderer.sendSync("storeGetConfig", key);

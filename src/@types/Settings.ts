@@ -57,11 +57,6 @@ export interface SettingStore {
   excludeLinesWithPrefix: string[];
   chokidarOptions: ChokidarOptions;
 
-  __internal__: {
-    migrations: {
-      version: string;
-    };
-  };
   channel: string;
   anonymousUserId: string;
 }

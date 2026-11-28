@@ -5,12 +5,10 @@ import { PromptItem } from "@sleek-types";
 const { ipcRenderer } = window.api;
 
 interface ArchiveComponentProps {
-  triggerArchiving: boolean;
   setPromptItem: React.Dispatch<React.SetStateAction<PromptItem | null>>;
 }
 
 const ArchiveComponent: React.FC<ArchiveComponentProps> = ({
-  triggerArchiving,
   setPromptItem,
 }) => {
   const { t } = useTranslation();
@@ -73,14 +71,9 @@ const ArchiveComponent: React.FC<ArchiveComponentProps> = ({
       handleArchiveSingleConfirm,
       handleOpenDoneFile,
       handleCreateDoneFile,
+      setPromptItem,
     ],
   );
-
-  useEffect((): void => {
-    if (triggerArchiving) {
-      setPromptItem(null);
-    }
-  }, [triggerArchiving]);
 
   useEffect(() => {
     const unsubscribe = ipcRenderer.on(

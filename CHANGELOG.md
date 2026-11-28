@@ -2,8 +2,6 @@
 
 All notable changes to sleek will be documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
-
 ## [2.1.2]
 
 ### Fixed
@@ -12,6 +10,14 @@ All notable changes to sleek will be documented in this file. The format is base
 - Fixed an issue where an active search was no longer applied to the results after clicking a filter in the drawer or hiding or showing an attribute category.
 - Fixed the drawer slowing down while moving the mouse over attributes. Hovering over an attribute no longer redraws the whole drawer.
 - Fixed the todo list and drawer being redrawn when moving or resizing the window or dragging the drawer's edge.
+- Fixed a crash on startup when analytics was enabled. sleek now reads the app version through the preload bridge instead of an internal settings key that the updated settings library no longer exposes.
+- Fixed an issue where removing a file whose todo file had been deleted from disk left a stale tab and caused an error when clicking it.
+- Fixed the recurrence picker in the todo list closing by itself whenever the list was redrawn.
+- Fixed a link such as `joplin://...` in the middle of a todo being shown twice.
+- Fixed todo text and search text containing characters like `<` or `<b>` being shown as formatting instead of as typed in the delete and rename prompts and in the search suggestions.
+- Fixed analytics not really being switched off: turning analytics off now sends the opt-out, and the tracking script is never loaded twice.
+- Fixed accepting an autosuggest suggestion in front of a line break replacing the line break with a space.
+- Fixed a blank window on a fresh profile caused by the colors file not being created (colors store now has default values).
 
 ### Enhanced
 

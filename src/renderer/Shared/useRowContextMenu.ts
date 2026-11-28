@@ -1,6 +1,7 @@
 import React from "react";
 import { IpcRenderer } from "electron";
-import { AttributeKey, ContextMenuItem, PromptItem } from "@sleek-types";
+import { AttributeKey, ContextMenuItem } from "@sleek-types";
+import { escapeHtml } from "./escapeHtml";
 
 type ContextMenuProps = {
   event: React.MouseEvent;
@@ -9,7 +10,6 @@ type ContextMenuProps = {
 
 type UseRowContextMenuProps = {
   setContextMenu: (menu: ContextMenuProps) => void;
-  setPromptItem: React.Dispatch<React.SetStateAction<PromptItem | null>>;
   t: (key: string) => string;
   ipcRenderer: IpcRenderer;
 };
@@ -73,7 +73,7 @@ export const useRowContextMenu = (
         promptItem: {
           id: "delete",
           headline: t("prompt.delete.headline"),
-          text: `${t("prompt.delete.text")}: <code>${todoString}</code>`,
+          text: `${t("prompt.delete.text")}: <code>${escapeHtml(todoString)}</code>`,
           button1: t("delete"),
           onButton1: () => handleConfirmDelete(lineNumber),
         },

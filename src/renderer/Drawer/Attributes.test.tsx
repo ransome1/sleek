@@ -30,7 +30,7 @@ describe("DrawerAttributes", () => {
     vi.mocked(ipcRenderer.send).mockClear();
   });
 
-  it("shows a context label while keeping its original value for filtering", () => {
+  it("should show a context label while keeping its original value for filtering", () => {
     const rawValue = "[Support](https://example.com/support)";
     const settings = {
       showAttributesFromHiddenTodosInDrawer: false,
@@ -55,7 +55,6 @@ describe("DrawerAttributes", () => {
         filters={{}}
         hiddenCategories={[]}
         setContextMenu={vi.fn()}
-        setPromptItem={vi.fn()}
         onNotification={vi.fn()}
       />,
     );
@@ -102,7 +101,6 @@ describe("DrawerAttributes", () => {
         filters={{}}
         hiddenCategories={[]}
         setContextMenu={vi.fn()}
-        setPromptItem={vi.fn()}
         onNotification={vi.fn()}
       />,
     );
@@ -145,7 +143,6 @@ describe("DrawerAttributes", () => {
         filters={{}}
         hiddenCategories={[]}
         setContextMenu={vi.fn()}
-        setPromptItem={vi.fn()}
         onNotification={vi.fn()}
       />,
     );
