@@ -1,16 +1,10 @@
 import React from "react";
-import Link from "@mui/material/Link";
 import FormGroup from "@mui/material/FormGroup";
-import FormControlLabel from "@mui/material/FormControlLabel";
-import Switch from "@mui/material/Switch";
-import HelpIcon from "@mui/icons-material/Help";
 import { useTranslation } from "react-i18next";
-import { handleLinkClick } from "../Shared";
 import "./Filters.scss";
+import SettingToggle from "../Settings/SettingToggle";
 import { VisibleSettings } from "../Settings/Settings";
 import { SettingStore } from "@sleek-types";
-
-const { store } = window.api;
 
 const visibleSettings: VisibleSettings = {
   showCompleted: {
@@ -49,35 +43,13 @@ const DrawerFiltersComponent: React.FC<DrawerFiltersComponentProps> = ({
       <FormGroup>
         {Object.entries(visibleSettings).map(([settingName, settingValue]) =>
           settingValue.style === "toggle" ? (
-            <FormControlLabel
+            <SettingToggle
               key={settingName}
-              control={
-                <Switch
-                  data-testid={`setting-toggle-${settingName}`}
-                  checked={!!settings[settingName as keyof SettingStore]}
-                  onChange={(event) =>
-                    store.setConfig(settingName, event.target.checked)
-                  }
-                  name={settingName}
-                />
-              }
-              label={
-                settingValue.help ? (
-                  <>
-                    {t(`drawer.filters.${settingName}`)}
-                    <Link
-                      onClick={(event) =>
-                        settingValue.help &&
-                        handleLinkClick(event, settingValue.help)
-                      }
-                    >
-                      <HelpIcon />
-                    </Link>
-                  </>
-                ) : (
-                  t(`drawer.filters.${settingName}`)
-                )
-              }
+              settingName={settingName}
+              checked={!!settings[settingName as keyof SettingStore]}
+              label={t(`drawer.filters.${settingName}`)}
+              help={settingValue.help}
+              testId={`setting-toggle-${settingName}`}
             />
           ) : null,
         )}

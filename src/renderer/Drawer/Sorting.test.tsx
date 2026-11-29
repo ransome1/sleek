@@ -132,6 +132,18 @@ describe("DrawerSorting", () => {
     expect(store.setConfig).toHaveBeenCalledWith("sortCompletedLast", true);
   });
 
+  it("should show the fileSorting toggle as checked when fileSorting is on", () => {
+    render(
+      <DrawerSortingComponent
+        settings={createSettings({ fileSorting: true })}
+      />,
+    );
+
+    expect(
+      screen.getByRole("switch", { name: "drawer.sorting.fileSorting" }),
+    ).toBeChecked();
+  });
+
   it("should move an item down and persist the new order when clicking down", () => {
     render(<DrawerSortingComponent settings={createSettings()} />);
 
