@@ -11,18 +11,21 @@ import DatePicker from "./DatePicker";
 import PomodoroPicker from "./PomodoroPicker";
 import RecurrencePicker from "../Picker/RecurrencePicker";
 import "./Dialog.scss";
-import { Attributes, SettingStore, TodoObject } from "../../@types";
+import {
+  Attributes,
+  SettingStore,
+  TodoDialogAction,
+  TodoObject,
+} from "../../@types";
 
 const { ipcRenderer } = window.api;
 
 interface DialogComponentProps {
   dialogOpen: boolean;
-  setDialogOpen: React.Dispatch<React.SetStateAction<boolean>>;
+  onTodoDialog: React.Dispatch<TodoDialogAction>;
   todoObject: TodoObject | null;
-  setTodoObject: React.Dispatch<React.SetStateAction<TodoObject | null>>;
   attributes: Attributes | null;
   attributeFields: TodoObject | null;
-  setAttributeFields: React.Dispatch<React.SetStateAction<TodoObject | null>>;
   onNotification: React.Dispatch<SnackbarAction>;
   settings: SettingStore;
 }
@@ -30,12 +33,10 @@ interface DialogComponentProps {
 const DialogComponent: React.FC<DialogComponentProps> = memo(
   ({
     dialogOpen,
-    setDialogOpen,
+    onTodoDialog,
     todoObject,
-    setTodoObject,
     attributes,
     attributeFields,
-    setAttributeFields,
     onNotification,
     settings,
   }) => {
@@ -74,10 +75,8 @@ const DialogComponent: React.FC<DialogComponentProps> = memo(
     };
 
     const handleClose = (): void => {
-      setTodoObject(null);
-      setAttributeFields(null);
+      onTodoDialog({ type: "close" });
       setTextFieldValue("");
-      setDialogOpen(false);
     };
 
     const handleKeyDown = (
@@ -159,7 +158,7 @@ const DialogComponent: React.FC<DialogComponentProps> = memo(
       return (): void => {
         clearTimeout(delayedSearch);
       };
-    }, [textFieldValue]);
+    }, [textFieldValue, todoObject?.lineNumber]);
 
     useEffect(() => {
       if (attributeFields) {

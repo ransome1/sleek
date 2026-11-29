@@ -48,12 +48,10 @@ const renderDialog = (
 ) => {
   const props = {
     dialogOpen: true,
-    setDialogOpen: vi.fn(),
+    onTodoDialog: vi.fn(),
     todoObject: null,
-    setTodoObject: vi.fn(),
     attributes,
     attributeFields: null,
-    setAttributeFields: vi.fn(),
     onNotification: vi.fn(),
     settings,
     ...overrides,
@@ -133,7 +131,7 @@ describe("Dialog", () => {
       3,
       "Buy milk",
     );
-    expect(props.setDialogOpen).toHaveBeenCalledWith(false);
+    expect(props.onTodoDialog).toHaveBeenCalledWith({ type: "close" });
   });
 
   it("should send -1 as the line number when adding a new todo", () => {
@@ -178,7 +176,7 @@ describe("Dialog", () => {
       -1,
       "Quick add",
     );
-    expect(props.setDialogOpen).toHaveBeenCalledWith(false);
+    expect(props.onTodoDialog).toHaveBeenCalledWith({ type: "close" });
   });
 
   it("should show the empty input notification and not save when adding an empty text", () => {
@@ -196,7 +194,7 @@ describe("Dialog", () => {
       severity: "info",
       content: "todoDialog.snackbar.emptyInput",
     });
-    expect(props.setDialogOpen).not.toHaveBeenCalled();
+    expect(props.onTodoDialog).not.toHaveBeenCalled();
   });
 
   it("should reset todo, attribute fields and dialog state when clicking cancel", () => {
@@ -206,9 +204,7 @@ describe("Dialog", () => {
 
     fireEvent.click(screen.getByTestId("dialog-button-cancel"));
 
-    expect(props.setTodoObject).toHaveBeenCalledWith(null);
-    expect(props.setAttributeFields).toHaveBeenCalledWith(null);
-    expect(props.setDialogOpen).toHaveBeenCalledWith(false);
+    expect(props.onTodoDialog).toHaveBeenCalledWith({ type: "close" });
     expect(ipcRenderer.send).not.toHaveBeenCalledWith(
       "writeSingleTodoToFile",
       expect.anything(),
@@ -223,9 +219,7 @@ describe("Dialog", () => {
 
     fireEvent.click(screen.getByTestId("dialog-button-add-update"));
 
-    expect(props.setTodoObject).toHaveBeenCalledWith(null);
-    expect(props.setAttributeFields).toHaveBeenCalledWith(null);
-    expect(props.setDialogOpen).toHaveBeenCalledWith(false);
+    expect(props.onTodoDialog).toHaveBeenCalledWith({ type: "close" });
   });
 
   it("should send updateAttributeFields 100ms after the text field changes", () => {
@@ -404,8 +398,7 @@ describe("Dialog", () => {
 
     fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" });
 
-    expect(props.setTodoObject).toHaveBeenCalledWith(null);
-    expect(props.setDialogOpen).toHaveBeenCalledWith(false);
+    expect(props.onTodoDialog).toHaveBeenCalledWith({ type: "close" });
   });
 });
 

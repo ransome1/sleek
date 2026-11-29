@@ -88,7 +88,7 @@ const OptionComponent: React.FC<OptionComponentProps> = memo(
           setIsAutocompleteOpen(false);
         }
       },
-      [isAutocompleteOpen],
+      [isAutocompleteOpen, setIsAutocompleteOpen],
     );
 
     useEffect(() => {

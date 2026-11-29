@@ -45,6 +45,31 @@ const todoObject = {
 } as unknown as TodoObject;
 
 describe("Row", () => {
+  it("should dispatch open with the todo when the row is clicked", () => {
+    const onTodoDialog = vi.fn();
+    const { getByTestId } = render(
+      <ul>
+        <Row
+          todoObject={todoObject}
+          filters={null}
+          onTodoDialog={onTodoDialog}
+          setContextMenu={vi.fn()}
+          setPromptItem={vi.fn()}
+          settings={settings}
+          onNotification={vi.fn()}
+        />
+      </ul>,
+    );
+
+    fireEvent.click(getByTestId("datagrid-row"));
+
+    expect(onTodoDialog).toHaveBeenCalledTimes(1);
+    expect(onTodoDialog).toHaveBeenCalledWith({
+      type: "open",
+      todoObject,
+    });
+  });
+
   it("should escape the todo string inside the delete prompt text", () => {
     const setPromptItem = vi.fn();
     const { getByTestId } = render(
@@ -52,8 +77,7 @@ describe("Row", () => {
         <Row
           todoObject={todoObject}
           filters={null}
-          setDialogOpen={vi.fn()}
-          setTodoObject={vi.fn()}
+          onTodoDialog={vi.fn()}
           setContextMenu={vi.fn()}
           setPromptItem={setPromptItem}
           settings={settings}

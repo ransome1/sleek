@@ -1,5 +1,4 @@
-import React, { useEffect, memo } from "react";
-import { createTheme, Theme } from "@mui/material/styles";
+import React, { memo } from "react";
 import Link from "@mui/material/Link";
 import Badge from "@mui/material/Badge";
 import FormControl from "@mui/material/FormControl";
@@ -15,11 +14,10 @@ import Switch from "@mui/material/Switch";
 import Slider from "@mui/material/Slider";
 import HelpIcon from "@mui/icons-material/Help";
 import { useTranslation } from "react-i18next";
-import LanguageSelector, { i18n } from "./LanguageSelector";
+import LanguageSelector from "./LanguageSelector";
 import { handleLinkClick } from "../Shared";
-import { dark, light } from "../Themes";
 import "./Settings.scss";
-import { SettingStore, TodoData } from "../../@types";
+import { SettingStore } from "../../@types";
 
 const { store } = window.api;
 
@@ -113,65 +111,11 @@ interface SettingsComponentProps {
   isOpen: boolean;
   onClose: () => void;
   settings: SettingStore;
-  setIsSettingsOpen: React.Dispatch<React.SetStateAction<boolean>>;
-  setTheme: React.Dispatch<React.SetStateAction<Theme>>;
-  setTodoData: React.Dispatch<React.SetStateAction<TodoData | null>>;
 }
 
 const SettingsComponent: React.FC<SettingsComponentProps> = memo(
-  ({ isOpen, onClose, settings, setIsSettingsOpen, setTheme, setTodoData }) => {
-    useEffect(() => {
-      if (settings.files?.length === 0) {
-        setTodoData(null);
-      }
-    }, [settings.files]);
-
-    useEffect(() => {
-      i18n
-        .changeLanguage(settings.language)
-        .then(() => {
-          console.log(`Language set to "${settings.language}"`);
-        })
-        .catch((error) => {
-          console.error(error);
-        });
-    }, [settings.language]);
-
-    useEffect(() => {
-      const { shouldUseDarkColors, zoom, compact, disableAnimations } =
-        settings;
-      const adjustedFontSize = Math.round(14 * (zoom / 100));
-
-      const updatedTheme = createTheme({
-        ...(shouldUseDarkColors ? dark : light),
-        typography: {
-          fontFamily: "Helvetica, Arial, sans-serif",
-          fontSize: adjustedFontSize,
-        },
-      });
-
-      setTheme(updatedTheme);
-
-      document.body.classList.toggle("disableAnimations", disableAnimations);
-      document.body.classList.toggle("compact", compact);
-      document.body.classList.toggle("dark", shouldUseDarkColors);
-      document.body.classList.toggle("light", !shouldUseDarkColors);
-
-      return () => {
-        document.body.classList.remove("dark", "light", "compact");
-      };
-    }, [
-      settings.shouldUseDarkColors,
-      settings.zoom,
-      settings.compact,
-      settings.disableAnimations,
-    ]);
-
+  ({ isOpen, onClose, settings }) => {
     const { t } = useTranslation();
-
-    const handleClose = (): void => {
-      setIsSettingsOpen(false);
-    };
 
     return (
       <Dialog id="DialogSettingsComponent" open={isOpen} onClose={onClose}>
@@ -299,10 +243,7 @@ const SettingsComponent: React.FC<SettingsComponentProps> = memo(
           <LanguageSelector settings={settings} />
         </DialogContent>
         <DialogActions>
-          <button
-            onClick={handleClose}
-            data-testid="dialog-setting-button-close"
-          >
+          <button onClick={onClose} data-testid="dialog-setting-button-close">
             {t("close")}
           </button>
         </DialogActions>

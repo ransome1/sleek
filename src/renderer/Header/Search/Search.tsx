@@ -64,7 +64,7 @@ const SearchComponent: React.FC<SearchComponentProps> = memo(
     const { t } = useTranslation();
 
     const [searchFilters, setSearchFilters] = useState(
-      store.getFilters("search") || [],
+      () => store.getFilters("search") || [],
     );
     const [isAutocompleteOpen, setIsAutocompleteOpen] = useState(false);
 

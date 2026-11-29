@@ -20,7 +20,10 @@ interface AppFixtures {
  * Factory function to create a fixture with configurable welcomeScreenShown setting
  * @param welcomeScreenShown - true = hide welcome screen, false = show welcome screen
  */
-function buildAppFixture(welcomeScreenShown: boolean) {
+function buildAppFixture(
+  welcomeScreenShown: boolean,
+  seedConfig: boolean = true,
+) {
   return base.extend<AppFixtures>({
     // eslint-disable-next-line no-empty-pattern
     app: async ({}, use) => {
@@ -126,8 +129,16 @@ function buildAppFixture(welcomeScreenShown: boolean) {
       const actualConfigDir = resolve(sleekUserDataDir, folderName);
       mkdirSync(actualConfigDir, { recursive: true });
       const configPath = resolve(actualConfigDir, "config.json");
-      writeFileSync(configPath, JSON.stringify(freshConfig, null, 2), "utf-8");
-      console.log(`Config written to: ${configPath}`);
+      if (seedConfig) {
+        writeFileSync(
+          configPath,
+          JSON.stringify(freshConfig, null, 2),
+          "utf-8",
+        );
+        console.log(`Config written to: ${configPath}`);
+      } else {
+        console.log(`No config written (fresh profile): ${configPath}`);
+      }
 
       const app = await _electron.launch({
         args: [
@@ -190,5 +201,12 @@ export const test = buildAppFixture(true);
  * Used exclusively by welcome-screen.spec.ts
  */
 export const appFixtureWithWelcome = buildAppFixture(false);
+
+/**
+ * Fresh-profile fixture — no config.json is written, so the app starts from an
+ * empty profile the way a first-time user's machine does.
+ * Used exclusively by fresh-profile.spec.ts
+ */
+export const appFixtureFreshProfile = buildAppFixture(false, false);
 
 export { expect } from "@playwright/test";

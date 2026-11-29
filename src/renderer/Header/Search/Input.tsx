@@ -1,4 +1,4 @@
-import React, { useEffect, memo } from "react";
+import React, { useEffect, memo, useCallback } from "react";
 import TextField, { StandardTextFieldProps } from "@mui/material/TextField";
 import { useForkRef } from "@mui/material";
 import IconButton from "@mui/material/IconButton";
@@ -40,12 +40,15 @@ const InputComponent: React.FC<InputComponentProps> = memo(
   }) => {
     const { t } = useTranslation();
 
-    const handleAddTodo = (searchString: string): void => {
-      if (searchString) {
-        ipcRenderer.send("writeSingleTodoToFile", -1, searchString);
-        setSearchString("");
-      }
-    };
+    const handleAddTodo = useCallback(
+      (searchString: string): void => {
+        if (searchString) {
+          ipcRenderer.send("writeSingleTodoToFile", -1, searchString);
+          setSearchString("");
+        }
+      },
+      [setSearchString],
+    );
 
     const inputRef = useForkRef(searchFieldRef, slotProps?.htmlInput?.ref);
     useEffect(() => {
@@ -71,7 +74,13 @@ const InputComponent: React.FC<InputComponentProps> = memo(
       return (): void => {
         document.removeEventListener("keydown", handleKeyDown);
       };
-    }, [searchString, searchFieldRef, settings.isSearchOpen]);
+    }, [
+      searchString,
+      searchFieldRef,
+      settings.isSearchOpen,
+      handleAddTodo,
+      setSearchString,
+    ]);
 
     return (
       <TextField

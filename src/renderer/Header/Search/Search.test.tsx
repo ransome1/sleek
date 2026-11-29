@@ -30,6 +30,29 @@ const SearchHarness = () => {
 };
 
 describe("Search", () => {
+  it("should read search filters from the store only once across rerenders", () => {
+    vi.mocked(window.api.store.getFilters).mockClear();
+    const searchFieldRef = {
+      current: null,
+    } as React.RefObject<HTMLInputElement | null>;
+    const props = {
+      headers: null,
+      settings,
+      setSearchString: vi.fn(),
+      searchFieldRef,
+      setPromptItem: vi.fn(),
+    };
+
+    const { rerender } = render(<SearchComponent {...props} searchString="" />);
+    rerender(<SearchComponent {...props} searchString="a" />);
+    rerender(<SearchComponent {...props} searchString="ab" />);
+
+    const searchFilterReads = vi
+      .mocked(window.api.store.getFilters)
+      .mock.calls.filter(([key]) => key === "search");
+    expect(searchFilterReads).toHaveLength(1);
+  });
+
   it("should show the typed create-option text literally without creating markup", async () => {
     render(<SearchHarness />);
 

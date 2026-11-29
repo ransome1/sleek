@@ -153,6 +153,7 @@
   "notification.dueInDays": "Fällig in {{count}} Tagen",
   "fileDialog.textFiles": "Textdateien",
   "fileDialog.allFiles": "Alle Dateien",
+  "fileDialog.error.notAFile": "sleek kann nur Dateien öffnen, keine Ordner.",
   "archive.error.todoFileNotDefined": "Aufgabendatei ist nicht definiert",
   "archive.error.archivingFileNotDefined": "Archivdatei ist nicht definiert",
   "archive.error.noCompletedTodosFound": "Keine abgeschlossenen Aufgaben gefunden",

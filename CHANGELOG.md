@@ -18,6 +18,7 @@ All notable changes to sleek will be documented in this file. The format is base
 - Fixed analytics not really being switched off: turning analytics off now sends the opt-out, and the tracking script is never loaded twice.
 - Fixed accepting an autosuggest suggestion in front of a line break replacing the line break with a space.
 - Fixed a blank window on a fresh profile caused by the colors file not being created (colors store now has default values).
+- Fixed picking a folder instead of a file when choosing a todo or archive file. sleek now rejects the folder and shows an error message instead of linking it (https://github.com/ransome1/sleek/issues/911).
 
 ### Enhanced
 

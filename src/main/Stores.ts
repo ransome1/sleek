@@ -13,7 +13,7 @@ import {
 } from "./Tray";
 import { HandleTheme } from "./Theme";
 import { mainWindow } from "./index";
-import { SettingStore } from "@sleek-types";
+import { Filters, SettingStore, Sorting } from "@sleek-types";
 import colorsData from "../../resources/colors.json";
 
 const distributionChannel = function (): string {
@@ -36,20 +36,22 @@ const distributionChannel = function (): string {
   }
 };
 
+const defaultSorting: (Sorting & { id: string })[] = [
+  { id: "1", value: "priority", invert: false },
+  { id: "2", value: "projects", invert: false },
+  { id: "3", value: "contexts", invert: false },
+  { id: "4", value: "due", invert: false },
+  { id: "5", value: "t", invert: false },
+  { id: "6", value: "completed", invert: false },
+  { id: "7", value: "created", invert: false },
+  { id: "8", value: "rec", invert: false },
+  { id: "9", value: "pm", invert: false },
+];
+
 const migrations = {
   "2.0.0": (config) => {
     console.log("Creating new default configuration for v2.0.0");
-    config.set("sorting", [
-      { id: "1", value: "priority", invert: false },
-      { id: "2", value: "projects", invert: false },
-      { id: "3", value: "contexts", invert: false },
-      { id: "4", value: "due", invert: false },
-      { id: "5", value: "t", invert: false },
-      { id: "6", value: "completed", invert: false },
-      { id: "7", value: "created", invert: false },
-      { id: "8", value: "rec", invert: false },
-      { id: "9", value: "pm", invert: false },
-    ]);
+    config.set("sorting", defaultSorting);
     config.set("accordionOpenState", [
       true,
       true,
@@ -230,16 +232,76 @@ function findChanges(oldValue, newValue) {
 export const SettingsStore = new Store<SettingStore>({
   cwd: userDataDirectory,
   name: "config",
+  defaults: {
+    sorting: defaultSorting,
+    accordionOpenState: [
+      true,
+      true,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+    ],
+    files: [],
+    appendCreationDate: false,
+    showCompleted: true,
+    showHidden: false,
+    windowMaximized: false,
+    fileSorting: false,
+    convertRelativeToAbsoluteDates: true,
+    thresholdDateInTheFuture: true,
+    colorTheme: "system",
+    shouldUseDarkColors: nativeTheme.shouldUseDarkColors,
+    notificationsAllowed: true,
+    notificationThreshold: 2,
+    showFileTabs: true,
+    isNavigationOpen: true,
+    tray: false,
+    zoom: 100,
+    matomo: false,
+    welcomeScreenShown: false,
+    anonymousUserId: crypto.randomUUID(),
+    dueDateInTheFuture: true,
+    bulkTodoCreation: false,
+    disableAnimations: false,
+    useHumanFriendlyDates: false,
+    // Same null the 2.0.10 migration writes; the type says string[] but null means "no prefixes".
+    excludeLinesWithPrefix: null as unknown as string[],
+    channel: distributionChannel(),
+    weekStart: 1,
+    chokidarOptions: {
+      awaitWriteFinish: {
+        stabilityThreshold: 100,
+        pollInterval: 100,
+      },
+    },
+    menuBarVisibility: true,
+    compact: false,
+    sortCompletedLast: false,
+    invertTrayColor: false,
+    startMinimized: false,
+    enableSafeWrites: true,
+    showAttributesFromHiddenTodosInDrawer: true,
+  },
   migrations,
 });
 
-let _filtersStore: Store | null = null;
+type FiltersStoreData = {
+  attributes: Filters;
+  hiddenCategories: string[];
+};
 
-function getFiltersStore(): Store {
+let _filtersStore: Store<FiltersStoreData> | null = null;
+
+function getFiltersStore(): Store<FiltersStoreData> {
   if (!_filtersStore) {
-    _filtersStore = new Store({
+    _filtersStore = new Store<FiltersStoreData>({
       cwd: userDataDirectory,
       name: "filters",
+      defaults: { attributes: {}, hiddenCategories: [] },
       migrations: {
         "2.0.19": (filters) => {
           console.log("Migrating filter store → 2.0.19");

@@ -64,19 +64,14 @@ const RecurrencePickerComponent: React.FC<RecurrencePickerComponentProps> = ({
       }
     };
 
-    if (recurrenceFieldRef.current) {
-      recurrenceFieldRef.current.addEventListener(
-        "keydown",
-        handleEnterKeyPress,
-      );
+    const fieldElement = recurrenceFieldRef.current;
+    if (fieldElement) {
+      fieldElement.addEventListener("keydown", handleEnterKeyPress);
     }
 
     return (): void => {
-      if (recurrenceFieldRef.current) {
-        recurrenceFieldRef.current.removeEventListener(
-          "keydown",
-          handleEnterKeyPress,
-        );
+      if (fieldElement) {
+        fieldElement.removeEventListener("keydown", handleEnterKeyPress);
       }
     };
   }, [recurrenceFieldRef]);

@@ -1,4 +1,6 @@
 import type React from "react";
+import type { Filters, HeadersObject, RequestedData } from "./IPC";
+import type { Attributes, TodoData, TodoObject } from "./Todo";
 
 export interface PromptItem {
   id?: string;
@@ -46,3 +48,29 @@ export interface SnackbarState {
 export type SnackbarAction =
   | { type: "show"; severity: AlertSeverity; content: string }
   | { type: "close" };
+
+// Data sent from the main process (requestData)
+export interface TodoDataState {
+  headers: HeadersObject | null;
+  attributes: Attributes | null;
+  filters: Filters;
+  hiddenCategories: string[];
+  todoData: TodoData | null;
+}
+
+export type TodoDataAction =
+  | { type: "received"; requestedData: RequestedData | null }
+  | { type: "clearTodoData" };
+
+// Todo dialog: open state, the todo being edited, and the preview fields
+export interface TodoDialogState {
+  dialogOpen: boolean;
+  todoObject: TodoObject | null;
+  attributeFields: TodoObject | null;
+}
+
+export type TodoDialogAction =
+  | { type: "open"; todoObject?: TodoObject | null }
+  | { type: "close" }
+  | { type: "setTodoObject"; todoObject: TodoObject | null }
+  | { type: "setAttributeFields"; attributeFields: TodoObject | null };

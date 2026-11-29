@@ -84,7 +84,7 @@ const PromptComponent: React.FC<PromptComponentProps> = ({
         }
       }, 0);
     }
-  }, [promptItem]);
+  }, [promptItem, setContextMenu]);
 
   return (
     <Dialog open={open} onClose={onClose} onKeyDown={handleKeyDown}>

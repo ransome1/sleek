@@ -153,6 +153,7 @@
   "notification.dueInDays": "Due in {{count}} days",
   "fileDialog.textFiles": "Text files",
   "fileDialog.allFiles": "All files",
+  "fileDialog.error.notAFile": "sleek can only open files, not folders.",
   "archive.error.todoFileNotDefined": "Todo file is not defined",
   "archive.error.archivingFileNotDefined": "Archiving file is not defined",
   "archive.error.noCompletedTodosFound": "No completed todos found",

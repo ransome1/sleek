@@ -1,18 +1,22 @@
 import { useEffect, useState, useRef, JSX, useReducer } from "react";
-import { Theme, ThemeProvider, createTheme } from "@mui/material/styles";
-import IpcComponent from "./IpcRenderer";
+import { ThemeProvider } from "@mui/material/styles";
 import MatomoComponent from "./Matomo";
 import CssBaseline from "@mui/material/CssBaseline";
 import Snackbar from "@mui/material/Snackbar";
 import Alert from "@mui/material/Alert";
 import { snackbarReducer, initialSnackbarState } from "./hooks/useAppState";
+import { useAppearance } from "./hooks/useAppearance";
+import { useLanguage } from "./hooks/useLanguage";
+import { useClearTodoWithoutFiles } from "./hooks/useClearTodoWithoutFiles";
+import { useIpcRenderer } from "./hooks/useIpcRenderer";
+import { useTodoData } from "./hooks/useTodoData";
+import { useTodoDialog } from "./hooks/useTodoDialog";
 
 import NavigationComponent from "./Navigation";
 import GridComponent from "./Grid/Grid";
 import SplashScreen from "./SplashScreen";
 import WelcomeScreen from "./WelcomeScreen";
 import FileTabs from "./Header/FileTabs";
-import { dark, light, BORDER_RADIUS } from "./Themes";
 import DrawerComponent from "./Drawer/Drawer";
 import SearchComponent from "./Header/Search/Search";
 import DialogComponent from "./Dialog/Dialog";
@@ -23,68 +27,49 @@ import { I18nextProvider } from "react-i18next";
 import { i18n } from "./Settings/LanguageSelector";
 import Settings from "./Settings/Settings";
 import Prompt from "./Prompt";
-import { getCssVariables } from "./Colors";
 import "./App.scss";
 import "./Buttons.scss";
 import "./Form.scss";
 import {
   ContextMenu as ContextMenuType,
-  HeadersObject,
   PromptItem,
-  Filters,
   SettingStore,
-  TodoData,
-  TodoObject,
-  Attributes,
 } from "../@types";
 
 const { store, ipcRenderer } = window.api;
 
 const App = (): JSX.Element => {
-  const [settings, setSettings] = useState<SettingStore>(store.getConfig());
+  const [settings, setSettings] = useState<SettingStore>(() =>
+    store.getConfig(),
+  );
   const [snackbar, dispatchSnackbar] = useReducer(
     snackbarReducer,
     initialSnackbarState,
   );
-  const [dialogOpen, setDialogOpen] = useState<boolean>(false);
   const [searchString, setSearchString] = useState<string>("");
-  const [todoData, setTodoData] = useState<TodoData | null>(null);
-  const [todoObject, setTodoObject] = useState<TodoObject | null>(null);
-  const [attributeFields, setAttributeFields] = useState<TodoObject | null>(
-    null,
-  );
-  const [headers, setHeaders] = useState<HeadersObject | null>(null);
-  const [filters, setFilters] = useState<Filters>({} as Filters);
-  const [hiddenCategories, setHiddenCategories] = useState<string[]>(
-    () => (store.getFilters("hiddenCategories") as string[]) ?? [],
-  );
-  const [attributes, setAttributes] = useState<Attributes | null>(null);
+  const [todoDialogState, dispatchTodoDialog] = useTodoDialog();
+  const { dialogOpen, todoObject, attributeFields } = todoDialogState;
+  const [todoState, dispatchTodoData] = useTodoData();
+  const { headers, attributes, filters, hiddenCategories, todoData } =
+    todoState;
   const [isSettingsOpen, setIsSettingsOpen] = useState<boolean>(false);
   const [contextMenu, setContextMenu] = useState<ContextMenuType | null>(null);
   const [promptItem, setPromptItem] = useState<PromptItem | null>(null);
   const [welcomeScreenShown, setWelcomeScreenShown] = useState<boolean>(
     settings.welcomeScreenShown ?? false,
   );
-  const [theme, setTheme] = useState<Theme>(
-    createTheme({
-      ...(settings?.shouldUseDarkColors ? dark : light),
-      typography: {
-        fontSize: Math.round(14 * (settings.zoom / 100)),
-      },
-    }),
-  );
+  const theme = useAppearance(settings);
   const searchFieldRef = useRef<HTMLInputElement>(null);
 
-  // Inject CSS variables for current theme and radius
-  useEffect(() => {
-    const themeMode = settings?.shouldUseDarkColors ? "dark" : "light";
-    const vars = getCssVariables(themeMode);
-    Object.entries(vars).forEach(([key, value]) => {
-      document.documentElement.style.setProperty(key, value);
-    });
-    // Inject border radius as CSS variable
-    document.documentElement.style.setProperty("--radius", BORDER_RADIUS);
-  }, [settings?.shouldUseDarkColors]);
+  useIpcRenderer({
+    onTodoData: dispatchTodoData,
+    onTodoDialog: dispatchTodoDialog,
+    onNotification: dispatchSnackbar,
+    setSettings,
+    setIsSettingsOpen,
+  });
+  useLanguage(settings.language);
+  useClearTodoWithoutFiles(settings.files, dispatchTodoData);
 
   useEffect(() => {
     ipcRenderer.send("requestData");
@@ -96,18 +81,6 @@ const App = (): JSX.Element => {
 
   return (
     <>
-      <IpcComponent
-        setHeaders={setHeaders}
-        setAttributes={setAttributes}
-        setFilters={setFilters}
-        setHiddenCategories={setHiddenCategories}
-        setTodoData={setTodoData}
-        setTodoObject={setTodoObject}
-        setAttributeFields={setAttributeFields}
-        onNotification={dispatchSnackbar}
-        setSettings={setSettings}
-        setIsSettingsOpen={setIsSettingsOpen}
-      />
       <MatomoComponent settings={settings} />
       {!welcomeScreenShown && (
         <WelcomeScreen
@@ -125,10 +98,9 @@ const App = (): JSX.Element => {
             className={`flexContainer ${settings?.isNavigationOpen ? "" : "hideNavigation"}`}
           >
             <NavigationComponent
-              setDialogOpen={setDialogOpen}
+              onTodoDialog={dispatchTodoDialog}
               settings={settings}
               setIsSettingsOpen={setIsSettingsOpen}
-              setTodoObject={setTodoObject}
               headers={headers}
             />
             {settings?.files?.length > 0 && (
@@ -173,9 +145,8 @@ const App = (): JSX.Element => {
                 <>
                   <GridComponent
                     todoData={todoData}
-                    setTodoObject={setTodoObject}
                     filters={filters}
-                    setDialogOpen={setDialogOpen}
+                    onTodoDialog={dispatchTodoDialog}
                     setContextMenu={setContextMenu}
                     setPromptItem={setPromptItem}
                     onNotification={dispatchSnackbar}
@@ -187,7 +158,7 @@ const App = (): JSX.Element => {
               )}
               {headers && (
                 <SplashScreen
-                  setDialogOpen={setDialogOpen}
+                  onTodoDialog={dispatchTodoDialog}
                   headers={headers}
                   settings={settings}
                 />
@@ -197,12 +168,10 @@ const App = (): JSX.Element => {
           {dialogOpen ? (
             <DialogComponent
               todoObject={todoObject}
-              setTodoObject={setTodoObject}
+              onTodoDialog={dispatchTodoDialog}
               dialogOpen={dialogOpen}
-              setDialogOpen={setDialogOpen}
               attributes={attributes}
               attributeFields={attributeFields}
-              setAttributeFields={setAttributeFields}
               onNotification={dispatchSnackbar}
               settings={settings}
             />
@@ -211,9 +180,6 @@ const App = (): JSX.Element => {
             isOpen={isSettingsOpen}
             onClose={() => setIsSettingsOpen(false)}
             settings={settings}
-            setIsSettingsOpen={setIsSettingsOpen}
-            setTheme={setTheme}
-            setTodoData={setTodoData}
           />
           {contextMenu && (
             <ContextMenu

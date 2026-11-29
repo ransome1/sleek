@@ -39,7 +39,7 @@ const DrawerComponent: React.FC<DrawerComponentProps> = memo(
   }) => {
     const [activeTab, setActiveTab] = useState<string>("attributes");
     const [drawerWidth, setDrawerWidth] = useState<number>(
-      store.getConfig("drawerWidth") || 500,
+      () => store.getConfig("drawerWidth") || 500,
     );
     const containerRef = useRef<HTMLDivElement | null>(null);
     const startXRef = useRef<number>(0);
@@ -69,25 +69,23 @@ const DrawerComponent: React.FC<DrawerComponentProps> = memo(
       document.removeEventListener("mouseup", handleMouseUp);
     };
 
-    const handleKeyDown = (event: KeyboardEvent): void => {
-      const isSearchFocused = document.activeElement === searchFieldRef.current;
-      if (!isSearchFocused && event.key === "Escape") {
-        store.setConfig("isDrawerOpen", false);
-      }
-    };
-
     useEffect(() => {
       store.setConfig("drawerWidth", drawerWidth);
     }, [drawerWidth]);
 
     useEffect(() => {
-      const handleKeyDownListener = (event: KeyboardEvent): void =>
-        handleKeyDown(event);
-      document.addEventListener("keydown", handleKeyDownListener);
-      return (): void => {
-        document.removeEventListener("keydown", handleKeyDownListener);
+      const handleKeyDown = (event: KeyboardEvent): void => {
+        const isSearchFocused =
+          document.activeElement === searchFieldRef.current;
+        if (!isSearchFocused && event.key === "Escape") {
+          store.setConfig("isDrawerOpen", false);
+        }
       };
-    }, []);
+      document.addEventListener("keydown", handleKeyDown);
+      return (): void => {
+        document.removeEventListener("keydown", handleKeyDown);
+      };
+    }, [searchFieldRef]);
 
     return (
       <Drawer
