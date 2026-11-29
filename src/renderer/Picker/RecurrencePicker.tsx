@@ -1,29 +1,12 @@
 import React, { useState, useRef, useEffect } from "react";
 import FormControl from "@mui/material/FormControl";
 import TextField from "@mui/material/TextField";
-import FormControlLabel from "@mui/material/FormControlLabel";
-import Radio from "@mui/material/Radio";
-import RadioGroup from "@mui/material/RadioGroup";
-import Checkbox from "@mui/material/Checkbox";
 import Popover from "@mui/material/Popover";
 import ClickAwayListener from "@mui/material/ClickAwayListener";
 import { useTranslation } from "react-i18next";
+import { useRecurrenceFields } from "../hooks/useRecurrenceFields";
+import RecurrencePopoverContent from "./RecurrencePopoverContent";
 import "./RecurrencePicker.scss";
-
-const getInterval = (recurrence: string | null): string => {
-  if (!recurrence) return "d";
-  const m = recurrence.match(/[a-zA-Z]+/);
-  if (!m) return "d";
-  return m[0];
-};
-const getAmount = (recurrence: string | null): string => {
-  if (!recurrence) return "1";
-  const m = recurrence.match(/\d+/);
-  if (!m) return "";
-  return m[0];
-};
-const getStrictIndicator = (recurrence: string | null): boolean =>
-  !!recurrence?.startsWith("+");
 
 interface RecurrencePickerComponentProps {
   recurrence: string | null;
@@ -42,17 +25,10 @@ const RecurrencePickerComponent: React.FC<RecurrencePickerComponentProps> = ({
   const [internalAnchorEl, setInternalAnchorEl] = useState<HTMLElement | null>(
     null,
   );
-  const [strictRecurrence, setStrictRecurrence] = useState<boolean>(false);
-  const [interval, setInterval] = useState<string>("d");
-  const [amount, setAmount] = useState<string>("1");
+  const { amount, interval, strictRecurrence } =
+    useRecurrenceFields(recurrence);
 
   const { t } = useTranslation();
-
-  useEffect(() => {
-    setStrictRecurrence(getStrictIndicator(recurrence));
-    setAmount(getAmount(recurrence));
-    setInterval(getInterval(recurrence));
-  }, [recurrence]);
 
   useEffect(() => {
     const handleEnterKeyPress = (event: KeyboardEvent): void => {
@@ -75,6 +51,16 @@ const RecurrencePickerComponent: React.FC<RecurrencePickerComponentProps> = ({
       }
     };
   }, [recurrenceFieldRef]);
+
+  const popoverContent = (
+    <RecurrencePopoverContent
+      recurrence={recurrence}
+      amount={amount}
+      interval={interval}
+      strictRecurrence={strictRecurrence}
+      handleChange={handleChange}
+    />
+  );
 
   return (
     <>
@@ -119,89 +105,7 @@ const RecurrencePickerComponent: React.FC<RecurrencePickerComponentProps> = ({
               horizontal: "center",
             }}
           >
-            <div onClick={(e) => e.stopPropagation()}>
-              <FormControl>
-                <TextField
-                  autoFocus={true}
-                  label={t("todoDialog.recurrencePicker.every")}
-                  type="number"
-                  onChange={(event) => {
-                    const updatedRecurrence = getStrictIndicator(recurrence)
-                      ? "+" + event.target.value + getInterval(recurrence)
-                      : event.target.value + getInterval(recurrence);
-                    handleChange("rec", updatedRecurrence);
-                  }}
-                  value={amount}
-                  className="recurrencePickerPopupInput"
-                  slotProps={{
-                    htmlInput: {
-                      min: 0,
-                    },
-
-                    inputLabel: {
-                      shrink: true,
-                    },
-                  }}
-                />
-              </FormControl>
-              <FormControl>
-                <RadioGroup
-                  aria-labelledby="recurrencePickerRadioGroup"
-                  value={interval}
-                  onChange={(event) => {
-                    const updatedRecurrence = getStrictIndicator(recurrence)
-                      ? "+" + getAmount(recurrence) + event.target.defaultValue
-                      : getAmount(recurrence) + event.target.defaultValue;
-                    handleChange("rec", updatedRecurrence);
-                  }}
-                >
-                  <FormControlLabel
-                    value="d"
-                    control={<Radio />}
-                    label={t("todoDialog.recurrencePicker.day")}
-                  />
-                  <FormControlLabel
-                    value="b"
-                    control={<Radio />}
-                    label={t("todoDialog.recurrencePicker.businessDay")}
-                  />
-                  <FormControlLabel
-                    value="w"
-                    control={<Radio />}
-                    label={t("todoDialog.recurrencePicker.week")}
-                  />
-                  <FormControlLabel
-                    value="m"
-                    control={<Radio />}
-                    label={t("todoDialog.recurrencePicker.month")}
-                  />
-                  <FormControlLabel
-                    value="y"
-                    control={<Radio />}
-                    label={t("todoDialog.recurrencePicker.year")}
-                  />
-                </RadioGroup>
-              </FormControl>
-              <FormControl>
-                <FormControlLabel
-                  control={
-                    <Checkbox
-                      checked={strictRecurrence}
-                      onChange={(event) => {
-                        const updatedRecurrence = event.target.checked
-                          ? "+" +
-                            getAmount(recurrence) +
-                            getInterval(recurrence)
-                          : getAmount(recurrence) + getInterval(recurrence);
-                        handleChange("rec", updatedRecurrence);
-                      }}
-                      name="strictRecurrenceCheckbox"
-                    />
-                  }
-                  label={t("todoDialog.recurrencePicker.strict")}
-                />
-              </FormControl>
-            </div>
+            {popoverContent}
           </Popover>
         </ClickAwayListener>
       ) : (
@@ -222,87 +126,7 @@ const RecurrencePickerComponent: React.FC<RecurrencePickerComponentProps> = ({
             horizontal: "center",
           }}
         >
-          <div onClick={(e) => e.stopPropagation()}>
-            <FormControl>
-              <TextField
-                autoFocus={true}
-                label={t("todoDialog.recurrencePicker.every")}
-                type="number"
-                onChange={(event) => {
-                  const updatedRecurrence = getStrictIndicator(recurrence)
-                    ? "+" + event.target.value + getInterval(recurrence)
-                    : event.target.value + getInterval(recurrence);
-                  handleChange("rec", updatedRecurrence);
-                }}
-                value={amount}
-                className="recurrencePickerPopupInput"
-                slotProps={{
-                  htmlInput: {
-                    min: 0,
-                  },
-
-                  inputLabel: {
-                    shrink: true,
-                  },
-                }}
-              />
-            </FormControl>
-            <FormControl>
-              <RadioGroup
-                aria-labelledby="recurrencePickerRadioGroup"
-                value={interval}
-                onChange={(event) => {
-                  const updatedRecurrence = getStrictIndicator(recurrence)
-                    ? "+" + getAmount(recurrence) + event.target.defaultValue
-                    : getAmount(recurrence) + event.target.defaultValue;
-                  handleChange("rec", updatedRecurrence);
-                }}
-              >
-                <FormControlLabel
-                  value="d"
-                  control={<Radio />}
-                  label={t("todoDialog.recurrencePicker.day")}
-                />
-                <FormControlLabel
-                  value="b"
-                  control={<Radio />}
-                  label={t("todoDialog.recurrencePicker.businessDay")}
-                />
-                <FormControlLabel
-                  value="w"
-                  control={<Radio />}
-                  label={t("todoDialog.recurrencePicker.week")}
-                />
-                <FormControlLabel
-                  value="m"
-                  control={<Radio />}
-                  label={t("todoDialog.recurrencePicker.month")}
-                />
-                <FormControlLabel
-                  value="y"
-                  control={<Radio />}
-                  label={t("todoDialog.recurrencePicker.year")}
-                />
-              </RadioGroup>
-            </FormControl>
-            <FormControl>
-              <FormControlLabel
-                control={
-                  <Checkbox
-                    checked={strictRecurrence}
-                    onChange={(event) => {
-                      const updatedRecurrence = event.target.checked
-                        ? "+" + getAmount(recurrence) + getInterval(recurrence)
-                        : getAmount(recurrence) + getInterval(recurrence);
-                      handleChange("rec", updatedRecurrence);
-                    }}
-                    name="strictRecurrenceCheckbox"
-                  />
-                }
-                label={t("todoDialog.recurrencePicker.strict")}
-              />
-            </FormControl>
-          </div>
+          {popoverContent}
         </Popover>
       )}
     </>

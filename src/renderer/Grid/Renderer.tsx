@@ -251,7 +251,11 @@ const ParagraphRenderer = ({
       elementIndex++;
       result.push(
         <span
-          key={`${matchInfo.type}-${matchInfo.value}-${elementIndex}`}
+          key={
+            matchInfo.type === "rec"
+              ? `rec-${elementIndex}`
+              : `${matchInfo.type}-${matchInfo.value}-${elementIndex}`
+          }
           className={
             IsSelected(matchInfo.type, filters, [matchInfo.value])
               ? "selected filter"

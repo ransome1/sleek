@@ -408,4 +408,14 @@ describe("Renderer rec popover characterization", () => {
 
     expect(screen.getByTestId("datagrid-button-rec")).toHaveTextContent("1w");
   });
+
+  it("should keep the inline recurrence picker open when the recurrence value changes", () => {
+    const { rerender } = renderBody("Water plants rec:1d", { rec: "1d" });
+    openRecPicker();
+    expect(getEveryInput()).toBeInTheDocument();
+
+    rerenderBody(rerender, "Water plants rec:2d", { rec: "2d" });
+
+    expect(getEveryInput()).toBeInTheDocument();
+  });
 });
