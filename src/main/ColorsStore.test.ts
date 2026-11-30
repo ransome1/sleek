@@ -90,6 +90,7 @@ describe("ColorsStore", () => {
     expect(Object.keys(colorsStoreOptions?.migrations ?? {})).toEqual([
       "2.0.26-rc.1",
       "2.0.26",
+      "2.1.2-rc.1",
     ]);
   });
 

@@ -219,24 +219,14 @@ describe("friendlyDate", () => {
 
   describe("Next month", () => {
     it("should return 'Next month' for dates in the following month", () => {
-      // Calculate days until end of current month, then add a few days into next month
-      const now = DateTime.now().startOf("day");
-      const daysUntilEndOfMonth = now.endOf("month").diff(now, "days").days;
-      const dateInNextMonth = getRelativeDate(
-        Math.ceil(daysUntilEndOfMonth) + 2,
-      );
-      const dateObj = DateTime.fromISO(dateInNextMonth);
-
-      // Only test if the date is actually in a different month
-      if (dateObj.month !== now.month || dateObj.year !== now.year) {
-        const result = friendlyDate(
-          dateInNextMonth,
-          "due",
-          mockSettings,
-          mockT,
-        );
-        expect(result).toContain("drawer.attributes.nextMonth");
-      }
+      // The 15th of next month is always 14+ days away (beyond this week) and within next month
+      const dateInNextMonth = DateTime.now()
+        .startOf("day")
+        .plus({ months: 1 })
+        .set({ day: 15 })
+        .toISODate()!;
+      const result = friendlyDate(dateInNextMonth, "due", mockSettings, mockT);
+      expect(result).toContain("drawer.attributes.nextMonth");
     });
   });
 

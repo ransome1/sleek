@@ -1,4 +1,4 @@
-import { Page } from "@playwright/test";
+import { expect, Page } from "@playwright/test";
 
 /**
  * Navigation component E2E test helpers
@@ -88,6 +88,12 @@ export async function loadTodoFile(
     (window as any).api.ipcRenderer.send("addFile", path);
   }, filePath);
 
-  // Wait for the app to process the file and update state
-  await page.waitForTimeout(500);
+  // Wait until the app has registered the file (Add Todo is only rendered when files exist)
+  // and the todos have rendered in the grid
+  await expect(
+    page.locator("[data-testid='navigation-button-add-todo']"),
+  ).toBeVisible();
+  await expect(
+    page.locator("[data-testid='datagrid-row']").first(),
+  ).toBeVisible();
 }

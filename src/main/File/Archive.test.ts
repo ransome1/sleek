@@ -41,7 +41,7 @@ vi.mock("./Active", () => ({
 vi.mock("../Stores", () => ({
   SettingsStore: {
     get: vi.fn((key: string) => {
-      if (key === "enableAtomicWrite") return false;
+      if (key === "enableSafeWrites") return false;
       return undefined;
     }),
   },

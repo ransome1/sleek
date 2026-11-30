@@ -7,42 +7,23 @@ test.describe("Welcome Screen", () => {
     await page.waitForSelector("#welcomeScreen", { state: "visible" });
   });
 
-  test("should display welcome screen with headline and description", async ({
+  test("should display welcome screen with analytics section and two action buttons", async ({
     page,
   }) => {
     await expect(page.locator("#welcomeScreen")).toBeVisible();
-    await expect(
-      page.locator("#welcomeScreen .analyticsSection"),
-    ).toBeVisible();
-  });
-
-  test("should display analytics section", async ({ page }) => {
     await expect(
       page.locator("#welcomeScreen .analyticsSection h2"),
     ).toHaveText("Help improve sleek");
     await expect(
       page.locator("#welcomeScreen .analyticsSection p"),
     ).toContainText("Allow anonymous analytics");
-  });
 
-  test("should display two action buttons", async ({ page }) => {
-    const declineButton = page.locator(
-      "[data-testid='welcome-button-decline']",
-    );
-    const acceptButton = page.locator("[data-testid='welcome-button-accept']");
-
-    await expect(declineButton).toBeVisible();
-    await expect(acceptButton).toBeVisible();
-  });
-
-  test("should have both buttons enabled and clickable", async ({ page }) => {
-    const declineButton = page.locator(
-      "[data-testid='welcome-button-decline']",
-    );
-    const acceptButton = page.locator("[data-testid='welcome-button-accept']");
-
-    await expect(declineButton).toBeEnabled();
-    await expect(acceptButton).toBeEnabled();
+    await expect(
+      page.locator("[data-testid='welcome-button-decline']"),
+    ).toBeEnabled();
+    await expect(
+      page.locator("[data-testid='welcome-button-accept']"),
+    ).toBeEnabled();
   });
 
   test("should close welcome screen when decline button is clicked", async ({

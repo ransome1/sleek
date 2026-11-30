@@ -20,6 +20,8 @@ All notable changes to sleek will be documented in this file. The format is base
 - Fixed a crash on first start on a fresh installation. The settings, filters and colors files now start with default values, and a missing file list no longer causes an error.
 - Fixed picking a folder instead of a file when choosing a todo or archive file. sleek now rejects the folder and shows an error message instead of linking it (https://github.com/ransome1/sleek/issues/911).
 - Fixed the recurrence picker in the todo list closing right after changing the amount, interval or strict option.
+- The "Protect todos from data loss if sleek crashes during a save" setting now takes effect.
+- Fixed priorities other than A, B and C (D to Z) showing no background color in the todo list and the drawer. Missing colors in the saved colors file are now filled in from the defaults, and the colors file is reset to the defaults once on this version.
 
 ### Enhanced
 

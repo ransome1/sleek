@@ -343,6 +343,12 @@ function getColorsStore(): Store<ColorsStoreData> {
           );
           colors.set("colors", colorsData);
         },
+        "2.1.2-rc.1": (colors) => {
+          console.log(
+            "Updating colors store with generic color defaults → 2.1.2-rc.1",
+          );
+          colors.set("colors", colorsData);
+        },
       },
     });
   }
