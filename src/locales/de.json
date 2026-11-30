@@ -159,6 +159,8 @@
   "archive.error.noCompletedTodosFound": "Keine abgeschlossenen Aufgaben gefunden",
   "archive.success": "Erfolgreich archiviert",
   "clipboard.copied": "In die Zwischenablage kopiert: {{value}}",
+  "move.to": "Verschieben nach",
+  "move.success": "Verschoben nach {{value}}",
   "sorting.ascending": "aufsteigend",
   "sorting.descending": "absteigend",
   "pomodoro.alt": "Pomodoro",

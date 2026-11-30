@@ -4,6 +4,10 @@ All notable changes to sleek will be documented in this file. The format is base
 
 ## [2.1.2]
 
+### Added
+
+- A todo can now be moved to another open file. Right-click a todo and choose "Move to" followed by the name of the target file. The todo is removed from the current file and added to the end of the target file (https://github.com/ransome1/sleek/issues/749).
+
 ### Fixed
 
 - Fixed a memory leak where IPC event listeners piled up in the renderer, which caused a `MaxListenersExceededWarning` and repeated handler calls after changing filters or settings many times.

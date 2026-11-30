@@ -100,6 +100,7 @@ export function useIpcRenderer({
           });
           break;
         case "clipboard":
+        case "move":
           onNotification({
             type: "show",
             severity: "success",

@@ -159,6 +159,8 @@
   "archive.error.noCompletedTodosFound": "Aucune tâche terminée trouvée",
   "archive.success": "Archivage réussi",
   "clipboard.copied": "Copié dans le presse-papiers : {{value}}",
+  "move.to": "Déplacer vers",
+  "move.success": "Déplacé vers {{value}}",
   "sorting.ascending": "Ordre croissant",
   "sorting.descending": "Ordre décroissant",
   "pomodoro.alt": "Pomodoro",

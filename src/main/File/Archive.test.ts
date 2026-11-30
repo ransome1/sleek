@@ -1,7 +1,8 @@
 import { expect, describe, it, vi, beforeEach } from "vitest";
-import { archiveSingleTodo } from "./Archive";
+import { archiveSingleTodo, moveTodoToFile } from "./Archive";
 import { File } from "@sleek-types";
 import * as ActiveModule from "./Active";
+import { SettingsStore } from "../Stores";
 
 const mockActiveFile: File = {
   active: true,
@@ -112,5 +113,45 @@ describe("archiveSingleTodo", () => {
       .calls[1];
     expect(todoPath).toBe("/test/todo.txt");
     expect(todoContent).toBe("todo1\ntodo3");
+  });
+});
+
+describe("moveTodoToFile", () => {
+  const targetFile: File = {
+    active: false,
+    todoFileName: "other.txt",
+    todoFilePath: "/test/other.txt",
+    todoFileBookmark: null,
+    doneFilePath: null,
+    doneFileBookmark: null,
+  };
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.mocked(SettingsStore.get).mockImplementation(((key: string) =>
+      key === "files" ? [mockActiveFile, targetFile] : undefined) as never);
+  });
+
+  it("moves the line verbatim to the end of the target file", () => {
+    const result = moveTodoToFile(1, 1);
+    expect(result).toBe("other.txt");
+    expect(WriteModule.writeToFile).toHaveBeenCalledTimes(2);
+
+    const [targetContent, targetPath] = vi.mocked(WriteModule.writeToFile).mock
+      .calls[0];
+    expect(targetPath).toBe("/test/other.txt");
+    expect(targetContent).toBe("todo2");
+
+    const [sourceContent, sourcePath] = vi.mocked(WriteModule.writeToFile).mock
+      .calls[1];
+    expect(sourcePath).toBe("/test/todo.txt");
+    expect(sourceContent).toBe("todo1\ntodo3");
+  });
+
+  it("throws for the active file, invalid index or missing line", () => {
+    expect(() => moveTodoToFile(0, 0)).toThrow();
+    expect(() => moveTodoToFile(0, 5)).toThrow();
+    expect(() => moveTodoToFile(9, 1)).toThrow();
+    expect(WriteModule.writeToFile).not.toHaveBeenCalled();
   });
 });

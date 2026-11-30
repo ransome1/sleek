@@ -1,6 +1,7 @@
 import React, { memo, useRef, useEffect } from "react";
 import Menu from "@mui/material/Menu";
 import MenuItem from "@mui/material/MenuItem";
+import Divider from "@mui/material/Divider";
 import "./ContextMenu.scss";
 import { ContextMenu, ContextMenuItem, PromptItem } from "@sleek-types";
 
@@ -52,15 +53,37 @@ const ContextMenuComponent: React.FC<ContextMenuComponentProps> = memo(
         }}
       >
         {contextMenu &&
-          contextMenu.items.map((contextMenuItem: ContextMenuItem) => (
+          contextMenu.items.flatMap((contextMenuItem: ContextMenuItem) => [
+            ...(contextMenuItem.dividerBefore
+              ? [
+                  <Divider
+                    key={`divider-${contextMenuItem.id}`}
+                    component="li"
+                    data-testid={`contextMenu-divider-${contextMenuItem.id}`}
+                  />,
+                ]
+              : []),
             <MenuItem
               key={contextMenuItem.id}
               data-testid={`contextMenu-item-${contextMenuItem.id}`}
               onClick={() => onClick(contextMenuItem)}
             >
-              {contextMenuItem.label}
-            </MenuItem>
-          ))}
+              {contextMenuItem.labelEmphasis ? (
+                <span
+                  data-testid={`contextMenu-item-label-${contextMenuItem.id}`}
+                >
+                  {contextMenuItem.label}{" "}
+                  <code
+                    data-testid={`contextMenu-item-emphasis-${contextMenuItem.id}`}
+                  >
+                    {contextMenuItem.labelEmphasis}
+                  </code>
+                </span>
+              ) : (
+                contextMenuItem.label
+              )}
+            </MenuItem>,
+          ])}
       </Menu>
     );
   },

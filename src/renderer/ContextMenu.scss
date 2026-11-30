@@ -1,3 +1,9 @@
+#contextMenu .MuiMenuItem-root code {
+  padding-top: 0;
+  padding-bottom: 0;
+  line-height: 1;
+}
+
 .compact {
   .MuiPopover-paper {
     ul {

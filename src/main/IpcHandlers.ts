@@ -12,6 +12,7 @@ import { writeSingleTodoToFile, removeLineFromFile } from "./File/Write";
 import {
   archiveSingleTodo,
   archiveTodos,
+  moveTodoToFile,
   checkArchiveReadiness,
 } from "./File/Archive";
 import { activateFile, removeFile, registerTodoFile } from "./File/File";
@@ -296,6 +297,27 @@ function handleArchiveSingleTodo(
   }
 }
 
+function handleMoveTodoToFile(
+  event: IpcMainEvent,
+  lineNumber: number,
+  targetIndex: number,
+): void {
+  try {
+    const targetFileName = moveTodoToFile(lineNumber, targetIndex);
+    refreshRequestedData(event);
+    event.reply("responseFromMainProcess", {
+      type: "move",
+      translationKey: "move.success",
+      translationParams: { value: targetFileName },
+    });
+  } catch (error) {
+    if (error instanceof Error) {
+      HandleError(error);
+      event.reply("responseFromMainProcess", error);
+    }
+  }
+}
+
 function handleRequestArchive(event: IpcMainEvent, lineNumber?: number): void {
   try {
     checkArchiveReadiness(lineNumber);
@@ -458,6 +480,10 @@ export const ipcHandlers: IpcHandlerEntry[] = [
   {
     channel: "revealInFileManager",
     handler: handleRevealInFileManager,
+  },
+  {
+    channel: "moveTodoToFile",
+    handler: handleMoveTodoToFile,
   },
   {
     channel: "removeLineFromFile",

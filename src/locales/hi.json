@@ -159,6 +159,8 @@
   "archive.error.noCompletedTodosFound": "कोई पूर्ण कार्य नहीं मिला",
   "archive.success": "सफलतापूर्वक संग्रहित किया गया",
   "clipboard.copied": "क्लिपबोर्ड पर कॉपी किया गया: {{value}}",
+  "move.to": "ले जाएं:",
+  "move.success": "{{value}} में ले जाया गया",
   "sorting.ascending": "आरोही क्रम",
   "sorting.descending": "अवरोही क्रम",
   "pomodoro.alt": "पोमोडोरो",

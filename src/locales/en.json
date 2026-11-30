@@ -159,6 +159,8 @@
   "archive.error.noCompletedTodosFound": "No completed todos found",
   "archive.success": "Successfully archived",
   "clipboard.copied": "Copied to clipboard: {{value}}",
+  "move.to": "Move to",
+  "move.success": "Moved to {{value}}",
   "sorting.ascending": "Ascending order",
   "sorting.descending": "Descending order",
   "pomodoro.alt": "Pomodoro",

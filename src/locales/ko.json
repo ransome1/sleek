@@ -159,6 +159,8 @@
   "archive.error.noCompletedTodosFound": "완료된 할 일이 없습니다",
   "archive.success": "성공적으로 아카이브되었습니다",
   "clipboard.copied": "클립보드에 복사됨: {{value}}",
+  "move.to": "이동:",
+  "move.success": "{{value}}(으)로 이동했습니다",
   "sorting.ascending": "오름차순 정렬",
   "sorting.descending": "내림차순 정렬",
   "pomodoro.alt": "포모도로",

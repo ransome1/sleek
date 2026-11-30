@@ -22,8 +22,10 @@ export interface PromptItem {
 export interface ContextMenuItem {
   id: string;
   label: string;
+  labelEmphasis?: string;
   promptItem?: PromptItem;
   function?: () => void;
+  dividerBefore?: boolean;
 }
 
 export interface ContextMenu {

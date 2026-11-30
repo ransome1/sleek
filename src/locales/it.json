@@ -159,6 +159,8 @@
   "archive.error.noCompletedTodosFound": "Nessuna attività completata trovata",
   "archive.success": "Archiviato con successo",
   "clipboard.copied": "Copiato negli appunti: {{value}}",
+  "move.to": "Sposta in",
+  "move.success": "Spostato in {{value}}",
   "sorting.ascending": "Ordinamento ascendente",
   "sorting.descending": "Ordinamento discendente",
   "pomodoro.alt": "Pomodoro",

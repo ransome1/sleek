@@ -159,6 +159,8 @@
   "archive.error.noCompletedTodosFound": "Nebyly nalezeny žádné dokončené úkoly",
   "archive.success": "Úspěšně archivováno",
   "clipboard.copied": "Zkopírováno do schránky: {{value}}",
+  "move.to": "Přesunout do",
+  "move.success": "Přesunuto do {{value}}",
   "sorting.ascending": "Vzestupné řazení",
   "sorting.descending": "Sestupné řazení",
   "pomodoro.alt": "Pomodoro",

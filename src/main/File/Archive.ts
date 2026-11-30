@@ -3,6 +3,7 @@ import { readFileContent } from "./File";
 import { writeToFile } from "./Write";
 import { mainWindow } from "../index";
 import i18n from "../i18n";
+import { SettingsStore } from "../Stores";
 import { File } from "@sleek-types";
 
 const COMPLETION_MARKER = "x ";
@@ -67,10 +68,12 @@ function archiveTodos(): string {
   return i18n.t("archive.success");
 }
 
-function archiveSingleTodo(lineNumber: number): string {
-  const activeFile = getActiveFile();
-  validateArchivingPrerequisites(activeFile);
-
+function moveLineToFile(
+  lineNumber: number,
+  activeFile: File,
+  targetFilePath: string,
+  targetFileBookmark: string | null,
+): void {
   // Read todo file
   const todoContent: string = readFileContent(
     activeFile.todoFilePath,
@@ -80,26 +83,63 @@ function archiveSingleTodo(lineNumber: number): string {
     .split(/[\r\n]+/)
     .filter((line) => line.trim() !== "");
 
-  // Read done file
-  const todosFromDoneFile: string = readFileContent(
+  // Read target file
+  const todosFromTargetFile: string = readFileContent(
+    targetFilePath,
+    targetFileBookmark,
+  );
+
+  const lineToMove = todoLines[lineNumber];
+  if (lineToMove === undefined) {
+    throw new Error(`Todo line ${lineNumber} not found`);
+  }
+
+  // Only write a new line when file is not empty and does not already end with a new line
+  const trim = todosFromTargetFile.trim();
+  const separator = trim ? "\n" : "";
+  const contentForTargetFile = trim
+    ? `${trim}${separator}${lineToMove}`
+    : lineToMove;
+  writeToFile(contentForTargetFile, targetFilePath);
+
+  todoLines.splice(lineNumber, 1);
+  writeToFile(todoLines.join("\n"), activeFile.todoFilePath);
+}
+
+function archiveSingleTodo(lineNumber: number): string {
+  const activeFile = getActiveFile();
+  validateArchivingPrerequisites(activeFile);
+
+  moveLineToFile(
+    lineNumber,
+    activeFile,
     activeFile.doneFilePath,
     activeFile.doneFileBookmark,
   );
 
-  const lineToArchive = todoLines[lineNumber];
-
-  // Only write a new line when file is not empty and does not already end with a new line
-  const trim = todosFromDoneFile.trim();
-  const separator = trim ? "\n" : "";
-  const contentForDoneFile = trim
-    ? `${trim}${separator}${lineToArchive}`
-    : lineToArchive;
-  writeToFile(contentForDoneFile, activeFile.doneFilePath);
-
-  todoLines.splice(lineNumber, 1);
-  writeToFile(todoLines.join("\n"), activeFile.todoFilePath);
-
   return i18n.t("archive.success");
+}
+
+function moveTodoToFile(lineNumber: number, targetIndex: number): string {
+  const activeFile = getActiveFile();
+  if (!activeFile) {
+    throw new Error(i18n.t("archive.error.todoFileNotDefined"));
+  }
+
+  const files = SettingsStore.get("files") as File[];
+  const targetFile = files?.[targetIndex];
+  if (!targetFile || targetFile.active) {
+    throw new Error(`Invalid target file index ${targetIndex}`);
+  }
+
+  moveLineToFile(
+    lineNumber,
+    activeFile,
+    targetFile.todoFilePath,
+    targetFile.todoFileBookmark,
+  );
+
+  return targetFile.todoFileName;
 }
 
 function validateArchivingPrerequisites(
@@ -114,4 +154,9 @@ function validateArchivingPrerequisites(
   }
 }
 
-export { archiveTodos, archiveSingleTodo, checkArchiveReadiness };
+export {
+  archiveTodos,
+  archiveSingleTodo,
+  moveTodoToFile,
+  checkArchiveReadiness,
+};

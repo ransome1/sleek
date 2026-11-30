@@ -57,6 +57,7 @@ const Row: React.FC<RowProps> = memo(
       setContextMenu,
       t,
       ipcRenderer,
+      files: settings.files,
     });
 
     const handleConfirmDelete = (): void => {

@@ -51,5 +51,10 @@ export type MainProcessResponse =
       translationKey: string;
       translationParams?: Record<string, unknown>;
     }
+  | {
+      type: "move";
+      translationKey: string;
+      translationParams: Record<string, unknown>;
+    }
   | { type: "fileTabs.removeFileSuccess" }
   | Error;
