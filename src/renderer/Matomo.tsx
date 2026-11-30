@@ -30,8 +30,8 @@ const MatomoComponent: React.FC<MatomoComponentProps> = ({ settings }) => {
     }
     const matomoContainer: string =
       environment === "development"
-        ? "https://www.datenkrake.eu/matomo/js/container_WVsEueTV_dev_a003c77410fd43f247329b3b.js"
-        : "https://www.datenkrake.eu/matomo/js/container_WVsEueTV.js";
+        ? "https://cdn.matomo.cloud/sleek.matomo.cloud/container_WVsEueTV_dev_a003c77410fd43f247329b3b.js"
+        : "https://cdn.matomo.cloud/sleek.matomo.cloud/container_WVsEueTV.js";
     window._mtm = window._mtm || [];
     window._mtm.push({
       "mtm.startTime": new Date().getTime(),

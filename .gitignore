@@ -123,3 +123,7 @@ openwiki/
 test-results/
 
 playwright-report/
+
+userData-Development/
+
+userData/

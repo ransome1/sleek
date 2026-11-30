@@ -5,9 +5,9 @@ import { SettingStore } from "@sleek-types";
 type MatomoComponentType = ComponentType<{ settings: SettingStore }>;
 
 const devContainerSrc =
-  "https://www.datenkrake.eu/matomo/js/container_WVsEueTV_dev_a003c77410fd43f247329b3b.js";
+  "https://sleek.matomo.cloud/js/container_WVsEueTV_dev_a003c77410fd43f247329b3b.js";
 const prodContainerSrc =
-  "https://www.datenkrake.eu/matomo/js/container_WVsEueTV.js";
+  "https://sleek.matomo.cloud/js/container_WVsEueTV.js";
 
 const createSettings = (overrides: Partial<SettingStore> = {}): SettingStore =>
   ({
@@ -24,7 +24,7 @@ const getMatomoScripts = (src: string) =>
 
 const getAllMatomoScripts = () =>
   Array.from(document.querySelectorAll("script")).filter((script) =>
-    script.src.includes("datenkrake.eu/matomo"),
+    script.src.includes("sleek.matomo.cloud"),
   );
 
 const clearMatomoGlobals = () => {
