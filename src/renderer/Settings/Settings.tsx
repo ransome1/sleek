@@ -1,27 +1,15 @@
-import React, { useEffect, memo } from "react";
-import { createTheme, Theme } from "@mui/material/styles";
-import Link from "@mui/material/Link";
-import Badge from "@mui/material/Badge";
-import FormControl from "@mui/material/FormControl";
-import FormControlLabel from "@mui/material/FormControlLabel";
-import InputLabel from "@mui/material/InputLabel";
-import MenuItem from "@mui/material/MenuItem";
+import React, { memo } from "react";
 import DialogTitle from "@mui/material/DialogTitle";
 import Dialog from "@mui/material/Dialog";
 import DialogContent from "@mui/material/DialogContent";
 import DialogActions from "@mui/material/DialogActions";
-import Select from "@mui/material/Select";
-import Switch from "@mui/material/Switch";
-import Slider from "@mui/material/Slider";
-import HelpIcon from "@mui/icons-material/Help";
 import { useTranslation } from "react-i18next";
-import LanguageSelector, { i18n } from "./LanguageSelector";
-import { handleLinkClick } from "../Shared";
-import { dark, light } from "../Themes";
+import LanguageSelector from "./LanguageSelector";
+import SettingToggle from "./SettingToggle";
+import SettingSlider from "./SettingSlider";
+import SettingSelect from "./SettingSelect";
 import "./Settings.scss";
-import { SettingStore, TodoData } from "../../@types";
-
-const { store } = window.api;
+import { SettingStore } from "../../@types";
 
 export interface VisibleSettings {
   [k: string]: {
@@ -113,65 +101,11 @@ interface SettingsComponentProps {
   isOpen: boolean;
   onClose: () => void;
   settings: SettingStore;
-  setIsSettingsOpen: React.Dispatch<React.SetStateAction<boolean>>;
-  setTheme: React.Dispatch<React.SetStateAction<Theme>>;
-  setTodoData: React.Dispatch<React.SetStateAction<TodoData | null>>;
 }
 
 const SettingsComponent: React.FC<SettingsComponentProps> = memo(
-  ({ isOpen, onClose, settings, setIsSettingsOpen, setTheme, setTodoData }) => {
-    useEffect(() => {
-      if (settings.files?.length === 0) {
-        setTodoData(null);
-      }
-    }, [settings.files]);
-
-    useEffect(() => {
-      i18n
-        .changeLanguage(settings.language)
-        .then(() => {
-          console.log(`Language set to "${settings.language}"`);
-        })
-        .catch((error) => {
-          console.error(error);
-        });
-    }, [settings.language]);
-
-    useEffect(() => {
-      const { shouldUseDarkColors, zoom, compact, disableAnimations } =
-        settings;
-      const adjustedFontSize = Math.round(14 * (zoom / 100));
-
-      const updatedTheme = createTheme({
-        ...(shouldUseDarkColors ? dark : light),
-        typography: {
-          fontFamily: "Helvetica, Arial, sans-serif",
-          fontSize: adjustedFontSize,
-        },
-      });
-
-      setTheme(updatedTheme);
-
-      document.body.classList.toggle("disableAnimations", disableAnimations);
-      document.body.classList.toggle("compact", compact);
-      document.body.classList.toggle("dark", shouldUseDarkColors);
-      document.body.classList.toggle("light", !shouldUseDarkColors);
-
-      return () => {
-        document.body.classList.remove("dark", "light", "compact");
-      };
-    }, [
-      settings.shouldUseDarkColors,
-      settings.zoom,
-      settings.compact,
-      settings.disableAnimations,
-    ]);
-
+  ({ isOpen, onClose, settings }) => {
     const { t } = useTranslation();
-
-    const handleClose = (): void => {
-      setIsSettingsOpen(false);
-    };
 
     return (
       <Dialog id="DialogSettingsComponent" open={isOpen} onClose={onClose}>
@@ -193,116 +127,44 @@ const SettingsComponent: React.FC<SettingsComponentProps> = memo(
               }
 
               return settingValue.style === "toggle" ? (
-                <FormControlLabel
+                <SettingToggle
                   key={settingName}
-                  control={
-                    <Switch
-                      data-testid={`setting-toggle-${settingName}`}
-                      checked={
-                        (settings[
-                          settingName as keyof SettingStore
-                        ] as boolean) ?? false
-                      }
-                      onChange={(event) =>
-                        store.setConfig(settingName, event.target.checked)
-                      }
-                      name={settingName}
-                    />
+                  settingName={settingName}
+                  checked={
+                    (settings[settingName as keyof SettingStore] as boolean) ??
+                    false
                   }
-                  label={
-                    settingValue.help ? (
-                      <>
-                        {t(`settings.${settingName}`)}
-                        <Link
-                          onClick={(event) =>
-                            handleLinkClick(event, settingValue.help!)
-                          }
-                        >
-                          <HelpIcon />
-                        </Link>
-                      </>
-                    ) : (
-                      t(`settings.${settingName}`)
-                    )
-                  }
+                  label={t(`settings.${settingName}`)}
+                  help={settingValue.help}
+                  testId={`setting-toggle-${settingName}`}
                 />
               ) : settingValue.style === "select" ? (
-                <FormControl key={settingName}>
-                  <InputLabel>{t(`settings.${settingName}`)}</InputLabel>
-                  {settingValue.help && (
-                    <Badge
-                      badgeContent={
-                        <Link
-                          onClick={(event) =>
-                            handleLinkClick(event, settingValue.help!)
-                          }
-                        >
-                          <HelpIcon />
-                        </Link>
-                      }
-                    ></Badge>
-                  )}
-                  <Select
-                    id={`settings-${settingName}`}
-                    data-testid={`setting-select-${settingName}`}
-                    className={settingName}
-                    label={t(`settings.${settingName}`)}
-                    value={settings[settingName as keyof SettingStore]}
-                    onChange={(event) =>
-                      store.setConfig(settingName, event.target.value)
-                    }
-                  >
-                    {settingValue?.values?.map((value) => (
-                      <MenuItem key={value} value={value}>
-                        {t(`settings.${value}`)}
-                      </MenuItem>
-                    ))}
-                  </Select>
-                </FormControl>
+                <SettingSelect
+                  key={settingName}
+                  settingName={settingName}
+                  value={settings[settingName as keyof SettingStore]}
+                  values={settingValue.values}
+                  help={settingValue.help}
+                />
               ) : settingValue.style === "slider" ? (
-                <FormControl key={settingName} sx={{ clear: "both" }}>
-                  <label>
-                    {t(`settings.${settingName}`)}
-                    {settingValue.help ? (
-                      <>
-                        <Link
-                          onClick={(event) =>
-                            handleLinkClick(event, settingValue.help!)
-                          }
-                        >
-                          <HelpIcon />
-                        </Link>
-                      </>
-                    ) : null}
-                  </label>
-                  <Slider
-                    id={settingName}
-                    data-testid={`setting-slider-${settingName}`}
-                    value={
-                      settings[settingName as keyof SettingStore] as number
-                    }
-                    step={settingValue.step}
-                    valueLabelDisplay="auto"
-                    valueLabelFormat={(value: number): string =>
-                      `${value}${settingValue.unitKey ? t(settingValue.unitKey) : (settingValue.unit ?? "")}`
-                    }
-                    min={settingValue.min}
-                    max={settingValue.max}
-                    onChange={(_, value: number | number[]) =>
-                      store.setConfig(settingName, value)
-                    }
-                  />
-                </FormControl>
+                <SettingSlider
+                  key={settingName}
+                  settingName={settingName}
+                  value={settings[settingName as keyof SettingStore] as number}
+                  min={settingValue.min}
+                  max={settingValue.max}
+                  step={settingValue.step}
+                  unit={settingValue.unit}
+                  unitKey={settingValue.unitKey}
+                  help={settingValue.help}
+                />
               ) : null;
             },
           )}
           <LanguageSelector settings={settings} />
         </DialogContent>
         <DialogActions>
-          <button
-            onClick={handleClose}
-            data-testid="dialog-setting-button-close"
-          >
+          <button onClick={onClose} data-testid="dialog-setting-button-close">
             {t("close")}
           </button>
         </DialogActions>

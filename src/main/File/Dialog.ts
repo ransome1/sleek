@@ -4,10 +4,20 @@ import {
   OpenDialogReturnValue,
   SaveDialogReturnValue,
 } from "electron";
+import fs from "fs";
 import path from "path";
 import { registerTodoFile, linkDoneFile } from "./File";
 import { writeToFile } from "./Write";
 import i18n from "../i18n";
+import { mainWindow } from "../index";
+
+function isRegularFile(filePath: string): boolean {
+  try {
+    return fs.statSync(filePath).isFile();
+  } catch {
+    return false;
+  }
+}
 
 const dialogFilters = () => {
   return [
@@ -34,6 +44,14 @@ async function openFile(
   if (!result.canceled && result.filePaths.length > 0) {
     const filePath: string = result.filePaths[0];
     const bookmark: string | null = result.bookmarks?.[0] || null;
+
+    if (!isRegularFile(filePath)) {
+      mainWindow!.webContents.send(
+        "responseFromMainProcess",
+        new Error(i18n.t("fileDialog.error.notAFile")),
+      );
+      return;
+    }
 
     if (setDoneFile) {
       linkDoneFile(filePath, bookmark, lineNumber);

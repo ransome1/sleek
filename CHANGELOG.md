@@ -2,13 +2,34 @@
 
 All notable changes to sleek will be documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [2.1.2]
 
-## [2.1.2] - 2026-11-17
+### Added
+
+- A todo can now be moved to another open file. Right-click a todo and choose "Move to" followed by the name of the target file. The todo is removed from the current file and added to the end of the target file (https://github.com/ransome1/sleek/issues/749).
 
 ### Fixed
 
 - Fixed a memory leak where IPC event listeners piled up in the renderer, which caused a `MaxListenersExceededWarning` and repeated handler calls after changing filters or settings many times.
+- Fixed an issue where an active search was no longer applied to the results after clicking a filter in the drawer or hiding or showing an attribute category.
+- Fixed the drawer slowing down while moving the mouse over attributes. Hovering over an attribute no longer redraws the whole drawer.
+- Fixed the todo list and drawer being redrawn when moving or resizing the window or dragging the drawer's edge.
+- Fixed a crash on startup when analytics was enabled. sleek now reads the app version through the preload bridge instead of an internal settings key that the updated settings library no longer exposes.
+- Fixed an issue where removing a file whose todo file had been deleted from disk left a stale tab and caused an error when clicking it.
+- Fixed the recurrence picker in the todo list closing by itself whenever the list was redrawn.
+- Fixed a link such as `joplin://...` in the middle of a todo being shown twice.
+- Fixed todo text and search text containing characters like `<` or `<b>` being shown as formatting instead of as typed in the delete and rename prompts and in the search suggestions.
+- Fixed analytics not really being switched off: turning analytics off now sends the opt-out, and the tracking script is never loaded twice.
+- Fixed accepting an autosuggest suggestion in front of a line break replacing the line break with a space.
+- Fixed a crash on first start on a fresh installation. The settings, filters and colors files now start with default values, and a missing file list no longer causes an error.
+- Fixed picking a folder instead of a file when choosing a todo or archive file. sleek now rejects the folder and shows an error message instead of linking it (https://github.com/ransome1/sleek/issues/911).
+- Fixed the recurrence picker in the todo list closing right after changing the amount, interval or strict option.
+- The "Protect todos from data loss if sleek crashes during a save" setting now takes effect.
+- Fixed priorities other than A, B and C (D to Z) showing no background color in the todo list and the drawer. Missing colors in the saved colors file are now filled in from the defaults, and the colors file is reset to the defaults once on this version.
+
+### Enhanced
+
+- Completing a todo or changing a filter now redraws the todo list and drawer once instead of twice.
 
 ## [2.1.1] - 2026-10-18
 

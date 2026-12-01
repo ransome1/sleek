@@ -75,8 +75,12 @@ const AutoSuggestComponent: React.FC<AutoSuggestComponentProps> = ({
     { suggestion }: { suggestion: string },
   ): void => {
     if (!textFieldValue || !matchPosition) return;
+    const characterAfterMatch = textFieldValue.charAt(matchPosition.end);
     const appendix =
-      textFieldValue.charAt(matchPosition.end) === "\n" ? "\n" : " ";
+      characterAfterMatch === "\n" ||
+      characterAfterMatch === String.fromCharCode(16)
+        ? characterAfterMatch
+        : " ";
     const updatedValue = `${textFieldValue.slice(0, matchPosition.start)}${prefix}${suggestion}${appendix}${textFieldValue.slice(matchPosition.end + 1)}`;
     setSuggestions([]);
     setTextFieldValue(updatedValue);
@@ -174,7 +178,6 @@ const AutoSuggestComponent: React.FC<AutoSuggestComponentProps> = ({
     inputRef: textFieldRef,
     onChange: handleChange,
     onKeyDown: handleKeyDown,
-    "test-id": "dialog-autosuggest-textfield",
   };
 
   useEffect(() => {
@@ -193,6 +196,9 @@ const AutoSuggestComponent: React.FC<AutoSuggestComponentProps> = ({
             <TextField
               multiline
               slotProps={{
+                htmlInput: {
+                  "data-testid": "dialog-autosuggest-textfield",
+                },
                 input: {
                   ...inputProps,
                   endAdornment: (
@@ -205,7 +211,7 @@ const AutoSuggestComponent: React.FC<AutoSuggestComponentProps> = ({
                             "https://github.com/ransome1/sleek/wiki/Available-todo.txt-attributes-and-extensions",
                           )
                         }
-                        data-testid="header-search-clear-icon"
+                        data-testid="dialog-autosuggest-button-help"
                       >
                         <HelpOutlineOutlinedIcon />
                       </IconButton>

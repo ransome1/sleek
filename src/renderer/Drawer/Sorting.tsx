@@ -1,7 +1,5 @@
 import React, { useState, useEffect } from "react";
 import FormGroup from "@mui/material/FormGroup";
-import FormControlLabel from "@mui/material/FormControlLabel";
-import Switch from "@mui/material/Switch";
 import List from "@mui/material/List";
 import ListItem from "@mui/material/ListItem";
 import ListItemText from "@mui/material/ListItemText";
@@ -13,6 +11,7 @@ import { translatedAttributes } from "../Shared";
 import "./Sorting.scss";
 import { SettingStore, Sorting } from "@sleek-types";
 import { VisibleSettings } from "../Settings/Settings";
+import SettingToggle from "../Settings/SettingToggle";
 import { useTranslation } from "react-i18next";
 
 const { store } = window.api;
@@ -77,17 +76,10 @@ const DrawerSortingComponent: React.FC<DrawerSortingComponentProps> = ({
             }
           }
           return settingValue.style === "toggle" ? (
-            <FormControlLabel
+            <SettingToggle
               key={settingName}
-              control={
-                <Switch
-                  checked={settings[settingName]}
-                  onChange={(event) =>
-                    store.setConfig(settingName, event.target.checked)
-                  }
-                  name={settingName}
-                />
-              }
+              settingName={settingName}
+              checked={settings[settingName]}
               label={t(`drawer.sorting.${settingName}`)}
             />
           ) : null;

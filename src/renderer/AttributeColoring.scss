@@ -10,8 +10,8 @@ button:hover:not(.MuiIconButton-root) {
 }
 
 *[data-todotxt-attribute] {
-  --color1: var(--attribute-generic-text);
-  --color2: var(--attribute-generic-bg);
+  --color1: var(--attribute-generic-text, #5a5a5a);
+  --color2: var(--attribute-generic-bg, #ccc);
   .overlay {
     svg {
       color: var(--color1);
@@ -80,7 +80,7 @@ button:hover:not(.MuiIconButton-root) {
   &.selected {
     button {
       color: white;
-      background: var(--attribute-generic-selected-bg);
+      background: var(--attribute-generic-selected-bg, #343434);
     }
   }
   .overlay {
@@ -90,8 +90,8 @@ button:hover:not(.MuiIconButton-root) {
   }
   // Badge: use generic badge colors for non-A/B/C priorities
   .MuiBadge-badge {
-    color: var(--attribute-generic-badge-text);
-    background: var(--attribute-generic-badge-bg);
+    color: var(--attribute-generic-badge-text, #ccc);
+    background: var(--attribute-generic-badge-bg, #5a5a5a);
   }
 }
 

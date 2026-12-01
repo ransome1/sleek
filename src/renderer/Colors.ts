@@ -1,3 +1,5 @@
+import defaultColors from "../../resources/colors.json";
+
 const { store } = window.api;
 
 export type ColorTheme = "light" | "dark";
@@ -104,11 +106,33 @@ export interface ColorPalette {
   };
 }
 
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+/**
+ * Fill any value missing from the saved colors with the bundled default.
+ * Saved values always win, so user customizations are kept.
+ */
+function mergeWithDefaults(defaults: unknown, saved: unknown): unknown {
+  if (saved === undefined || saved === null) return defaults;
+  if (!isPlainObject(defaults) || !isPlainObject(saved)) return saved;
+
+  const merged: Record<string, unknown> = { ...defaults };
+  Object.entries(saved).forEach(([key, value]) => {
+    merged[key] = mergeWithDefaults(defaults[key], value);
+  });
+  return merged;
+}
+
 const storeColors = store.getColors("colors");
 if (!storeColors) {
   console.log("Colors from store are undefined");
 }
-const colors: ColorPalette = store.getColors("colors") as ColorPalette;
+const colors = mergeWithDefaults(
+  defaultColors,
+  storeColors,
+) as unknown as ColorPalette;
 
 /**
  * Get all colors for a specific theme (light or dark)

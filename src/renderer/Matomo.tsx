@@ -1,39 +1,53 @@
 import { SettingStore } from "@sleek-types";
-import React, { useEffect } from "react";
+import React, { useEffect, useRef } from "react";
 
 interface MatomoComponentProps {
   settings: SettingStore;
 }
 
 const environment = process.env.NODE_ENV;
+const matomoScriptId = "matomo-container-script";
 
 const MatomoComponent: React.FC<MatomoComponentProps> = ({ settings }) => {
+  const channelRef = useRef(settings.channel);
+
   useEffect(() => {
-    const anonymousUserId =
-      environment === "development" ? "Dev" : settings.anonymousUserId;
-    if (anonymousUserId) {
-      const matomoContainer: string =
-        environment === "development"
-          ? "https://www.datenkrake.eu/matomo/js/container_WVsEueTV_dev_a003c77410fd43f247329b3b.js"
-          : "https://www.datenkrake.eu/matomo/js/container_WVsEueTV.js";
-      const _mtm = (window._mtm = window._mtm || []);
-      const _paq = window._paq || [];
-      _mtm.push({
-        "mtm.startTime": new Date().getTime(),
-        event: "mtm.Start",
-        anonymousUserId: anonymousUserId ? anonymousUserId : null,
-        version: settings.__internal__.migrations.version,
-        channel: settings.channel,
-      });
-      _paq.push(settings.matomo ? ["forgetUserOptOut"] : ["optUserOut"]);
-      const d = document,
-        g = d.createElement("script"),
-        s = d.getElementsByTagName("script")[0];
-      g.async = true;
-      g.src = matomoContainer;
-      s.parentNode?.insertBefore(g, s);
+    channelRef.current = settings.channel;
+  }, [settings.channel]);
+
+  useEffect(() => {
+    window._paq = window._paq || [];
+    if (!settings.matomo) {
+      window._paq.push(["optUserOut"]);
+      return;
     }
-  }, [settings.matomo]);
+    window._paq.push(["forgetUserOptOut"]);
+
+    const userId =
+      environment === "development" ? "Dev" : settings.anonymousUserId;
+    if (!userId || document.getElementById(matomoScriptId)) {
+      return;
+    }
+    const matomoContainer: string =
+      environment === "development"
+        ? "https://cdn.matomo.cloud/sleek.matomo.cloud/container_WVsEueTV_dev_a003c77410fd43f247329b3b.js"
+        : "https://cdn.matomo.cloud/sleek.matomo.cloud/container_WVsEueTV.js";
+    window._mtm = window._mtm || [];
+    window._mtm.push({
+      "mtm.startTime": new Date().getTime(),
+      event: "mtm.Start",
+      anonymousUserId: userId,
+      version: window.api.appVersion() ?? null,
+      channel: channelRef.current,
+    });
+    const d = document,
+      g = d.createElement("script"),
+      s = d.getElementsByTagName("script")[0];
+    g.id = matomoScriptId;
+    g.async = true;
+    g.src = matomoContainer;
+    s.parentNode?.insertBefore(g, s);
+  }, [settings.matomo, settings.anonymousUserId]);
 
   return <></>;
 };

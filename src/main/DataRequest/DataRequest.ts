@@ -67,6 +67,7 @@ function dataRequest(passedSearchString: string = ""): RequestedData | null {
         created: [],
         completed: [],
       },
+      hiddenCategories: [],
       todoData: [],
     };
   }
@@ -75,6 +76,8 @@ function dataRequest(passedSearchString: string = ""): RequestedData | null {
 
   const sorting: Sorting[] = SettingsStore.get("sorting");
   const filters: Filters = FiltersStore.get("attributes") as Filters;
+  const hiddenCategories: string[] =
+    (FiltersStore.get("hiddenCategories") as string[] | undefined) ?? [];
   const showHidden: boolean = SettingsStore.get("showHidden");
   const showAttributesFromHiddenTodosInDrawer: boolean = SettingsStore.get(
     "showAttributesFromHiddenTodosInDrawer",
@@ -161,6 +164,7 @@ function dataRequest(passedSearchString: string = ""): RequestedData | null {
     attributes,
     headers,
     filters,
+    hiddenCategories,
   };
 
   return requestedData;

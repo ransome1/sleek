@@ -1,4 +1,4 @@
-import React, { useEffect, memo } from "react";
+import React, { useEffect, memo, useCallback } from "react";
 import AddIcon from "@mui/icons-material/Add";
 import FilterAltIcon from "@mui/icons-material/FilterAlt";
 import InventoryIcon from "@mui/icons-material/Inventory";
@@ -8,28 +8,26 @@ import KeyboardArrowLeftIcon from "@mui/icons-material/KeyboardArrowLeft";
 import KeyboardArrowRightIcon from "@mui/icons-material/KeyboardArrowRight";
 import { useTranslation } from "react-i18next";
 import "./Navigation.scss";
-import { HeadersObject, SettingStore, TodoObject } from "@sleek-types";
+import { HeadersObject, SettingStore, TodoDialogAction } from "@sleek-types";
 
 const { ipcRenderer, store } = window.api;
 
 interface NavigationComponentProps {
   setIsSettingsOpen: React.Dispatch<React.SetStateAction<boolean>>;
-  setDialogOpen: React.Dispatch<React.SetStateAction<boolean>>;
+  onTodoDialog: React.Dispatch<TodoDialogAction>;
   settings: SettingStore;
   headers: HeadersObject | null;
-  setTodoObject: React.Dispatch<React.SetStateAction<TodoObject | null>>;
 }
 
 const NavigationComponent: React.FC<NavigationComponentProps> = memo(
-  ({ setIsSettingsOpen, setDialogOpen, settings, headers, setTodoObject }) => {
+  ({ setIsSettingsOpen, onTodoDialog, settings, headers }) => {
     const { t } = useTranslation();
 
-    const handleOpen = (): void => {
+    const handleOpen = useCallback((): void => {
       if (settings.files?.length > 0) {
-        setTodoObject(null);
-        setDialogOpen(true);
+        onTodoDialog({ type: "open", todoObject: null });
       }
-    };
+    }, [settings.files, onTodoDialog]);
 
     useEffect(() => {
       const handleKeyDown = (event: KeyboardEvent): void => {
@@ -44,7 +42,7 @@ const NavigationComponent: React.FC<NavigationComponentProps> = memo(
         unsubscribe();
         document.removeEventListener("keydown", handleKeyDown);
       };
-    }, [setDialogOpen, settings]);
+    }, [handleOpen]);
 
     return (
       <>

@@ -13,7 +13,7 @@ import {
 } from "./Tray";
 import { HandleTheme } from "./Theme";
 import { mainWindow } from "./index";
-import { SettingStore } from "@sleek-types";
+import { Filters, SettingStore, Sorting } from "@sleek-types";
 import colorsData from "../../resources/colors.json";
 
 const distributionChannel = function (): string {
@@ -36,20 +36,22 @@ const distributionChannel = function (): string {
   }
 };
 
+const defaultSorting: (Sorting & { id: string })[] = [
+  { id: "1", value: "priority", invert: false },
+  { id: "2", value: "projects", invert: false },
+  { id: "3", value: "contexts", invert: false },
+  { id: "4", value: "due", invert: false },
+  { id: "5", value: "t", invert: false },
+  { id: "6", value: "completed", invert: false },
+  { id: "7", value: "created", invert: false },
+  { id: "8", value: "rec", invert: false },
+  { id: "9", value: "pm", invert: false },
+];
+
 const migrations = {
   "2.0.0": (config) => {
     console.log("Creating new default configuration for v2.0.0");
-    config.set("sorting", [
-      { id: "1", value: "priority", invert: false },
-      { id: "2", value: "projects", invert: false },
-      { id: "3", value: "contexts", invert: false },
-      { id: "4", value: "due", invert: false },
-      { id: "5", value: "t", invert: false },
-      { id: "6", value: "completed", invert: false },
-      { id: "7", value: "created", invert: false },
-      { id: "8", value: "rec", invert: false },
-      { id: "9", value: "pm", invert: false },
-    ]);
+    config.set("sorting", defaultSorting);
     config.set("accordionOpenState", [
       true,
       true,
@@ -197,6 +199,26 @@ const rerenderDefinition = {
   showAttributesFromHiddenTodosInDrawer: true,
 };
 
+const silentSettingKeys = {
+  windowDimensions: true,
+  windowPosition: true,
+  windowMaximized: true,
+  drawerWidth: true,
+};
+
+function isOnlySilentSettingChange(oldValue, newValue) {
+  const keys = new Set([...Object.keys(oldValue), ...Object.keys(newValue)]);
+  let hasChanges = false;
+
+  for (const key of keys) {
+    if (JSON.stringify(newValue[key]) !== JSON.stringify(oldValue[key])) {
+      if (!silentSettingKeys[key]) return false;
+      hasChanges = true;
+    }
+  }
+  return hasChanges;
+}
+
 function findChanges(oldValue, newValue) {
   const differences = {};
 
@@ -207,8 +229,12 @@ function findChanges(oldValue, newValue) {
         newValue: newValue[key],
       };
       if (rerenderDefinition[key]) {
-        const requestedData = dataRequest(searchString);
-        mainWindow!.webContents.send("requestData", requestedData);
+        try {
+          const requestedData = dataRequest(searchString);
+          mainWindow!.webContents.send("requestData", requestedData);
+        } catch (error) {
+          if (error instanceof Error) HandleError(error);
+        }
         return false;
       }
     }
@@ -219,16 +245,80 @@ function findChanges(oldValue, newValue) {
 export const SettingsStore = new Store<SettingStore>({
   cwd: userDataDirectory,
   name: "config",
+  defaults: {
+    sorting: [
+      ...defaultSorting,
+      { id: "10", value: "inprogress", invert: false },
+    ],
+    accordionOpenState: [
+      true,
+      true,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+    ],
+    files: [],
+    appendCreationDate: false,
+    showCompleted: true,
+    showHidden: false,
+    windowMaximized: false,
+    fileSorting: false,
+    convertRelativeToAbsoluteDates: true,
+    thresholdDateInTheFuture: true,
+    colorTheme: "system",
+    shouldUseDarkColors: nativeTheme.shouldUseDarkColors,
+    notificationsAllowed: true,
+    notificationThreshold: 2,
+    showFileTabs: true,
+    isNavigationOpen: true,
+    tray: false,
+    zoom: 100,
+    matomo: false,
+    welcomeScreenShown: false,
+    anonymousUserId: crypto.randomUUID(),
+    dueDateInTheFuture: true,
+    bulkTodoCreation: false,
+    disableAnimations: false,
+    useHumanFriendlyDates: false,
+    // Same null the 2.0.10 migration writes; the type says string[] but null means "no prefixes".
+    excludeLinesWithPrefix: null as unknown as string[],
+    channel: distributionChannel(),
+    weekStart: 1,
+    chokidarOptions: {
+      awaitWriteFinish: {
+        stabilityThreshold: 100,
+        pollInterval: 100,
+      },
+    },
+    menuBarVisibility: true,
+    compact: false,
+    sortCompletedLast: false,
+    invertTrayColor: false,
+    startMinimized: false,
+    enableSafeWrites: true,
+    showAttributesFromHiddenTodosInDrawer: true,
+  },
   migrations,
 });
 
-let _filtersStore: Store | null = null;
+type FiltersStoreData = {
+  attributes: Filters;
+  hiddenCategories: string[];
+};
 
-function getFiltersStore(): Store {
+let _filtersStore: Store<FiltersStoreData> | null = null;
+
+function getFiltersStore(): Store<FiltersStoreData> {
   if (!_filtersStore) {
-    _filtersStore = new Store({
+    _filtersStore = new Store<FiltersStoreData>({
       cwd: userDataDirectory,
       name: "filters",
+      defaults: { attributes: {}, hiddenCategories: [] },
       migrations: {
         "2.0.19": (filters) => {
           console.log("Migrating filter store → 2.0.19");
@@ -240,10 +330,6 @@ function getFiltersStore(): Store {
         },
       },
     });
-
-    _filtersStore.onDidAnyChange(() => {
-      dataRequest("");
-    });
   }
   return _filtersStore;
 }
@@ -253,13 +339,16 @@ export const FiltersStore = {
   set: (key: string, value: unknown) => getFiltersStore().set(key, value),
 };
 
-let _colorsStore: Store | null = null;
+type ColorsStoreData = { colors: typeof colorsData };
 
-function getColorsStore(): Store {
+let _colorsStore: Store<ColorsStoreData> | null = null;
+
+function getColorsStore(): Store<ColorsStoreData> {
   if (!_colorsStore) {
-    _colorsStore = new Store({
+    _colorsStore = new Store<ColorsStoreData>({
       cwd: userDataDirectory,
       name: "colors",
+      defaults: { colors: colorsData },
       migrations: {
         "2.0.26-rc.1": (colors) => {
           console.log("Creating colors store → 2.0.26");
@@ -268,6 +357,12 @@ function getColorsStore(): Store {
         "2.0.26": (colors) => {
           console.log(
             "Updating colors store with new selected color structures → 2.0.26",
+          );
+          colors.set("colors", colorsData);
+        },
+        "2.1.2-rc.1": (colors) => {
+          console.log(
+            "Updating colors store with generic color defaults → 2.1.2-rc.1",
           );
           colors.set("colors", colorsData);
         },
@@ -303,7 +398,9 @@ SettingsStore.onDidAnyChange((newValue, oldValue) => {
   try {
     if (mainWindow && mainWindow.webContents) {
       findChanges(oldValue, newValue);
-      mainWindow.webContents.send("settingsChanged", newValue);
+      if (!isOnlySilentSettingChange(oldValue, newValue)) {
+        mainWindow.webContents.send("settingsChanged", newValue);
+      }
     } else {
       console.warn("The window is not available, skipping setting change.");
     }

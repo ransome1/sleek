@@ -1,6 +1,7 @@
 import React from "react";
 import { IpcRenderer } from "electron";
-import { ContextMenuItem, PromptItem, TodoObject } from "@sleek-types";
+import { ContextMenuItem, File, TodoObject } from "@sleek-types";
+import { escapeHtml } from "./escapeHtml";
 
 type ContextMenuProps = {
   event: React.MouseEvent;
@@ -9,9 +10,9 @@ type ContextMenuProps = {
 
 type UseRowContextMenuProps = {
   setContextMenu: (menu: ContextMenuProps) => void;
-  setPromptItem: React.Dispatch<React.SetStateAction<PromptItem | null>>;
   t: (key: string) => string;
   ipcRenderer: IpcRenderer;
+  files: File[];
 };
 
 type UseRowContextMenuReturn = {
@@ -25,7 +26,7 @@ type UseRowContextMenuReturn = {
 export const useRowContextMenu = (
   props: UseRowContextMenuProps,
 ): UseRowContextMenuReturn => {
-  const { setContextMenu, t, ipcRenderer } = props;
+  const { setContextMenu, t, ipcRenderer, files } = props;
 
   const handleSaveToClipboard = (todoString: string) => {
     ipcRenderer.send("saveToClipboard", todoString);
@@ -66,6 +67,23 @@ export const useRowContextMenu = (
       return;
     }
 
+    const moveItems: ContextMenuItem[] = files.flatMap((file, index) =>
+      file.active
+        ? []
+        : [
+            {
+              id: `move-${index}`,
+              label: t("move.to"),
+              labelEmphasis: file.todoFileName,
+              function: () =>
+                ipcRenderer.send("moveTodoToFile", lineNumber, index),
+            },
+          ],
+    );
+    if (moveItems.length > 0) {
+      moveItems[0].dividerBefore = true;
+    }
+
     const items: ContextMenuItem[] = [
       ...(todoObject.complete
         ? []
@@ -89,13 +107,15 @@ export const useRowContextMenu = (
         label: t("archive"),
         function: () => handleArchive(lineNumber),
       },
+      ...moveItems,
       {
         id: "delete",
         label: t("delete"),
+        ...(moveItems.length > 0 ? { dividerBefore: true } : {}),
         promptItem: {
           id: "delete",
           headline: t("prompt.delete.headline"),
-          text: `${t("prompt.delete.text")}: <code>${todoString}</code>`,
+          text: `${t("prompt.delete.text")}: <code>${escapeHtml(todoString)}</code>`,
           button1: t("delete"),
           onButton1: () => handleConfirmDelete(lineNumber),
         },

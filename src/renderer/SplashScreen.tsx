@@ -7,10 +7,10 @@ import Link from "@mui/material/Link";
 import { useTranslation } from "react-i18next";
 import { handleReset, handleLinkClick } from "./Shared";
 import "./SplashScreen.scss";
-import { HeadersObject, SettingStore } from "../@types";
+import { HeadersObject, SettingStore, TodoDialogAction } from "../@types";
 
 interface SplashScreenComponentProps {
-  setDialogOpen: React.Dispatch<React.SetStateAction<boolean>>;
+  onTodoDialog: React.Dispatch<TodoDialogAction>;
   headers: HeadersObject;
   settings: SettingStore;
 }
@@ -18,11 +18,11 @@ interface SplashScreenComponentProps {
 const { ipcRenderer } = window.api;
 
 const SplashScreenComponent: FC<SplashScreenComponentProps> = memo(
-  ({ setDialogOpen, headers, settings }) => {
+  ({ onTodoDialog, headers, settings }) => {
     const { t } = useTranslation();
 
     const handleCreateTodo = (): void => {
-      setDialogOpen(true);
+      onTodoDialog({ type: "open" });
     };
 
     const handleOpenFile = (): void => {

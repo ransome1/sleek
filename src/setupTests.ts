@@ -11,6 +11,7 @@ Object.defineProperty(window, "api", {
       getFilters: vi.fn(),
       setFilters: vi.fn(),
     },
+    appVersion: vi.fn(() => "2.1.2"),
     ipcRenderer: {
       send: vi.fn(),
       on: vi.fn(() => vi.fn()),

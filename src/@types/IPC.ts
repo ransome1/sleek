@@ -27,6 +27,7 @@ export interface RequestedData {
   attributes: Attributes;
   filters: Filters;
   headers: HeadersObject;
+  hiddenCategories: string[];
   todoData: TodoData;
 }
 
@@ -49,6 +50,11 @@ export type MainProcessResponse =
       type: "archive";
       translationKey: string;
       translationParams?: Record<string, unknown>;
+    }
+  | {
+      type: "move";
+      translationKey: string;
+      translationParams: Record<string, unknown>;
     }
   | { type: "fileTabs.removeFileSuccess" }
   | Error;

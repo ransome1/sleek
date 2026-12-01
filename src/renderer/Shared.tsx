@@ -61,9 +61,8 @@ export const HandleFilterSelect = (
   groupedName: string | null,
 ): void => {
   try {
-    const updatedFilters = filters || ({} as Filters);
-    const filtersForKey =
-      filters && filters[key] ? filters[key] : ([] as Filter[]);
+    const updatedFilters = { ...(filters || {}) } as Filters;
+    const filtersForKey = [...(filters?.[key] ?? [])] as Filter[];
     const matchIndex = filtersForKey.findIndex(
       (filter) => JSON.stringify(filter.value) === JSON.stringify(value),
     );
@@ -93,6 +92,16 @@ export const HandleFilterSelect = (
     }
   }
 };
+
+// Keeps the previous reference when content is unchanged so React skips re-rendering the Grid and Drawer.
+export const keepIfEqual =
+  <T,>(next: T) =>
+  (previous: T | null | undefined): T =>
+    previous !== null &&
+    previous !== undefined &&
+    JSON.stringify(previous) === JSON.stringify(next)
+      ? previous
+      : next;
 
 export const handleReset = (): void => {
   store.setFilters("attributes", {});

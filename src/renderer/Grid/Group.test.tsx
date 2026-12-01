@@ -16,7 +16,7 @@ vi.mock("../Shared/useAttributeContextMenu", () => ({
 }));
 
 describe("Group", () => {
-  it("shows a project label while keeping its original value for filtering", () => {
+  it("should show a project label while keeping its original value for filtering", () => {
     const rawValue = "[Roadmap](https://example.com/roadmap)";
     render(
       <Group

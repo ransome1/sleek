@@ -1,42 +1,35 @@
-import React, { useEffect, useCallback, useRef } from "react";
-import { SnackbarAction } from "@sleek-types";
+import { useCallback, useEffect, useRef } from "react";
+import type { Dispatch, SetStateAction } from "react";
 import { useTranslation } from "react-i18next";
-import {
-  Attributes,
-  Filters,
-  HeadersObject,
-  RequestedData,
+import type {
+  SnackbarAction,
+  TodoDataAction,
+  TodoDialogAction,
+} from "../../@types";
+import type {
   MainProcessResponse,
+  RequestedData,
   SettingStore,
-  TodoData,
   TodoObject,
-} from "@sleek-types";
+} from "../../@types";
 
 const { ipcRenderer } = window.api;
 
-interface IpcComponentProps {
-  setHeaders: React.Dispatch<React.SetStateAction<HeadersObject | null>>;
-  setAttributes: React.Dispatch<React.SetStateAction<Attributes | null>>;
-  setFilters: React.Dispatch<React.SetStateAction<Filters>>;
-  setTodoData: React.Dispatch<React.SetStateAction<TodoData | null>>;
-  setTodoObject: React.Dispatch<React.SetStateAction<TodoObject | null>>;
-  setAttributeFields: React.Dispatch<React.SetStateAction<TodoObject | null>>;
-  onNotification: React.Dispatch<SnackbarAction>;
-  setSettings: React.Dispatch<React.SetStateAction<SettingStore>>;
-  setIsSettingsOpen: React.Dispatch<React.SetStateAction<boolean>>;
+export interface UseIpcRendererProps {
+  onTodoData: Dispatch<TodoDataAction>;
+  onTodoDialog: Dispatch<TodoDialogAction>;
+  onNotification: Dispatch<SnackbarAction>;
+  setSettings: Dispatch<SetStateAction<SettingStore>>;
+  setIsSettingsOpen: Dispatch<SetStateAction<boolean>>;
 }
 
-const IpcComponent: React.FC<IpcComponentProps> = ({
-  setHeaders,
-  setAttributes,
-  setFilters,
-  setTodoData,
-  setTodoObject,
-  setAttributeFields,
+export function useIpcRenderer({
+  onTodoData,
+  onTodoDialog,
   onNotification,
   setSettings,
   setIsSettingsOpen,
-}) => {
+}: UseIpcRendererProps): void {
   const { t } = useTranslation();
   const tRef = useRef(t);
 
@@ -46,21 +39,21 @@ const IpcComponent: React.FC<IpcComponentProps> = ({
 
   const handleRequestedData = useCallback(
     (requestedData: RequestedData | null): void => {
-      if (requestedData?.headers) setHeaders(requestedData.headers);
-      if (requestedData?.attributes) setAttributes(requestedData.attributes);
-      if (requestedData?.filters) setFilters(requestedData.filters);
-      if (requestedData?.todoData) setTodoData(requestedData.todoData);
+      onTodoData({ type: "received", requestedData });
     },
-    [setHeaders, setAttributes, setFilters, setTodoData],
+    [onTodoData],
   );
 
   const handleUpdateAttributeFields = useCallback(
     (todoObject: TodoObject): void => {
       if (todoObject) {
-        setAttributeFields(todoObject);
+        onTodoDialog({
+          type: "setAttributeFields",
+          attributeFields: todoObject,
+        });
       }
     },
-    [setAttributeFields],
+    [onTodoDialog],
   );
 
   const handleResponse = useCallback(
@@ -107,6 +100,7 @@ const IpcComponent: React.FC<IpcComponentProps> = ({
           });
           break;
         case "clipboard":
+        case "move":
           onNotification({
             type: "show",
             severity: "success",
@@ -122,7 +116,7 @@ const IpcComponent: React.FC<IpcComponentProps> = ({
             severity: "success",
             content: tRef.current(
               response.translationKey,
-              response.translationParams,
+              response.translationParams ?? {},
             ),
           });
           break;
@@ -151,7 +145,8 @@ const IpcComponent: React.FC<IpcComponentProps> = ({
     );
     const unsubscribeUpdateTodoObject = ipcRenderer.on(
       "updateTodoObject",
-      (todoObject: TodoObject) => setTodoObject(todoObject),
+      (todoObject: TodoObject) =>
+        onTodoDialog({ type: "setTodoObject", todoObject }),
     );
     const unsubscribeResponse = ipcRenderer.on(
       "responseFromMainProcess",
@@ -177,12 +172,8 @@ const IpcComponent: React.FC<IpcComponentProps> = ({
     handleResponse,
     handleRequestedData,
     handleUpdateAttributeFields,
-    setTodoObject,
+    onTodoDialog,
     setSettings,
     setIsSettingsOpen,
   ]);
-
-  return <></>;
-};
-
-export default IpcComponent;
+}

@@ -1,6 +1,6 @@
 import React, { memo, ReactElement, useState } from "react";
 import List from "@mui/material/List";
-import { SnackbarAction } from "../../@types";
+import { SnackbarAction, TodoDialogAction } from "../../@types";
 import Row from "./Row";
 import Group from "./Group";
 import "./Grid.scss";
@@ -11,7 +11,6 @@ import {
   PromptItem,
   SettingStore,
   TodoData,
-  TodoObject,
 } from "../../@types";
 
 const { ipcRenderer } = window.api;
@@ -19,9 +18,8 @@ const { ipcRenderer } = window.api;
 interface GridComponentProps {
   todoData: TodoData | null;
   filters: Filters | null;
-  setDialogOpen: React.Dispatch<React.SetStateAction<boolean>>;
+  onTodoDialog: React.Dispatch<TodoDialogAction>;
   setContextMenu: React.Dispatch<React.SetStateAction<ContextMenu | null>>;
-  setTodoObject: React.Dispatch<React.SetStateAction<TodoObject | null>>;
   setPromptItem: React.Dispatch<React.SetStateAction<PromptItem | null>>;
   settings: SettingStore;
   headers: HeadersObject;
@@ -33,9 +31,8 @@ const GridComponent: React.FC<GridComponentProps> = memo(
   ({
     todoData,
     filters,
-    setDialogOpen,
+    onTodoDialog,
     setContextMenu,
-    setTodoObject,
     setPromptItem,
     settings,
     headers,
@@ -147,8 +144,7 @@ const GridComponent: React.FC<GridComponentProps> = memo(
                     key={`row-${todoObject.lineNumber}`}
                     todoObject={todoObject}
                     filters={filters}
-                    setTodoObject={setTodoObject}
-                    setDialogOpen={setDialogOpen}
+                    onTodoDialog={onTodoDialog}
                     setContextMenu={setContextMenu}
                     setPromptItem={setPromptItem}
                     settings={settings}

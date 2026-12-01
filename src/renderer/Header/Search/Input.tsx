@@ -1,4 +1,4 @@
-import React, { useEffect, memo } from "react";
+import React, { useEffect, memo, useCallback } from "react";
 import TextField, { StandardTextFieldProps } from "@mui/material/TextField";
 import { useForkRef } from "@mui/material";
 import IconButton from "@mui/material/IconButton";
@@ -40,12 +40,15 @@ const InputComponent: React.FC<InputComponentProps> = memo(
   }) => {
     const { t } = useTranslation();
 
-    const handleAddTodo = (searchString: string): void => {
-      if (searchString) {
-        ipcRenderer.send("writeSingleTodoToFile", -1, searchString);
-        setSearchString("");
-      }
-    };
+    const handleAddTodo = useCallback(
+      (searchString: string): void => {
+        if (searchString) {
+          ipcRenderer.send("writeSingleTodoToFile", -1, searchString);
+          setSearchString("");
+        }
+      },
+      [setSearchString],
+    );
 
     const inputRef = useForkRef(searchFieldRef, slotProps?.htmlInput?.ref);
     useEffect(() => {
@@ -71,7 +74,13 @@ const InputComponent: React.FC<InputComponentProps> = memo(
       return (): void => {
         document.removeEventListener("keydown", handleKeyDown);
       };
-    }, [searchString, searchFieldRef, settings.isSearchOpen]);
+    }, [
+      searchString,
+      searchFieldRef,
+      settings.isSearchOpen,
+      handleAddTodo,
+      setSearchString,
+    ]);
 
     return (
       <TextField
@@ -102,7 +111,10 @@ const InputComponent: React.FC<InputComponentProps> = memo(
                     )}
                   </IconButton>
                 ) : (
-                  <IconButton disabled data-testid="header-search-clear-icon">
+                  <IconButton
+                    disabled
+                    data-testid="header-search-button-expand"
+                  >
                     <ExpandMoreIcon style={{ color: "gray" }} />
                   </IconButton>
                 )}
@@ -131,7 +143,7 @@ const InputComponent: React.FC<InputComponentProps> = memo(
                       "https://github.com/ransome1/sleek/wiki/Filter-Expressions-for-Advanced-Search",
                     )
                   }
-                  data-testid="header-search-clear-icon"
+                  data-testid="header-search-button-help"
                 >
                   <HelpOutlineOutlinedIcon />
                 </IconButton>
@@ -139,7 +151,7 @@ const InputComponent: React.FC<InputComponentProps> = memo(
                   <IconButton
                     tabIndex={0}
                     onClick={() => setSearchString("")}
-                    data-testid="header-search-clear-icon"
+                    data-testid="header-search-button-clear"
                   >
                     <ClearIcon />
                   </IconButton>

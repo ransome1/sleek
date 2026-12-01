@@ -77,6 +77,10 @@ function linkDoneFile(
 function removeFile(index: number) {
   let files = SettingsStore.get("files");
 
+  if (index < 0 || index >= files.length) {
+    return { type: "fileTabs.removeFileSuccess" };
+  }
+
   files.splice(index, 1);
   const activeIndex: number = files.findIndex((file) => file.active);
 
@@ -95,11 +99,11 @@ function removeFile(index: number) {
 function activateFile(index: number) {
   const files: File[] = SettingsStore.get("files");
 
-  if (files.length > 0) {
-    files.forEach((file) => {
-      file.active = false;
-    });
-  }
+  if (!files[index]) return;
+
+  files.forEach((file) => {
+    file.active = false;
+  });
 
   files[index].active = true;
 

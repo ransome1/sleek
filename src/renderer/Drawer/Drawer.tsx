@@ -13,13 +13,7 @@ import DrawerFilters from "./Filters";
 import { handleReset } from "../Shared";
 import { useTranslation } from "react-i18next";
 import "./Drawer.scss";
-import {
-  Attributes,
-  Filters,
-  SettingStore,
-  ContextMenu,
-  PromptItem,
-} from "@sleek-types";
+import { Attributes, Filters, SettingStore, ContextMenu } from "@sleek-types";
 
 const { store } = window.api;
 
@@ -27,9 +21,9 @@ interface DrawerComponentProps {
   settings: SettingStore;
   attributes: Attributes | null;
   filters: Filters;
+  hiddenCategories: string[];
   searchFieldRef: React.RefObject<HTMLInputElement | null>;
   setContextMenu: React.Dispatch<React.SetStateAction<ContextMenu | null>>;
-  setPromptItem: React.Dispatch<React.SetStateAction<PromptItem | null>>;
   onNotification: React.Dispatch<SnackbarAction>;
 }
 
@@ -38,28 +32,19 @@ const DrawerComponent: React.FC<DrawerComponentProps> = memo(
     settings,
     attributes,
     filters,
+    hiddenCategories,
     searchFieldRef,
     setContextMenu,
-    setPromptItem,
     onNotification,
   }) => {
     const [activeTab, setActiveTab] = useState<string>("attributes");
     const [drawerWidth, setDrawerWidth] = useState<number>(
-      store.getConfig("drawerWidth") || 500,
-    );
-    const [hiddenCategories, setHiddenCategories] = useState<string[]>(
-      () => (store.getFilters("hiddenCategories") as string[]) ?? [],
+      () => store.getConfig("drawerWidth") || 500,
     );
     const containerRef = useRef<HTMLDivElement | null>(null);
     const startXRef = useRef<number>(0);
 
     const { t } = useTranslation();
-
-    // Sync hiddenCategories from store when filters change
-    useEffect(() => {
-      const updated = (store.getFilters("hiddenCategories") as string[]) ?? [];
-      setHiddenCategories(updated);
-    }, [filters]);
 
     const handleTabChange = (
       _event: React.ChangeEvent<unknown>,
@@ -84,25 +69,23 @@ const DrawerComponent: React.FC<DrawerComponentProps> = memo(
       document.removeEventListener("mouseup", handleMouseUp);
     };
 
-    const handleKeyDown = (event: KeyboardEvent): void => {
-      const isSearchFocused = document.activeElement === searchFieldRef.current;
-      if (!isSearchFocused && event.key === "Escape") {
-        store.setConfig("isDrawerOpen", false);
-      }
-    };
-
     useEffect(() => {
       store.setConfig("drawerWidth", drawerWidth);
     }, [drawerWidth]);
 
     useEffect(() => {
-      const handleKeyDownListener = (event: KeyboardEvent): void =>
-        handleKeyDown(event);
-      document.addEventListener("keydown", handleKeyDownListener);
-      return (): void => {
-        document.removeEventListener("keydown", handleKeyDownListener);
+      const handleKeyDown = (event: KeyboardEvent): void => {
+        const isSearchFocused =
+          document.activeElement === searchFieldRef.current;
+        if (!isSearchFocused && event.key === "Escape") {
+          store.setConfig("isDrawerOpen", false);
+        }
       };
-    }, []);
+      document.addEventListener("keydown", handleKeyDown);
+      return (): void => {
+        document.removeEventListener("keydown", handleKeyDown);
+      };
+    }, [searchFieldRef]);
 
     return (
       <Drawer
@@ -160,8 +143,8 @@ const DrawerComponent: React.FC<DrawerComponentProps> = memo(
             settings={settings}
             attributes={attributes}
             filters={filters}
+            hiddenCategories={hiddenCategories}
             setContextMenu={setContextMenu}
-            setPromptItem={setPromptItem}
             onNotification={onNotification}
           />
         )}

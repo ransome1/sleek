@@ -1,27 +1,34 @@
-import { render, screen, fireEvent } from "@testing-library/react";
-import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { fireEvent, render, screen } from "@testing-library/react";
 import Row from "./Row";
-import {
-  TodoObject,
-  Filters,
-  SettingStore,
-  ContextMenuItem,
-} from "@sleek-types";
+import { ContextMenuItem, SettingStore, TodoObject } from "@sleek-types";
+
+const { ipcRenderer } = window.api;
 
 vi.mock("react-i18next", () => ({
-  useTranslation: () => ({
-    t: (key: string) => key,
-    i18n: {
-      changeLanguage: vi.fn(),
-    },
-  }),
+  useTranslation: () => ({ t: (key: string) => key }),
 }));
 
-const mockIpcRendererSend = vi.spyOn(window.api.ipcRenderer, "send");
+vi.mock("./Renderer", () => ({
+  default: () => null,
+}));
 
-const baseTodo: TodoObject = {
-  body: "Test todo",
-  lineNumber: 1,
+vi.mock("../Shared/useAttributeContextMenu", () => ({
+  useAttributeContextMenu: () => ({ handleContextMenu: vi.fn() }),
+}));
+
+const settings = {
+  useHumanFriendlyDates: false,
+  weekStart: 1,
+  language: "en",
+  sorting: [{ value: "due" }],
+  fileSorting: false,
+  files: [],
+} as unknown as SettingStore;
+
+const todoObject = {
+  body: "Buy <b>milk</b>",
+  string: "Buy <b>milk</b>",
+  lineNumber: 4,
   complete: false,
   created: null,
   completed: null,
@@ -36,90 +43,26 @@ const baseTodo: TodoObject = {
   tString: null,
   rec: null,
   pm: null,
-  string: "Test todo",
   notify: false,
-};
-
-const baseSettings: SettingStore = {
-  appendCreationDate: false,
-  convertRelativeToAbsoluteDates: false,
-  useHumanFriendlyDates: false,
-  bulkTodoCreation: false,
-  weekStart: 1,
-  language: "en",
-  tray: false,
-  invertTrayColor: false,
-  startMinimized: false,
-  notificationsAllowed: false,
-  notificationThreshold: 0,
-  colorTheme: "system",
-  menuBarVisibility: false,
-  disableAnimations: false,
-  compact: false,
-  zoom: 1,
-  matomo: false,
-  showCompleted: false,
-  showHidden: false,
-  showAttributesFromHiddenTodosInDrawer: true,
-  fileSorting: false,
-  sortCompletedLast: false,
-  dueDateInTheFuture: false,
-  files: [],
-  sorting: [{ invert: false, value: "priority" }],
-  windowDimensions: null,
-  windowMaximized: false,
-  windowPosition: null,
-  isDrawerOpen: false,
-  isNavigationOpen: false,
-  isSearchOpen: false,
-  accordionOpenState: [],
-  showFileTabs: false,
-  shouldUseDarkColors: false,
-  customStylesPath: "",
-  excludeLinesWithPrefix: [],
-  chokidarOptions: {},
-  __internal__: {
-    migrations: {
-      version: "",
-    },
-  },
-  channel: "",
-  anonymousUserId: "",
-  welcomeScreenShown: true,
-};
-
-const baseFilters: Filters = {
-  priority: [],
-  due: [],
-  t: [],
-  contexts: [],
-  projects: [],
-  rec: [],
-  inprogress: [],
-  pm: [],
-  hidden: [],
-  created: [],
-  completed: [],
-};
+} as unknown as TodoObject;
 
 const renderRow = (
   todo: Partial<TodoObject> = {},
-  setContextMenu: () => void = () => {},
-) => {
-  const todoObject = { ...baseTodo, ...todo };
-  return render(
-    <Row
-      todoObject={todoObject}
-      filters={baseFilters}
-      setDialogOpen={() => {}}
-      setTodoObject={() => {}}
-      setContextMenu={setContextMenu}
-      setPromptItem={() => {}}
-      settings={baseSettings}
-      onNotification={vi.fn()}
-    />,
+  setContextMenu: () => void = vi.fn(),
+) =>
+  render(
+    <ul>
+      <Row
+        todoObject={{ ...todoObject, ...todo }}
+        filters={null}
+        onTodoDialog={vi.fn()}
+        setContextMenu={setContextMenu}
+        setPromptItem={vi.fn()}
+        settings={settings}
+        onNotification={vi.fn()}
+      />
+    </ul>,
   );
-};
 
 const openRowContextMenu = (todo: Partial<TodoObject>): ContextMenuItem[] => {
   const setContextMenu = vi.fn();
@@ -129,23 +72,76 @@ const openRowContextMenu = (todo: Partial<TodoObject>): ContextMenuItem[] => {
 };
 
 describe("Row", () => {
-  beforeEach(() => {
-    mockIpcRendererSend.mockClear();
+  it("should dispatch open with the todo when the row is clicked", () => {
+    const onTodoDialog = vi.fn();
+    const { getByTestId } = render(
+      <ul>
+        <Row
+          todoObject={todoObject}
+          filters={null}
+          onTodoDialog={onTodoDialog}
+          setContextMenu={vi.fn()}
+          setPromptItem={vi.fn()}
+          settings={settings}
+          onNotification={vi.fn()}
+        />
+      </ul>,
+    );
+
+    fireEvent.click(getByTestId("datagrid-row"));
+
+    expect(onTodoDialog).toHaveBeenCalledTimes(1);
+    expect(onTodoDialog).toHaveBeenCalledWith({
+      type: "open",
+      todoObject,
+    });
   });
 
-  afterEach(() => {
-    vi.clearAllMocks();
+  it("should escape the todo string inside the delete prompt text", () => {
+    const setPromptItem = vi.fn();
+    const { getByTestId } = render(
+      <ul>
+        <Row
+          todoObject={todoObject}
+          filters={null}
+          onTodoDialog={vi.fn()}
+          setContextMenu={vi.fn()}
+          setPromptItem={setPromptItem}
+          settings={settings}
+          onNotification={vi.fn()}
+        />
+      </ul>,
+    );
+
+    fireEvent.keyDown(getByTestId("datagrid-row"), {
+      key: "Delete",
+      metaKey: true,
+    });
+
+    expect(setPromptItem).toHaveBeenCalledTimes(1);
+    expect(setPromptItem.mock.calls[0][0].text).toBe(
+      "prompt.delete.text: <code>Buy &lt;b&gt;milk&lt;/b&gt;</code>",
+    );
+    expect(ipcRenderer.send).not.toHaveBeenCalledWith(
+      "removeLineFromFile",
+      expect.anything(),
+    );
+  });
+});
+
+describe("Row in progress", () => {
+  beforeEach(() => {
+    vi.mocked(ipcRenderer.send).mockClear();
   });
 
   it("should send complete toggle on regular checkbox click", () => {
     renderRow();
-    const checkbox = screen.getByRole("checkbox");
-    fireEvent.click(checkbox);
+    fireEvent.click(screen.getByRole("checkbox"));
 
-    expect(mockIpcRendererSend).toHaveBeenCalledWith(
+    expect(ipcRenderer.send).toHaveBeenCalledWith(
       "toggleTodoComplete",
-      1,
-      "Test todo",
+      4,
+      "Buy <b>milk</b>",
       true,
     );
   });
@@ -154,11 +150,11 @@ describe("Row", () => {
     renderRow();
     fireEvent.mouseDown(screen.getByRole("checkbox"), { button: 1 });
 
-    expect(mockIpcRendererSend).toHaveBeenCalledTimes(1);
-    expect(mockIpcRendererSend).toHaveBeenCalledWith(
+    expect(ipcRenderer.send).toHaveBeenCalledTimes(1);
+    expect(ipcRenderer.send).toHaveBeenCalledWith(
       "updateTodoObject",
-      1,
-      "Test todo",
+      4,
+      "Buy <b>milk</b>",
       "inprogress",
       "1",
       true,
@@ -169,11 +165,11 @@ describe("Row", () => {
     renderRow({ inprogress: "1" });
     fireEvent.mouseDown(screen.getByRole("checkbox"), { button: 1 });
 
-    expect(mockIpcRendererSend).toHaveBeenCalledTimes(1);
-    expect(mockIpcRendererSend).toHaveBeenCalledWith(
+    expect(ipcRenderer.send).toHaveBeenCalledTimes(1);
+    expect(ipcRenderer.send).toHaveBeenCalledWith(
       "updateTodoObject",
-      1,
-      "Test todo",
+      4,
+      "Buy <b>milk</b>",
       "inprogress",
       "",
       true,
@@ -184,7 +180,7 @@ describe("Row", () => {
     renderRow({ complete: true });
     fireEvent.mouseDown(screen.getByRole("checkbox"), { button: 1 });
 
-    expect(mockIpcRendererSend).not.toHaveBeenCalled();
+    expect(ipcRenderer.send).not.toHaveBeenCalled();
   });
 
   it("should label the checkbox as in progress when todo is inprogress", () => {
@@ -203,10 +199,10 @@ describe("Row", () => {
     expect(item?.hint).toBe("middleClick");
 
     item?.function?.();
-    expect(mockIpcRendererSend).toHaveBeenCalledWith(
+    expect(ipcRenderer.send).toHaveBeenCalledWith(
       "updateTodoObject",
-      1,
-      "Test todo",
+      4,
+      "Buy <b>milk</b>",
       "inprogress",
       "1",
       true,
@@ -221,10 +217,10 @@ describe("Row", () => {
     expect(item?.label).toBe("removeInProgress");
 
     item?.function?.();
-    expect(mockIpcRendererSend).toHaveBeenCalledWith(
+    expect(ipcRenderer.send).toHaveBeenCalledWith(
       "updateTodoObject",
-      1,
-      "Test todo",
+      4,
+      "Buy <b>milk</b>",
       "inprogress",
       "",
       true,

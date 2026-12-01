@@ -30,7 +30,6 @@ import {
   AttributeKey,
   SettingStore,
   ContextMenu,
-  PromptItem,
 } from "@sleek-types";
 import { i18n } from "../Settings/LanguageSelector";
 
@@ -42,8 +41,8 @@ interface DrawerAttributesComponentProps {
   settings: SettingStore;
   attributes: Attributes | null;
   filters: Filters | null;
+  hiddenCategories: string[];
   setContextMenu: React.Dispatch<React.SetStateAction<ContextMenu | null>>;
-  setPromptItem: React.Dispatch<React.SetStateAction<PromptItem | null>>;
   onNotification: React.Dispatch<SnackbarAction>;
 }
 
@@ -122,267 +121,270 @@ function buildDisplayBuckets(
 }
 
 const DrawerAttributesComponent: React.FC<DrawerAttributesComponentProps> =
-  memo(({ settings, attributes, filters, setContextMenu, onNotification }) => {
-    const [hovered, setHovered] = useState<string | null>(null);
-    const [hiddenCategories, setHiddenCategories] = useState<string[]>(
-      () => (store.getFilters("hiddenCategories") as string[]) ?? [],
-    );
-
-    const { t } = useTranslation();
-
-    // Sync hiddenCategories from store when filters change OR when reset happens
-    // Use attributes as an additional dependency to catch state changes
-    useEffect(() => {
-      const updated = (store.getFilters("hiddenCategories") as string[]) ?? [];
-      setHiddenCategories(updated);
-    }, [filters, attributes]);
-
-    const isAttributesEmpty = useMemo(() => {
-      if (!attributes) return true;
-
-      // Check if all attribute groups are completely empty
-      const allGroupsEmpty = Object.values(attributes).every(
-        (group) => Object.keys(group).length === 0,
-      );
-      if (allGroupsEmpty) return true;
-
-      // Check if all attributes are hidden by the render guard
-      // An attribute is visible if: hide=false OR the setting allows showing h:1 attributes
-      const anyVisibleAttribute = Object.values(attributes).some((group) =>
-        Object.values(group).some(
-          (attribute) =>
-            !attribute.hide || settings.showAttributesFromHiddenTodosInDrawer,
-        ),
-      );
-      return !anyVisibleAttribute;
-    }, [attributes, settings.showAttributesFromHiddenTodosInDrawer]);
-
-    const handleAccordionToggle = (index: number): void => {
-      // Spread to avoid mutating the settings object in place
-      const updated = [...settings.accordionOpenState];
-      updated[index] = !updated[index];
-      store.setConfig("accordionOpenState", updated);
-    };
-
-    const handleCategoryVisibilityToggle = (
-      categoryKey: AttributeKey,
-      event: React.MouseEvent,
-    ): void => {
-      event.stopPropagation();
-      const isHidden = hiddenCategories.includes(categoryKey);
-
-      if (!isHidden) {
-        // Hiding: clear active filters for this category
-        const currentAttributes =
-          (store.getFilters("attributes") as Filters) ?? {};
-        delete currentAttributes[categoryKey];
-        store.setFilters("attributes", currentAttributes);
-        // Add to hidden list
-        const updated = [...hiddenCategories, categoryKey];
-        store.setFilters("hiddenCategories", updated);
-        setHiddenCategories(updated);
-      } else {
-        // Showing: remove from hidden list
-        const updated = hiddenCategories.filter((k) => k !== categoryKey);
-        store.setFilters("hiddenCategories", updated);
-        setHiddenCategories(updated);
-      }
-      window.api.ipcRenderer.send("requestData", "");
-    };
-
-    const { handleContextMenu } = useAttributeContextMenu({
-      setContextMenu,
+  memo(
+    ({
       settings,
+      attributes,
+      filters,
+      hiddenCategories: hiddenCategoriesProp,
+      setContextMenu,
       onNotification,
-    });
+    }) => {
+      const [hiddenCategories, setHiddenCategories] =
+        useState<string[]>(hiddenCategoriesProp);
 
-    const renderFilterChips = (
-      categoryKey: AttributeKey,
-      buckets: AttributeGroup,
-    ) => {
-      return Object.entries(buckets).map(
-        ([bucketName, attribute], childIndex) => {
-          if (attribute.hide && !settings.showAttributesFromHiddenTodosInDrawer)
-            return null;
+      const { t } = useTranslation();
 
-          const chipId = `${categoryKey}-${bucketName}-${childIndex}`;
-          const isHovered = hovered === chipId;
-          const excluded = IsExcluded(attribute, filters);
-          const selected = IsSelected(categoryKey, filters, attribute.value);
-          const isCategoryHidden = hiddenCategories.includes(categoryKey);
-          const disabled = attribute.count === 0 || isCategoryHidden;
-          // groupedName is only set when multiple raw dates collapsed into one bucket label
-          const groupedName = attribute.value.length > 1 ? bucketName : null;
+      useEffect(() => {
+        setHiddenCategories(hiddenCategoriesProp);
+      }, [hiddenCategoriesProp]);
 
-          return (
-            <div
-              key={chipId}
-              data-todotxt-attribute={categoryKey}
-              data-todotxt-value={bucketName}
-              onMouseEnter={() => setHovered(chipId)}
-              onMouseLeave={() => setHovered(null)}
-              onContextMenu={(event) =>
-                handleContextMenu(event, bucketName, categoryKey)
-              }
-              className={`filter ${selected ? "selected" : ""} ${excluded ? "excluded" : ""}`}
-            >
-              <Badge
-                badgeContent={
-                  attribute.count > 0 ? (
-                    <span
-                      onClick={(event) => {
-                        event.stopPropagation();
-                        HandleFilterSelect(
-                          categoryKey,
-                          attribute.value,
-                          filters,
-                          true,
-                          groupedName,
-                        );
-                      }}
-                    >
-                      {isHovered ? <VisibilityOffIcon /> : attribute.count}
-                    </span>
-                  ) : null
+      const isAttributesEmpty = useMemo(() => {
+        if (!attributes) return true;
+
+        // Check if all attribute groups are completely empty
+        const allGroupsEmpty = Object.values(attributes).every(
+          (group) => Object.keys(group).length === 0,
+        );
+        if (allGroupsEmpty) return true;
+
+        // Check if all attributes are hidden by the render guard
+        // An attribute is visible if: hide=false OR the setting allows showing h:1 attributes
+        const anyVisibleAttribute = Object.values(attributes).some((group) =>
+          Object.values(group).some(
+            (attribute) =>
+              !attribute.hide || settings.showAttributesFromHiddenTodosInDrawer,
+          ),
+        );
+        return !anyVisibleAttribute;
+      }, [attributes, settings.showAttributesFromHiddenTodosInDrawer]);
+
+      const handleAccordionToggle = (index: number): void => {
+        // Spread to avoid mutating the settings object in place
+        const updated = [...settings.accordionOpenState];
+        updated[index] = !updated[index];
+        store.setConfig("accordionOpenState", updated);
+      };
+
+      const handleCategoryVisibilityToggle = (
+        categoryKey: AttributeKey,
+        event: React.MouseEvent,
+      ): void => {
+        event.stopPropagation();
+        const isHidden = hiddenCategories.includes(categoryKey);
+
+        if (!isHidden) {
+          // Hiding: clear active filters for this category
+          const currentAttributes =
+            (store.getFilters("attributes") as Filters) ?? {};
+          delete currentAttributes[categoryKey];
+          store.setFilters("attributes", currentAttributes);
+          // Add to hidden list
+          const updated = [...hiddenCategories, categoryKey];
+          store.setFilters("hiddenCategories", updated);
+          setHiddenCategories(updated);
+        } else {
+          // Showing: remove from hidden list
+          const updated = hiddenCategories.filter((k) => k !== categoryKey);
+          store.setFilters("hiddenCategories", updated);
+          setHiddenCategories(updated);
+        }
+      };
+
+      const { handleContextMenu } = useAttributeContextMenu({
+        setContextMenu,
+        settings,
+        onNotification,
+      });
+
+      const renderFilterChips = (
+        categoryKey: AttributeKey,
+        buckets: AttributeGroup,
+      ) => {
+        return Object.entries(buckets).map(
+          ([bucketName, attribute], childIndex) => {
+            if (
+              attribute.hide &&
+              !settings.showAttributesFromHiddenTodosInDrawer
+            )
+              return null;
+
+            const excluded = IsExcluded(attribute, filters);
+            const selected = IsSelected(categoryKey, filters, attribute.value);
+            const isCategoryHidden = hiddenCategories.includes(categoryKey);
+            const disabled = attribute.count === 0 || isCategoryHidden;
+            // groupedName is only set when multiple raw dates collapsed into one bucket label
+            const groupedName = attribute.value.length > 1 ? bucketName : null;
+
+            return (
+              <div
+                key={`${categoryKey}-${bucketName}-${childIndex}`}
+                data-todotxt-attribute={categoryKey}
+                data-todotxt-value={bucketName}
+                onContextMenu={(event) =>
+                  handleContextMenu(event, bucketName, categoryKey)
                 }
-                className={attribute.notify ? "notify" : undefined}
+                className={`filter ${selected ? "selected" : ""} ${excluded ? "excluded" : ""}`}
               >
-                <button
-                  data-testid={`drawer-button-${categoryKey}`}
-                  onClick={
-                    disabled
-                      ? undefined
-                      : () =>
+                <Badge
+                  badgeContent={
+                    attribute.count > 0 ? (
+                      <span
+                        onClick={(event) => {
+                          event.stopPropagation();
                           HandleFilterSelect(
                             categoryKey,
                             attribute.value,
                             filters,
-                            false,
+                            true,
                             groupedName,
-                          )
+                          );
+                        }}
+                      >
+                        <span className="badge-count">{attribute.count}</span>
+                        <VisibilityOffIcon className="badge-hide-icon" />
+                      </span>
+                    ) : null
                   }
-                  disabled={disabled}
-                  className={categoryKey === "pm" ? "pomodoro" : undefined}
+                  className={attribute.notify ? "notify" : undefined}
                 >
-                  {categoryKey === "pm" && (
-                    <img src={PomodoroIcon} alt="Pomodoro" />
-                  )}
-                  {attributeDisplayValue(bucketName, categoryKey)}
-                </button>
-              </Badge>
-              {excluded && (
-                <div
-                  data-todotxt-attribute={categoryKey}
-                  data-todotxt-value={bucketName}
-                  data-testid={`drawer-button-exclude-${categoryKey}`}
-                  className="overlay"
-                  onClick={() =>
-                    HandleFilterSelect(
-                      categoryKey,
-                      attribute.value,
-                      filters,
-                      true,
-                      groupedName,
-                    )
-                  }
-                >
-                  <VisibilityOffIcon />
-                </div>
-              )}
-            </div>
-          );
-        },
-      );
-    };
-
-    return (
-      <div id="Attributes">
-        {!isAttributesEmpty && attributes ? (
-          Object.keys(attributes).map((catKey, index) => {
-            const categoryKey = catKey as AttributeKey;
-            const buckets = buildDisplayBuckets(
-              categoryKey,
-              attributes[categoryKey],
-              settings,
-              t,
-            );
-            // Don't render the accordion if there are no entries at all,
-            // or if every entry is hidden (respects showAttributesFromHiddenTodosInDrawer setting).
-            const hasEntries = Object.keys(buckets).length > 0;
-            const hasVisibleEntries = Object.values(buckets).some(
-              (attribute) =>
-                !attribute.hide ||
-                settings.showAttributesFromHiddenTodosInDrawer,
-            );
-            if (!hasEntries || !hasVisibleEntries) return null;
-
-            const hasNotification =
-              categoryKey === "due" &&
-              Object.values(buckets).some((attribute) => attribute.notify);
-
-            return (
-              <Accordion
-                key={index}
-                expanded={settings.accordionOpenState[index]}
-                onChange={() => handleAccordionToggle(index)}
-              >
-                <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-                  <div
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      handleCategoryVisibilityToggle(
-                        categoryKey,
-                        e as unknown as React.MouseEvent,
-                      );
-                    }}
-                    data-testid={`drawer-attributes-visibility-toggle-${categoryKey}`}
-                    className={`visibility-toggle ${
-                      hiddenCategories.includes(categoryKey) ? "hidden" : ""
-                    }`}
+                  <button
+                    data-testid={`drawer-button-${categoryKey}`}
+                    onClick={
+                      disabled
+                        ? undefined
+                        : () =>
+                            HandleFilterSelect(
+                              categoryKey,
+                              attribute.value,
+                              filters,
+                              false,
+                              groupedName,
+                            )
+                    }
+                    disabled={disabled}
+                    className={categoryKey === "pm" ? "pomodoro" : undefined}
                   >
-                    {hiddenCategories.includes(categoryKey) ? (
-                      <VisibilityOffIcon />
-                    ) : (
-                      <VisibilityIcon />
+                    {categoryKey === "pm" && (
+                      <img src={PomodoroIcon} alt="Pomodoro" />
                     )}
-                  </div>
-                  <Badge
-                    variant="dot"
-                    invisible={!hasNotification}
-                    data-testid={`drawer-attributes-accordion-${categoryKey}`}
-                    className={
-                      hiddenCategories.includes(categoryKey) ? "hidden" : ""
+                    {attributeDisplayValue(bucketName, categoryKey)}
+                  </button>
+                </Badge>
+                {excluded && (
+                  <div
+                    data-todotxt-attribute={categoryKey}
+                    data-todotxt-value={bucketName}
+                    data-testid={`drawer-button-exclude-${categoryKey}`}
+                    className="overlay"
+                    onClick={() =>
+                      HandleFilterSelect(
+                        categoryKey,
+                        attribute.value,
+                        filters,
+                        true,
+                        groupedName,
+                      )
                     }
                   >
-                    {translatedAttributes(t)[categoryKey]}
-                  </Badge>
-                </AccordionSummary>
-                <AccordionDetails>
-                  {renderFilterChips(categoryKey, buckets)}
-                </AccordionDetails>
-              </Accordion>
+                    <VisibilityOffIcon />
+                  </div>
+                )}
+              </div>
             );
-          })
-        ) : (
-          <div className="placeholder">
-            <AirIcon />
-            <br />
-            {t("drawer.attributes.noAttributesAvailable")}
-            <Link
-              onClick={(event) =>
-                handleLinkClick(
-                  event,
-                  "https://github.com/ransome1/sleek/wiki/Available-todo.txt-attributes-and-extensions",
-                )
-              }
-            >
-              <HelpIcon />
-            </Link>
-          </div>
-        )}
-      </div>
-    );
-  });
+          },
+        );
+      };
+
+      return (
+        <div id="Attributes">
+          {!isAttributesEmpty && attributes ? (
+            Object.keys(attributes).map((catKey, index) => {
+              const categoryKey = catKey as AttributeKey;
+              const buckets = buildDisplayBuckets(
+                categoryKey,
+                attributes[categoryKey],
+                settings,
+                t,
+              );
+              // Don't render the accordion if there are no entries at all,
+              // or if every entry is hidden (respects showAttributesFromHiddenTodosInDrawer setting).
+              const hasEntries = Object.keys(buckets).length > 0;
+              const hasVisibleEntries = Object.values(buckets).some(
+                (attribute) =>
+                  !attribute.hide ||
+                  settings.showAttributesFromHiddenTodosInDrawer,
+              );
+              if (!hasEntries || !hasVisibleEntries) return null;
+
+              const hasNotification =
+                categoryKey === "due" &&
+                Object.values(buckets).some((attribute) => attribute.notify);
+
+              return (
+                <Accordion
+                  key={index}
+                  expanded={settings.accordionOpenState[index]}
+                  onChange={() => handleAccordionToggle(index)}
+                >
+                  <AccordionSummary expandIcon={<ExpandMoreIcon />}>
+                    <div
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleCategoryVisibilityToggle(
+                          categoryKey,
+                          e as unknown as React.MouseEvent,
+                        );
+                      }}
+                      data-testid={`drawer-attributes-visibility-toggle-${categoryKey}`}
+                      className={`visibility-toggle ${
+                        hiddenCategories.includes(categoryKey) ? "hidden" : ""
+                      }`}
+                    >
+                      {hiddenCategories.includes(categoryKey) ? (
+                        <VisibilityOffIcon />
+                      ) : (
+                        <VisibilityIcon />
+                      )}
+                    </div>
+                    <Badge
+                      variant="dot"
+                      invisible={!hasNotification}
+                      data-testid={`drawer-attributes-accordion-${categoryKey}`}
+                      className={
+                        hiddenCategories.includes(categoryKey) ? "hidden" : ""
+                      }
+                    >
+                      {translatedAttributes(t)[categoryKey]}
+                    </Badge>
+                  </AccordionSummary>
+                  <AccordionDetails>
+                    {renderFilterChips(categoryKey, buckets)}
+                  </AccordionDetails>
+                </Accordion>
+              );
+            })
+          ) : (
+            <div className="placeholder">
+              <AirIcon />
+              <br />
+              {t("drawer.attributes.noAttributesAvailable")}
+              <Link
+                onClick={(event) =>
+                  handleLinkClick(
+                    event,
+                    "https://github.com/ransome1/sleek/wiki/Available-todo.txt-attributes-and-extensions",
+                  )
+                }
+              >
+                <HelpIcon />
+              </Link>
+            </div>
+          )}
+        </div>
+      );
+    },
+  );
 
 DrawerAttributesComponent.displayName = "DrawerAttributesComponent";
 

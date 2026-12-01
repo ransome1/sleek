@@ -116,11 +116,14 @@ opencode.json
 
 AGENTS.md
 
-ARCHITECTURE.md
-
 wiki/
+
 openwiki/
 
 test-results/
 
 playwright-report/
+
+userData-Development/
+
+userData/
