@@ -1,6 +1,7 @@
 import React, { memo, useRef, useEffect } from "react";
 import Menu from "@mui/material/Menu";
 import MenuItem from "@mui/material/MenuItem";
+import Typography from "@mui/material/Typography";
 import Divider from "@mui/material/Divider";
 import "./ContextMenu.scss";
 import { ContextMenu, ContextMenuItem, PromptItem } from "@sleek-types";
@@ -81,6 +82,15 @@ const ContextMenuComponent: React.FC<ContextMenuComponentProps> = memo(
                 </span>
               ) : (
                 contextMenuItem.label
+              )}
+              {contextMenuItem.hint && (
+                <Typography
+                  variant="body2"
+                  color="text.secondary"
+                  sx={{ ml: "auto", pl: 3 }}
+                >
+                  {contextMenuItem.hint}
+                </Typography>
               )}
             </MenuItem>,
           ])}

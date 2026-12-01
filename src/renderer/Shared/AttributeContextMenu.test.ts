@@ -1,7 +1,7 @@
 import { renderHook } from "@testing-library/react";
 import { createAttributeContextMenuItems } from "./AttributeContextMenu";
 import { useRowContextMenu } from "./useRowContextMenu";
-import { ContextMenuItem, SettingStore } from "@sleek-types";
+import { ContextMenuItem, SettingStore, TodoObject } from "@sleek-types";
 
 const t = (key: string) => key;
 
@@ -138,8 +138,7 @@ describe("useRowContextMenu", () => {
 
     result.current.handleRowContextMenu(
       { target: document.body } as unknown as React.MouseEvent,
-      "Buy <i>milk</i>",
-      3,
+      { string: "Buy <i>milk</i>", lineNumber: 3 } as TodoObject,
     );
 
     const { items } = setContextMenu.mock.calls[0][0];
@@ -164,6 +163,7 @@ describe("useRowContextMenu", () => {
       doneFileBookmark: null,
     });
     const event = { target: document.body } as unknown as React.MouseEvent;
+    const todoObject = { string: "x", lineNumber: 2 } as TodoObject;
 
     const single = renderHook(() =>
       useRowContextMenu({
@@ -173,7 +173,7 @@ describe("useRowContextMenu", () => {
         files: [makeFile("a.txt", true)],
       }),
     );
-    single.result.current.handleRowContextMenu(event, "x", 2);
+    single.result.current.handleRowContextMenu(event, todoObject);
     expect(
       setContextMenu.mock.calls[0][0].items.some((item: { id: string }) =>
         item.id.startsWith("move-"),
@@ -188,7 +188,7 @@ describe("useRowContextMenu", () => {
         files: [makeFile("a.txt", true), makeFile("b.txt", false)],
       }),
     );
-    multi.result.current.handleRowContextMenu(event, "x", 2);
+    multi.result.current.handleRowContextMenu(event, todoObject);
     const { items } = setContextMenu.mock.calls[1][0];
     expect(
       items.filter((item: { id: string }) => item.id.startsWith("move-")),
