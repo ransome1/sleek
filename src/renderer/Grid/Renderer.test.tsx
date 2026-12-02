@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { HandleFilterSelect } from "../Shared";
 import RendererComponent from "./Renderer";
+import Row from "./Row";
 import { SettingStore, TodoObject } from "@sleek-types";
 
 const { ipcRenderer } = window.api;
@@ -417,5 +418,155 @@ describe("Renderer rec popover characterization", () => {
     rerenderBody(rerender, "Water plants rec:2d", { rec: "2d" });
 
     expect(getEveryInput()).toBeInTheDocument();
+  });
+});
+
+describe("Renderer tracked clicks inside a row", () => {
+  const renderRow = (body: string, overrides: Partial<TodoObject> = {}) => {
+    const onParentClick = vi.fn();
+    const onTodoDialog = vi.fn();
+    render(
+      <ul onClick={onParentClick}>
+        <Row
+          todoObject={createTodoObject({ body, string: body, ...overrides })}
+          filters={{}}
+          onTodoDialog={onTodoDialog}
+          setContextMenu={vi.fn()}
+          setPromptItem={vi.fn()}
+          settings={{ ...settings, sorting: [{ value: "due" }] } as never}
+          onNotification={vi.fn()}
+        />
+      </ul>,
+    );
+    return { onParentClick, onTodoDialog };
+  };
+
+  beforeEach(() => {
+    vi.mocked(HandleFilterSelect).mockClear();
+  });
+
+  it.each([
+    ["datagrid-button-projects", "Write +Roadmap", {}, "projects", ["Roadmap"]],
+    ["datagrid-button-contexts", "Call @phone", {}, "contexts", ["phone"]],
+    ["datagrid-button-pm", "Study pm:3", {}, "pm", ["3"]],
+  ])(
+    "should let a click on %s reach a parent, not open the dialog and still filter",
+    (testId, body, overrides, key, value) => {
+      const { onParentClick, onTodoDialog } = renderRow(body, overrides);
+
+      fireEvent.click(screen.getByTestId(testId));
+
+      expect(onParentClick).toHaveBeenCalledTimes(1);
+      expect(onTodoDialog).not.toHaveBeenCalled();
+      expect(HandleFilterSelect).toHaveBeenCalledWith(
+        key,
+        value,
+        {},
+        false,
+        null,
+      );
+    },
+  );
+
+  it.each([
+    [
+      "due",
+      "Pay due:2026-12-01",
+      { due: "2026-12-01", dueString: "2026-12-01" },
+    ],
+    ["t", "Pay t:2026-12-01", { t: "2026-12-01", tString: "2026-12-01" }],
+  ])(
+    "should let a click on the %s date chip reach a parent, not open the dialog and still filter",
+    (type, body, overrides) => {
+      const { onParentClick, onTodoDialog } = renderRow(body, overrides);
+
+      fireEvent.click(screen.getByTestId(`datagrid-button-${type}`));
+
+      expect(onParentClick).toHaveBeenCalledTimes(1);
+      expect(onTodoDialog).not.toHaveBeenCalled();
+      expect(HandleFilterSelect).toHaveBeenCalledWith(
+        type,
+        ["2026-12-01"],
+        {},
+        false,
+        null,
+      );
+    },
+  );
+
+  it.each([
+    [
+      "due",
+      "Pay due:2026-12-01",
+      { due: "2026-12-01", dueString: "2026-12-01" },
+    ],
+    ["t", "Pay t:2026-12-01", { t: "2026-12-01", tString: "2026-12-01" }],
+  ])(
+    "should let a click on the %s date text reach a parent, not open the dialog, not filter and open the picker",
+    (type, body, overrides) => {
+      const { onParentClick, onTodoDialog } = renderRow(body, overrides);
+
+      fireEvent.click(screen.getByTestId(`datagrid-picker-date-${type}`));
+
+      expect(onParentClick).toHaveBeenCalledTimes(1);
+      expect(onTodoDialog).not.toHaveBeenCalled();
+      expect(HandleFilterSelect).not.toHaveBeenCalled();
+      expect(document.querySelector(".MuiPickersLayout-root")).not.toBeNull();
+    },
+  );
+
+  it("should let a click on the rec chip reach a parent, not open the dialog and still filter", () => {
+    const { onParentClick, onTodoDialog } = renderRow("Water rec:1d", {
+      rec: "1d",
+    });
+
+    fireEvent.click(screen.getByText("rec:"));
+
+    expect(onParentClick).toHaveBeenCalledTimes(1);
+    expect(onTodoDialog).not.toHaveBeenCalled();
+    expect(HandleFilterSelect).toHaveBeenCalledWith(
+      "rec",
+      ["1d"],
+      {},
+      false,
+      null,
+    );
+  });
+
+  it("should put the recurrence picker test ID on the value inside the rec button", () => {
+    renderRow("Water rec:1d", { rec: "1d" });
+
+    const value = screen.getByTestId("datagrid-picker-recurrence");
+
+    expect(value).toHaveTextContent("1d");
+    expect(value.closest('[data-testid="datagrid-button-rec"]')).not.toBeNull();
+  });
+
+  it("should let a click on the recurrence value reach a parent, open the picker, not open the dialog and not filter", () => {
+    const { onParentClick, onTodoDialog } = renderRow("Water rec:1d", {
+      rec: "1d",
+    });
+
+    fireEvent.click(screen.getByTestId("datagrid-picker-recurrence"));
+
+    expect(onParentClick).toHaveBeenCalledTimes(1);
+    expect(onTodoDialog).not.toHaveBeenCalled();
+    expect(HandleFilterSelect).not.toHaveBeenCalled();
+    expect(
+      screen.getAllByText("todoDialog.recurrencePicker.every").length,
+    ).toBeGreaterThan(0);
+  });
+
+  it("should still stop a click inside the recurrence popover from reaching a parent", () => {
+    const { onParentClick, onTodoDialog } = renderRow("Water rec:1d", {
+      rec: "1d",
+    });
+    fireEvent.click(screen.getByTestId("datagrid-picker-recurrence"));
+    onParentClick.mockClear();
+
+    fireEvent.click(screen.getByLabelText("todoDialog.recurrencePicker.every"));
+
+    expect(onParentClick).not.toHaveBeenCalled();
+    expect(onTodoDialog).not.toHaveBeenCalled();
   });
 });

@@ -31,6 +31,7 @@ export function createAttributeContextMenuItems(
       id: "rename",
       label: t("drawer.attributes.rename.button"),
       promptItem: {
+        id: "renameAttribute",
         headline: t("drawer.attributes.rename.headline"),
         text:
           t("drawer.attributes.rename.description") +
@@ -38,6 +39,7 @@ export function createAttributeContextMenuItems(
           escapeHtml(value) +
           "</code>",
         button1: t("drawer.attributes.rename.button"),
+        button1Key: "rename",
         input: {
           label: t("drawer.attributes.rename.newValue"),
           defaultValue: displayValue,
@@ -81,6 +83,7 @@ export function createAttributeContextMenuItems(
     id: "delete",
     label: t("remove"),
     promptItem: {
+      id: "deleteAttribute",
       headline: t("drawer.attributes.remove.headline"),
       text:
         t("drawer.attributes.remove.description") +
@@ -88,6 +91,7 @@ export function createAttributeContextMenuItems(
         escapeHtml(value) +
         "</code>",
       button1: t("remove"),
+      button1Key: "remove",
       onButton1: () => {
         // Send value as-is, including + prefix for recurrence
         window.api.deleteFilterValue({

@@ -7,8 +7,10 @@ export interface PromptItem {
   headline: string;
   text: string;
   button1: string;
+  button1Key?: string;
   onButton1: (inputValue?: string) => void;
   button2?: string;
+  button2Key?: string;
   onButton2?: (inputValue?: string) => void;
   input?: {
     label: string;
@@ -28,7 +30,11 @@ export interface ContextMenuItem {
   dividerBefore?: boolean;
 }
 
+export type ContextMenuType =
+  "header-file-tab" | "grid-item" | "grid-attribute" | "drawer-attribute";
+
 export interface ContextMenu {
+  type: ContextMenuType;
   event: React.MouseEvent;
   items: ContextMenuItem[];
 }

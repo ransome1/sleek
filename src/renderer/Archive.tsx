@@ -36,6 +36,7 @@ const ArchiveComponent: React.FC<ArchiveComponentProps> = ({
         headline: t("prompt.archive.headline"),
         text: t("prompt.archive.text"),
         button1: t("archive"),
+        button1Key: "archive",
         onButton1: handleArchiveAllConfirm,
       };
 
@@ -44,6 +45,7 @@ const ArchiveComponent: React.FC<ArchiveComponentProps> = ({
         headline: t("prompt.archive.headline.single"),
         text: t("prompt.archive.text.single"),
         button1: t("archive"),
+        button1Key: "archive",
         onButton1: () => handleArchiveSingleConfirm(lineNumber!),
       };
 
@@ -52,8 +54,10 @@ const ArchiveComponent: React.FC<ArchiveComponentProps> = ({
         headline: t("prompt.archive.changeFile.headline"),
         text: t("prompt.archive.changeFile.text"),
         button1: t("openFile"),
+        button1Key: "openFile",
         onButton1: () => handleOpenDoneFile(lineNumber),
         button2: t("createFile"),
+        button2Key: "createFile",
         onButton2: () => handleCreateDoneFile(lineNumber),
       };
 

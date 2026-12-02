@@ -36,6 +36,7 @@ const DatePickerComponent: React.FC<DatePickerComponentProps> = ({
     >
       <DatePicker
         className="datePicker"
+        data-testid={`dialog-picker-date-${type}`}
         format="yyyy-MM-dd"
         label={t(`todoDialog.datePicker.${type}`)}
         value={date ? DateTime.fromISO(date) : null}

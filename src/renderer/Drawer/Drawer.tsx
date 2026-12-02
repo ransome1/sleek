@@ -115,7 +115,11 @@ const DrawerComponent: React.FC<DrawerComponentProps> = memo(
                   (array) => Array.isArray(array) && array.length > 0,
                 ) ||
                   hiddenCategories.length > 0) && (
-                  <RemoveCircleIcon onClick={handleReset} className="reset" />
+                  <RemoveCircleIcon
+                    onClick={handleReset}
+                    className="reset"
+                    data-testid="drawer-button-reset"
+                  />
                 )}
               </>
             }

@@ -447,6 +447,31 @@ describe("Dialog characterization", () => {
 
     expect(getTextarea().value).toBe("(B) ");
   });
+
+  it("should keep typed text when re-rendering with the same todoObject while open", () => {
+    const todoObject = createTodoObject({ string: "Buy milk" });
+    const { rerender, props } = renderDialog({ todoObject });
+
+    fireEvent.change(getTextarea(), { target: { value: "Buy milk today" } });
+    rerender(<DialogComponent {...props} todoObject={todoObject} />);
+
+    expect(getTextarea().value).toBe("Buy milk today");
+  });
+
+  it("should not run the open effect again when todoObject.string changes while open", () => {
+    const { rerender, props } = renderDialog({
+      todoObject: createTodoObject({ string: "Buy milk" }),
+    });
+
+    rerender(
+      <DialogComponent
+        {...props}
+        todoObject={createTodoObject({ string: "(B)", priority: "B" })}
+      />,
+    );
+
+    expect(getTextarea().value).toBe("(B) ");
+  });
 });
 
 describe("Dialog date pickers", () => {

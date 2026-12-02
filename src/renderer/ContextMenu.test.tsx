@@ -7,6 +7,7 @@ import { ContextMenu } from "@sleek-types";
 describe("ContextMenuComponent", () => {
   it("should render a divider only above items flagged with dividerBefore", () => {
     const contextMenu = {
+      type: "grid-item",
       event: { clientX: 0, clientY: 0 } as unknown as React.MouseEvent,
       items: [
         { id: "first", label: "First" },
@@ -34,6 +35,7 @@ describe("ContextMenuComponent", () => {
 
   it("should render labelEmphasis in a code element only for flagged items", () => {
     const contextMenu = {
+      type: "grid-item",
       event: { clientX: 0, clientY: 0 } as unknown as React.MouseEvent,
       items: [
         { id: "plain", label: "Plain" },
@@ -70,4 +72,34 @@ describe("ContextMenuComponent", () => {
       /^Plain$/,
     );
   });
+
+  it.each([
+    "header-file-tab",
+    "grid-item",
+    "grid-attribute",
+    "drawer-attribute",
+  ] as const)(
+    "should render the contextMenu-%s test ID on the menu root",
+    (type) => {
+      const contextMenu = {
+        type,
+        event: { clientX: 0, clientY: 0 } as unknown as React.MouseEvent,
+        items: [{ id: "first", label: "First" }],
+      } as ContextMenu;
+
+      render(
+        <ContextMenuComponent
+          contextMenu={contextMenu}
+          setContextMenu={vi.fn()}
+          setPromptItem={vi.fn()}
+        />,
+      );
+
+      const menuRoot = screen.getByTestId(`contextMenu-${type}`);
+      expect(menuRoot).toBeInTheDocument();
+      expect(menuRoot).toContainElement(
+        screen.getByTestId("contextMenu-item-first"),
+      );
+    },
+  );
 });

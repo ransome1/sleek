@@ -325,6 +325,7 @@ const markdownComponents: Components = {
 const RendererComponent: React.FC<RendererComponentProps> = memo(
   ({ todoObject, filters, settings, setContextMenu, onNotification }) => {
     const { handleContextMenu } = useAttributeContextMenu({
+      type: "grid-attribute",
       setContextMenu,
       settings,
       onNotification,

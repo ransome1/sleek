@@ -77,7 +77,11 @@ const LanguageSelectorComponent: React.FC<LanguageSelectorComponentProps> = ({
           ? supportedLanguages.map(
               (languageCode: string) =>
                 languageCode !== "cimode" && (
-                  <MenuItem key={languageCode} value={languageCode}>
+                  <MenuItem
+                    key={languageCode}
+                    value={languageCode}
+                    data-testid={`setting-option-language-${languageCode}`}
+                  >
                     {friendlyLanguageName[languageCode]}
                   </MenuItem>
                 ),

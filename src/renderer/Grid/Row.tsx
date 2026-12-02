@@ -25,6 +25,23 @@ import {
 
 const { ipcRenderer } = window.api;
 
+const trackedClickSelector = [
+  "priority",
+  "projects",
+  "contexts",
+  "pm",
+  "due",
+  "t",
+  "rec",
+]
+  .map((key) => `[data-testid="datagrid-button-${key}"]`)
+  .concat([
+    '[data-testid="datagrid-picker-date-due"]',
+    '[data-testid="datagrid-picker-date-t"]',
+    '[data-testid="datagrid-picker-recurrence"]',
+  ])
+  .join(",");
+
 interface RowProps {
   todoObject: TodoObject;
   filters: Filters | null;
@@ -48,6 +65,7 @@ const Row: React.FC<RowProps> = memo(
     const { t } = useTranslation();
     const { handleContextMenu: handleAttributeContextMenu } =
       useAttributeContextMenu({
+        type: "grid-attribute",
         setContextMenu,
 
         settings,
@@ -79,6 +97,14 @@ const Row: React.FC<RowProps> = memo(
         event.target.checked,
       );
     };
+
+    const isCompleteCheckboxInput = (clickedElement: HTMLElement): boolean =>
+      clickedElement.tagName.toLowerCase() === "input" &&
+      !!clickedElement.closest('[data-testid="datagrid-checkbox-complete"]');
+
+    // Clicks on these let the event bubble up so Matomo Tag Manager sees them
+    const isTrackedClick = (clickedElement: HTMLElement): boolean =>
+      !!clickedElement.closest(trackedClickSelector);
 
     const preventDialog = (clickedElement): boolean => {
       let match = false;
@@ -128,6 +154,12 @@ const Row: React.FC<RowProps> = memo(
           (event as React.KeyboardEvent).key === "Enter") ||
         event.type === "click"
       ) {
+        if (isCompleteCheckboxInput(clickedElement)) {
+          return;
+        }
+        if (event.type === "click" && isTrackedClick(clickedElement)) {
+          return;
+        }
         if (preventDialog(clickedElement)) {
           event.stopPropagation();
         } else if (todoObject) {
@@ -144,6 +176,7 @@ const Row: React.FC<RowProps> = memo(
           headline: t("prompt.delete.headline"),
           text: `${t("prompt.delete.text")}: <code>${escapeHtml(todoObject.string)}</code>`,
           button1: t("delete"),
+          button1Key: "delete",
           onButton1: handleConfirmDelete,
         });
       } else if (
@@ -179,6 +212,7 @@ const Row: React.FC<RowProps> = memo(
             icon={<CircleUnchecked />}
             checkedIcon={<CircleChecked />}
             tabIndex={0}
+            data-testid="datagrid-checkbox-complete"
             checked={todoObject.complete}
             onChange={handleCheckboxChange}
           />

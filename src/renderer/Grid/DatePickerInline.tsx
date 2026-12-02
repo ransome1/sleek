@@ -62,7 +62,7 @@ const DatePickerInlineComponent: React.FC<DatePickerInlineComponentProps> = ({
 
   const toggleOpen = (event: React.MouseEvent | React.KeyboardEvent) => {
     event.preventDefault();
-    event.stopPropagation();
+    if (event.type === "keydown") event.stopPropagation();
     setOpen((prev) => !prev);
   };
 
@@ -88,8 +88,7 @@ const DatePickerInlineComponent: React.FC<DatePickerInlineComponentProps> = ({
             className={!mustNotify ? "notify" : undefined}
           >
             <Chip
-              onClick={(event) => {
-                event.stopPropagation();
+              onClick={() => {
                 HandleFilterSelect(
                   type,
                   date ? [date] : [],

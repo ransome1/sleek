@@ -127,3 +127,5 @@ playwright-report/
 userData-Development/
 
 userData/
+
+tmp/

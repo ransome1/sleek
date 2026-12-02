@@ -40,6 +40,7 @@ const FileTabsComponent: React.FC<FileTabsComponentProps> = memo(
       };
 
       setContextMenu({
+        type: "header-file-tab",
         event: event,
         items: [
           {
@@ -50,8 +51,10 @@ const FileTabsComponent: React.FC<FileTabsComponentProps> = memo(
               headline: t("prompt.archive.changeFile.headline"),
               text: t("prompt.archive.changeFile.text"),
               button1: t("openFile"),
+              button1Key: "openFile",
               onButton1: handleOpenDoneFile,
               button2: t("createFile"),
+              button2Key: "createFile",
               onButton2: handleCreateDoneFile,
             },
           },
@@ -69,9 +72,11 @@ const FileTabsComponent: React.FC<FileTabsComponentProps> = memo(
             id: "removeFile",
             label: t("remove"),
             promptItem: {
+              id: "removeFile",
               headline: t("fileTabs.removeFileHeadline"),
               text: t("fileTabs.removeFileText"),
               button1: t("remove"),
+              button1Key: "remove",
               onButton1: (): void => handleRemoveFile(index),
             },
           },

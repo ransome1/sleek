@@ -1,4 +1,4 @@
-import { render } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import DrawerComponent from "./Drawer";
 import { Filters, SettingStore } from "@sleek-types";
 
@@ -61,5 +61,32 @@ describe("Drawer", () => {
       />,
     );
     expect(container.querySelector(".reset")).not.toBeNull();
+  });
+
+  it("should put the reset test ID on the icon and clear filters and hidden categories when clicked", () => {
+    vi.mocked(window.api.store.setFilters).mockClear();
+    const { container } = render(
+      <DrawerComponent
+        settings={settings}
+        attributes={null}
+        filters={{} as Filters}
+        hiddenCategories={["contexts"]}
+        searchFieldRef={{ current: null }}
+        setContextMenu={vi.fn()}
+        onNotification={vi.fn()}
+      />,
+    );
+
+    const resetIcon = screen.getByTestId("drawer-button-reset");
+    expect(resetIcon).toBe(container.querySelector(".reset"));
+    expect(resetIcon.tagName.toLowerCase()).toBe("svg");
+
+    fireEvent.click(resetIcon);
+
+    expect(window.api.store.setFilters).toHaveBeenCalledWith("attributes", {});
+    expect(window.api.store.setFilters).toHaveBeenCalledWith(
+      "hiddenCategories",
+      [],
+    );
   });
 });

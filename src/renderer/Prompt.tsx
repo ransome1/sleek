@@ -87,7 +87,12 @@ const PromptComponent: React.FC<PromptComponentProps> = ({
   }, [promptItem, setContextMenu]);
 
   return (
-    <Dialog open={open} onClose={onClose} onKeyDown={handleKeyDown}>
+    <Dialog
+      open={open}
+      onClose={onClose}
+      onKeyDown={handleKeyDown}
+      data-testid={promptItem?.id ? `prompt-${promptItem.id}` : undefined}
+    >
       {promptItem?.headline && <DialogTitle>{promptItem.headline}</DialogTitle>}
       {(promptItem?.text || promptItem?.input) && (
         <DialogContent>
@@ -116,7 +121,7 @@ const PromptComponent: React.FC<PromptComponentProps> = ({
         {promptItem?.button1 && (
           <button
             onClick={(e) => onClick(e, promptItem.onButton1)}
-            data-testid={`prompt-button-${promptItem.button1}`}
+            data-testid={`prompt-button-${promptItem.button1Key ?? "primary"}`}
           >
             {promptItem.button1}
           </button>
@@ -124,7 +129,7 @@ const PromptComponent: React.FC<PromptComponentProps> = ({
         {promptItem?.button2 && (
           <button
             onClick={(e) => onClick(e, promptItem.onButton2)}
-            data-testid={`prompt-button-${promptItem.button2}`}
+            data-testid={`prompt-button-${promptItem.button2Key ?? "secondary"}`}
           >
             {promptItem.button2}
           </button>

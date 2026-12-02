@@ -2,6 +2,7 @@ import React, { useCallback } from "react";
 import { useTranslation } from "react-i18next";
 import {
   ContextMenu,
+  ContextMenuType,
   AttributeKey,
   SettingStore,
   SnackbarAction,
@@ -9,6 +10,7 @@ import {
 import { createAttributeContextMenuItems } from "./AttributeContextMenu";
 
 type UseAttributeContextMenuProps = {
+  type: ContextMenuType;
   setContextMenu: React.Dispatch<React.SetStateAction<ContextMenu | null>>;
   settings: SettingStore | null;
   onNotification?: React.Dispatch<SnackbarAction>;
@@ -25,7 +27,7 @@ type UseAttributeContextMenuReturn = {
 export const useAttributeContextMenu = (
   props: UseAttributeContextMenuProps,
 ): UseAttributeContextMenuReturn => {
-  const { setContextMenu, settings, onNotification } = props;
+  const { type, setContextMenu, settings, onNotification } = props;
   const { t } = useTranslation();
 
   const handleContextMenu = useCallback(
@@ -42,11 +44,12 @@ export const useAttributeContextMenu = (
         onNotification,
       );
       setContextMenu({
+        type,
         event,
         items,
       });
     },
-    [t, setContextMenu, settings, onNotification],
+    [t, type, setContextMenu, settings, onNotification],
   );
 
   return { handleContextMenu };

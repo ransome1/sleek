@@ -5,9 +5,9 @@ import { SettingStore } from "@sleek-types";
 type MatomoComponentType = ComponentType<{ settings: SettingStore }>;
 
 const devContainerSrc =
-  "https://cdn.matomo.cloud/sleek.matomo.cloud/container_WVsEueTV_dev_a003c77410fd43f247329b3b.js";
+  "https://cdn.matomo.cloud/sleek.matomo.cloud/container_6M5kvI3a_dev_4c74bcb779ad2c9f7e27f0d7.js";
 const prodContainerSrc =
-  "https://cdn.matomo.cloud/sleek.matomo.cloud/container_WVsEueTV.js";
+  "https://cdn.matomo.cloud/sleek.matomo.cloud/container_6M5kvI3a.js";
 
 const createSettings = (overrides: Partial<SettingStore> = {}): SettingStore =>
   ({

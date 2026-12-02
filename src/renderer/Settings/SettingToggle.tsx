@@ -25,7 +25,7 @@ const SettingToggle: React.FC<SettingToggleProps> = ({
   <FormControlLabel
     control={
       <Switch
-        data-testid={testId}
+        data-testid={testId ?? `setting-toggle-${settingName}`}
         checked={checked}
         onChange={(event) => store.setConfig(settingName, event.target.checked)}
         name={settingName}

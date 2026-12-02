@@ -112,6 +112,34 @@ describe("DrawerSorting", () => {
     ).toBeInTheDocument();
   });
 
+  it("should give the fileSorting and sortCompletedLast toggles generic test IDs when fileSorting is off", () => {
+    render(
+      <DrawerSortingComponent
+        settings={createSettings({ fileSorting: false })}
+      />,
+    );
+
+    expect(
+      screen.getByTestId("setting-toggle-fileSorting"),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByTestId("setting-toggle-sortCompletedLast"),
+    ).toBeInTheDocument();
+  });
+
+  it("should only show the fileSorting toggle test ID when fileSorting is on", () => {
+    render(
+      <DrawerSortingComponent
+        settings={createSettings({ fileSorting: true })}
+      />,
+    );
+
+    expect(
+      screen.getByTestId("setting-toggle-fileSorting"),
+    ).toBeInTheDocument();
+    expect(screen.queryByTestId("setting-toggle-sortCompletedLast")).toBeNull();
+  });
+
   it("should call setConfig with the fileSorting key and new value when toggling fileSorting", () => {
     render(<DrawerSortingComponent settings={createSettings()} />);
 

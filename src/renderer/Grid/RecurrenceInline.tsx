@@ -36,17 +36,23 @@ const RecurrenceInline: React.FC<RecurrenceInlineProps> = ({
   return (
     <>
       <button
-        onClick={() => HandleFilterSelect("rec", [value], filters, false, null)}
+        onClick={(event) => {
+          if (
+            (event.target as HTMLElement).closest(
+              '[data-testid="datagrid-picker-recurrence"]',
+            )
+          )
+            return;
+          HandleFilterSelect("rec", [value], filters, false, null);
+        }}
         onContextMenu={onContextMenu}
         data-testid="datagrid-button-rec"
       >
         <Chip label="rec:" />
         <div
           ref={triggerRef}
-          onClick={(e) => {
-            e.stopPropagation();
-            setRecOpen(true);
-          }}
+          onClick={() => setRecOpen(true)}
+          data-testid="datagrid-picker-recurrence"
         >
           {value}
         </div>

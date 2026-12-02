@@ -63,7 +63,7 @@ describe("Search", () => {
     fireEvent.keyDown(input, { key: "ArrowDown" });
 
     const createOption = await screen.findByTestId(
-      "header-search-autocomplete-create",
+      "header-search-filter-create",
     );
     expect(createOption).toHaveTextContent("search.filters.create: a<b>");
     expect(createOption.querySelector("b")).toBeNull();

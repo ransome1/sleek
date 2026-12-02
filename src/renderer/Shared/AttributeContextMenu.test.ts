@@ -50,6 +50,30 @@ describe("createAttributeContextMenuItems", () => {
     );
   });
 
+  it("should give the rename and delete prompts fixed ids", () => {
+    const items = createAttributeContextMenuItems(
+      t,
+      "value",
+      "projects",
+      settings,
+    );
+
+    expect(getItem(items, "rename").promptItem?.id).toBe("renameAttribute");
+    expect(getItem(items, "delete").promptItem?.id).toBe("deleteAttribute");
+  });
+
+  it("should give the rename and delete prompts fixed button keys", () => {
+    const items = createAttributeContextMenuItems(
+      t,
+      "value",
+      "projects",
+      settings,
+    );
+
+    expect(getItem(items, "rename").promptItem?.button1Key).toBe("rename");
+    expect(getItem(items, "delete").promptItem?.button1Key).toBe("remove");
+  });
+
   it("should escape the attribute value inside the delete prompt text", () => {
     const items = createAttributeContextMenuItems(
       t,
@@ -147,6 +171,7 @@ describe("useRowContextMenu", () => {
     expect(deleteItem.promptItem?.text).toBe(
       "prompt.delete.text: <code>Buy &lt;i&gt;milk&lt;/i&gt;</code>",
     );
+    expect(deleteItem.promptItem?.button1Key).toBe("delete");
   });
 
   it("should add a move item for each other file and none for a single file", () => {

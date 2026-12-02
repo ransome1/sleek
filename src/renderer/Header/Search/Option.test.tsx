@@ -41,6 +41,40 @@ const renderOption = (
 };
 
 describe("Option", () => {
+  it("should give the create row the header-search-filter-create test id", () => {
+    renderOption({
+      option: { inputValue: "urgent", title: "Create: <code>urgent</code>" },
+    });
+
+    expect(screen.getByTestId("header-search-filter-create").tagName).toBe(
+      "LI",
+    );
+    expect(screen.queryByTestId("header-search-filter-select")).toBeNull();
+  });
+
+  it("should not give the plus icon inside the create row a test id", () => {
+    renderOption({
+      option: { inputValue: "urgent", title: "Create: <code>urgent</code>" },
+    });
+
+    const icon = screen
+      .getByTestId("header-search-filter-create")
+      .querySelector("svg");
+    expect(icon).not.toBeNull();
+    // MUI adds its own default data-testid to icons; sleek sets none.
+    expect(icon).toHaveAttribute("data-testid", "AddCircleIcon");
+    expect(screen.queryByTestId("header-search-filter-add")).toBeNull();
+  });
+
+  it("should give the select row the header-search-filter-select test id", () => {
+    renderOption();
+
+    expect(screen.getByTestId("header-search-filter-select").tagName).toBe(
+      "LI",
+    );
+    expect(screen.queryByTestId("header-search-filter-create")).toBeNull();
+  });
+
   it("should render the title of a create option as real HTML elements", () => {
     // CHARACTERIZATION: Option renders option.title as caller-provided HTML via
     // dangerouslySetInnerHTML. Search.tsx escapes the typed value before building the title.
@@ -116,7 +150,7 @@ describe("Option", () => {
   it("should open a delete prompt with the filter label when clicking the remove icon", () => {
     const { props } = renderOption();
 
-    fireEvent.click(screen.getByTestId("header-search-autocomplete-remove"));
+    fireEvent.click(screen.getByTestId("header-search-filter-remove"));
 
     expect(props.setPromptItem).toHaveBeenCalledTimes(1);
     const promptItem = props.setPromptItem.mock.calls[0][0] as PromptItem;
@@ -126,6 +160,7 @@ describe("Option", () => {
       "prompt.searchFilters.delete.body <code>urgent</code>",
     );
     expect(promptItem.button1).toBe("delete");
+    expect(promptItem.button1Key).toBe("delete");
   });
 
   it("should escape the filter label inside the delete prompt text", () => {
@@ -134,7 +169,7 @@ describe("Option", () => {
       searchFilters: [createSearchFilter({ label: "<b>urgent</b>" })],
     });
 
-    fireEvent.click(screen.getByTestId("header-search-autocomplete-remove"));
+    fireEvent.click(screen.getByTestId("header-search-filter-remove"));
 
     const promptItem = props.setPromptItem.mock.calls[0][0] as PromptItem;
     expect(promptItem.text).toBe(
@@ -150,7 +185,7 @@ describe("Option", () => {
       ],
     });
 
-    fireEvent.click(screen.getByTestId("header-search-autocomplete-remove"));
+    fireEvent.click(screen.getByTestId("header-search-filter-remove"));
     const promptItem = props.setPromptItem.mock.calls[0][0] as PromptItem;
     promptItem.onButton1();
 
@@ -166,7 +201,7 @@ describe("Option", () => {
     });
 
     fireEvent.click(
-      screen.getByTestId("header-search-autocomplete-notification-disable"),
+      screen.getByTestId("header-search-filter-notification-disable"),
     );
 
     expect(props.setSearchFilters).toHaveBeenCalledWith([
@@ -181,7 +216,7 @@ describe("Option", () => {
     });
 
     fireEvent.click(
-      screen.getByTestId("header-search-autocomplete-notification-enable"),
+      screen.getByTestId("header-search-filter-notification-enable"),
     );
 
     expect(props.setSearchFilters).toHaveBeenCalledWith([

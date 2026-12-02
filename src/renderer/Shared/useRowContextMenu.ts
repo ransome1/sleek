@@ -1,9 +1,15 @@
 import React from "react";
 import { IpcRenderer } from "electron";
-import { AttributeKey, ContextMenuItem, File } from "@sleek-types";
+import {
+  AttributeKey,
+  ContextMenuItem,
+  ContextMenuType,
+  File,
+} from "@sleek-types";
 import { escapeHtml } from "./escapeHtml";
 
 type ContextMenuProps = {
+  type: ContextMenuType;
   event: React.MouseEvent;
   items: ContextMenuItem[];
 };
@@ -95,12 +101,14 @@ export const useRowContextMenu = (
           headline: t("prompt.delete.headline"),
           text: `${t("prompt.delete.text")}: <code>${escapeHtml(todoString)}</code>`,
           button1: t("delete"),
+          button1Key: "delete",
           onButton1: () => handleConfirmDelete(lineNumber),
         },
       },
     ];
 
     setContextMenu({
+      type: "grid-item",
       event: event,
       items: items,
     });

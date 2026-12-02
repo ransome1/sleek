@@ -29,6 +29,7 @@ const Group: React.FC<GroupProps> = memo(
     onNotification,
   }) => {
     const { handleContextMenu } = useAttributeContextMenu({
+      type: "grid-attribute",
       setContextMenu,
       settings,
       onNotification,

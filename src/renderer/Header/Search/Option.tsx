@@ -74,6 +74,7 @@ const OptionComponent: React.FC<OptionComponentProps> = memo(
         headline: t("prompt.searchFilters.delete.headline"),
         text: `${t("prompt.searchFilters.delete.body")} <code>${escapeHtml(String(option.label))}</code>`,
         button1: t("delete"),
+        button1Key: "delete",
         onButton1: () =>
           handleDeleteFilterConfirm(option, searchFilters, setSearchFilters),
       });
@@ -104,14 +105,14 @@ const OptionComponent: React.FC<OptionComponentProps> = memo(
       <li
         data-testid={
           isSearchFilter && option.inputValue
-            ? "header-search-autocomplete-create"
-            : "header-search-autocomplete-select"
+            ? "header-search-filter-create"
+            : "header-search-filter-select"
         }
         {...props}
       >
         {isSearchFilter && option.inputValue ? (
           <>
-            <AddCircleIcon data-testid="header-search-autocomplete-add" />
+            <AddCircleIcon />
             <Fragment>
               <span dangerouslySetInnerHTML={{ __html: option.title || "" }} />
             </Fragment>
@@ -130,7 +131,7 @@ const OptionComponent: React.FC<OptionComponentProps> = memo(
                     setSearchFilters,
                   );
                 }}
-                data-testid="header-search-autocomplete-remove"
+                data-testid="header-search-filter-remove"
               />
             )}
             {isSearchFilter && option.suppress === false && (
@@ -140,7 +141,7 @@ const OptionComponent: React.FC<OptionComponentProps> = memo(
                   toggleSuppress(option, searchFilters, setSearchFilters);
                 }}
                 className="greyedOut"
-                data-testid="header-search-autocomplete-notification-disable"
+                data-testid="header-search-filter-notification-disable"
               />
             )}
             {isSearchFilter && option.suppress !== false && (
@@ -149,7 +150,7 @@ const OptionComponent: React.FC<OptionComponentProps> = memo(
                   event.stopPropagation();
                   toggleSuppress(option, searchFilters, setSearchFilters);
                 }}
-                data-testid="header-search-autocomplete-notification-enable"
+                data-testid="header-search-filter-notification-enable"
               />
             )}
             {isSearchFilter && (

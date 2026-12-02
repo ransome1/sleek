@@ -44,6 +44,7 @@ const ContextMenuComponent: React.FC<ContextMenuComponentProps> = memo(
     return (
       <Menu
         id="contextMenu"
+        data-testid={`contextMenu-${contextMenu.type}`}
         open={Boolean(contextMenu)}
         onClose={handleClose}
         anchorReference="anchorPosition"

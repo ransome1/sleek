@@ -1,4 +1,4 @@
-import React, { useState, useEffect, memo } from "react";
+import React, { useState, useEffect, useRef, memo } from "react";
 import Dialog from "@mui/material/Dialog";
 import DialogContent from "@mui/material/DialogContent";
 import DialogActions from "@mui/material/DialogActions";
@@ -166,9 +166,15 @@ const DialogComponent: React.FC<DialogComponentProps> = memo(
       }
     }, [attributeFields]);
 
+    const todoStringRef = useRef(todoObject?.string);
+
+    useEffect(() => {
+      todoStringRef.current = todoObject?.string;
+    }, [todoObject?.string]);
+
     useEffect(() => {
       if (dialogOpen) {
-        setTextFieldValue(todoObject?.string || "");
+        setTextFieldValue(todoStringRef.current || "");
       }
     }, [dialogOpen]);
 

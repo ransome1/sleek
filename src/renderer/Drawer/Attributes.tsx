@@ -159,7 +159,17 @@ const DrawerAttributesComponent: React.FC<DrawerAttributesComponentProps> =
         return !anyVisibleAttribute;
       }, [attributes, settings.showAttributesFromHiddenTodosInDrawer]);
 
-      const handleAccordionToggle = (index: number): void => {
+      const handleAccordionToggle = (
+        index: number,
+        event: React.SyntheticEvent,
+      ): void => {
+        // Clicks on the eye icon bubble up so analytics can see them, but must not toggle the accordion
+        if (
+          event.target instanceof Element &&
+          event.target.closest(".visibility-toggle")
+        ) {
+          return;
+        }
         // Spread to avoid mutating the settings object in place
         const updated = [...settings.accordionOpenState];
         updated[index] = !updated[index];
@@ -168,9 +178,7 @@ const DrawerAttributesComponent: React.FC<DrawerAttributesComponentProps> =
 
       const handleCategoryVisibilityToggle = (
         categoryKey: AttributeKey,
-        event: React.MouseEvent,
       ): void => {
-        event.stopPropagation();
         const isHidden = hiddenCategories.includes(categoryKey);
 
         if (!isHidden) {
@@ -192,6 +200,7 @@ const DrawerAttributesComponent: React.FC<DrawerAttributesComponentProps> =
       };
 
       const { handleContextMenu } = useAttributeContextMenu({
+        type: "drawer-attribute",
         setContextMenu,
         settings,
         onNotification,
@@ -230,8 +239,8 @@ const DrawerAttributesComponent: React.FC<DrawerAttributesComponentProps> =
                   badgeContent={
                     attribute.count > 0 ? (
                       <span
-                        onClick={(event) => {
-                          event.stopPropagation();
+                        data-testid={`drawer-button-exclude-${categoryKey}`}
+                        onClick={() => {
                           HandleFilterSelect(
                             categoryKey,
                             attribute.value,
@@ -275,7 +284,7 @@ const DrawerAttributesComponent: React.FC<DrawerAttributesComponentProps> =
                   <div
                     data-todotxt-attribute={categoryKey}
                     data-todotxt-value={bucketName}
-                    data-testid={`drawer-button-exclude-${categoryKey}`}
+                    data-testid={`drawer-button-unexclude-${categoryKey}`}
                     className="overlay"
                     onClick={() =>
                       HandleFilterSelect(
@@ -325,17 +334,16 @@ const DrawerAttributesComponent: React.FC<DrawerAttributesComponentProps> =
                 <Accordion
                   key={index}
                   expanded={settings.accordionOpenState[index]}
-                  onChange={() => handleAccordionToggle(index)}
+                  onChange={(event) => handleAccordionToggle(index, event)}
                 >
-                  <AccordionSummary expandIcon={<ExpandMoreIcon />}>
+                  <AccordionSummary
+                    expandIcon={<ExpandMoreIcon />}
+                    data-testid={`drawer-attributes-summary-${categoryKey}`}
+                  >
                     <div
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        handleCategoryVisibilityToggle(
-                          categoryKey,
-                          e as unknown as React.MouseEvent,
-                        );
-                      }}
+                      onClick={() =>
+                        handleCategoryVisibilityToggle(categoryKey)
+                      }
                       data-testid={`drawer-attributes-visibility-toggle-${categoryKey}`}
                       className={`visibility-toggle ${
                         hiddenCategories.includes(categoryKey) ? "hidden" : ""

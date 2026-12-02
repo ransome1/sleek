@@ -21,8 +21,10 @@ describe("Prompt", () => {
         headline: "A or B?",
         text: "Please decide.",
         button1: "Option A",
+        button1Key: "optionA",
         onButton1: handleButton1,
         button2: "Option B",
+        button2Key: "optionB",
         onButton2: handleButton2,
       }}
       setPromptItem={() => {}}
@@ -43,13 +45,81 @@ describe("Prompt", () => {
   it("should fire click events", () => {
     render(p);
 
-    const btn1 = screen.getByTestId("prompt-button-Option A");
-    const btn2 = screen.getByTestId("prompt-button-Option B");
+    const btn1 = screen.getByTestId("prompt-button-optionA");
+    const btn2 = screen.getByTestId("prompt-button-optionB");
 
     btn1.click();
     expect(handleButton1).toHaveBeenCalledTimes(1);
     btn2.click();
     expect(handleButton2).toHaveBeenCalledTimes(1);
+  });
+
+  it("should not use the label in the button test ids", () => {
+    render(p);
+
+    expect(
+      screen.queryByTestId("prompt-button-Option A"),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByTestId("prompt-button-Option B"),
+    ).not.toBeInTheDocument();
+  });
+
+  it("should fall back to primary and secondary test ids when no keys are given", () => {
+    render(
+      <Prompt
+        open
+        onClose={() => {}}
+        promptItem={{
+          headline: "A or B?",
+          text: "Please decide.",
+          button1: "Option A",
+          onButton1: handleButton1,
+          button2: "Option B",
+          onButton2: handleButton2,
+        }}
+        setPromptItem={() => {}}
+        setContextMenu={() => {}}
+      />,
+    );
+
+    expect(screen.getByTestId("prompt-button-primary")).toHaveTextContent(
+      "Option A",
+    );
+    expect(screen.getByTestId("prompt-button-secondary")).toHaveTextContent(
+      "Option B",
+    );
+  });
+});
+
+describe("Prompt test id", () => {
+  const renderPrompt = (id?: string) =>
+    render(
+      <Prompt
+        open
+        onClose={() => {}}
+        promptItem={{
+          id,
+          headline: "Confirm",
+          text: "Continue?",
+          button1: "Yes",
+          onButton1: vi.fn(),
+        }}
+        setPromptItem={() => {}}
+        setContextMenu={() => {}}
+      />,
+    );
+
+  it("should add a test id based on the id when an id is given", () => {
+    renderPrompt("removeFile");
+
+    expect(screen.getByTestId("prompt-removeFile")).toBeInTheDocument();
+  });
+
+  it("should not add a prompt test id when no id is given", () => {
+    renderPrompt();
+
+    expect(screen.queryByTestId(/^prompt-(?!button-)/)).not.toBeInTheDocument();
   });
 });
 
@@ -58,6 +128,7 @@ describe("Prompt characterization", () => {
     headline: "Confirm",
     text: "Continue?",
     button1: "Yes",
+    button1Key: "yes",
   };
 
   it("should render HTML in text as DOM elements", () => {
@@ -206,7 +277,7 @@ describe("Prompt characterization", () => {
     fireEvent.change(screen.getByRole("textbox"), {
       target: { value: "typed value" },
     });
-    fireEvent.click(screen.getByTestId("prompt-button-Yes"));
+    fireEvent.click(screen.getByTestId("prompt-button-yes"));
 
     expect(onButton1).toHaveBeenCalledWith("typed value");
     expect(setPromptItem).toHaveBeenCalledWith(null);
@@ -234,7 +305,7 @@ describe("Prompt characterization", () => {
       />,
     );
 
-    fireEvent.click(screen.getByTestId("prompt-button-Yes"));
+    fireEvent.click(screen.getByTestId("prompt-button-yes"));
 
     expect(onValidationError).toHaveBeenCalledWith("required");
     expect(onButton1).not.toHaveBeenCalled();

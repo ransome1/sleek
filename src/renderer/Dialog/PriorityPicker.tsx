@@ -41,7 +41,11 @@ const PriorityPickerComponent: React.FC<PriorityPickerComponentProps> = ({
         data-testid="dialog-picker-priority"
       >
         {priorities.map((priorityOption) => (
-          <MenuItem key={priorityOption.value} value={priorityOption.value}>
+          <MenuItem
+            key={priorityOption.value}
+            value={priorityOption.value}
+            data-testid={`dialog-option-priority-${priorityOption.value}`}
+          >
             {priorityOption.label}
           </MenuItem>
         ))}

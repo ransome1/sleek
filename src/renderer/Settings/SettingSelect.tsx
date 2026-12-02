@@ -47,7 +47,11 @@ const SettingSelect: React.FC<SettingSelectProps> = ({
         onChange={(event) => store.setConfig(settingName, event.target.value)}
       >
         {values?.map((optionValue) => (
-          <MenuItem key={optionValue} value={optionValue}>
+          <MenuItem
+            key={optionValue}
+            value={optionValue}
+            data-testid={`setting-option-${settingName}-${optionValue}`}
+          >
             {t(`settings.${optionValue}`)}
           </MenuItem>
         ))}
