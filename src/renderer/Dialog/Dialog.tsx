@@ -50,6 +50,8 @@ const DialogComponent: React.FC<DialogComponentProps> = memo(
       ?.split("\n")
       .filter((line) => line.trim() !== "").length;
 
+    const isUpdate = !!todoObject && todoObject.lineNumber >= 0;
+
     const { t } = useTranslation();
 
     const handleAdd = (): void => {
@@ -222,8 +224,13 @@ const DialogComponent: React.FC<DialogComponentProps> = memo(
           <button onClick={handleClose} data-testid="dialog-button-cancel">
             {t("cancel")}
           </button>
-          <button onClick={handleAdd} data-testid="dialog-button-add-update">
-            {todoObject && todoObject.lineNumber >= 0
+          <button
+            onClick={handleAdd}
+            data-testid={
+              isUpdate ? "dialog-button-update" : "dialog-button-add"
+            }
+          >
+            {isUpdate
               ? t("todoDialog.footer.update")
               : settings.bulkTodoCreation
                 ? `${t("add")} (${numRowsWithContent || 0})`

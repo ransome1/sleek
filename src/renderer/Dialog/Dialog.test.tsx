@@ -92,7 +92,7 @@ describe("Dialog", () => {
   it("should show the update button label when editing an existing todo", () => {
     renderDialog({ todoObject: createTodoObject({ lineNumber: 3 }) });
 
-    expect(screen.getByTestId("dialog-button-add-update")).toHaveTextContent(
+    expect(screen.getByTestId("dialog-button-update")).toHaveTextContent(
       "todoDialog.footer.update",
     );
   });
@@ -100,9 +100,7 @@ describe("Dialog", () => {
   it("should show the add button label when creating a new todo", () => {
     renderDialog();
 
-    expect(screen.getByTestId("dialog-button-add-update")).toHaveTextContent(
-      /^add$/,
-    );
+    expect(screen.getByTestId("dialog-button-add")).toHaveTextContent(/^add$/);
   });
 
   it("should show the row count on the add button when bulk creation is enabled", () => {
@@ -114,9 +112,35 @@ describe("Dialog", () => {
       target: { value: "first\n\nsecond\n " },
     });
 
-    expect(screen.getByTestId("dialog-button-add-update")).toHaveTextContent(
+    expect(screen.getByTestId("dialog-button-add")).toHaveTextContent(
       "add (2)",
     );
+  });
+
+  it("should use the add test ID when creating a new todo", () => {
+    renderDialog();
+
+    expect(screen.getByTestId("dialog-button-add")).toBeInTheDocument();
+    expect(screen.queryByTestId("dialog-button-update")).toBeNull();
+    expect(screen.queryByTestId("dialog-button-add-update")).toBeNull();
+  });
+
+  it("should use the add test ID when bulk creation is enabled", () => {
+    renderDialog({
+      settings: { ...settings, bulkTodoCreation: true } as SettingStore,
+    });
+
+    expect(screen.getByTestId("dialog-button-add")).toBeInTheDocument();
+    expect(screen.queryByTestId("dialog-button-update")).toBeNull();
+    expect(screen.queryByTestId("dialog-button-add-update")).toBeNull();
+  });
+
+  it("should use the update test ID when editing an existing todo", () => {
+    renderDialog({ todoObject: createTodoObject({ lineNumber: 3 }) });
+
+    expect(screen.getByTestId("dialog-button-update")).toBeInTheDocument();
+    expect(screen.queryByTestId("dialog-button-add")).toBeNull();
+    expect(screen.queryByTestId("dialog-button-add-update")).toBeNull();
   });
 
   it("should send writeSingleTodoToFile with the line number and text when clicking add", () => {
@@ -124,7 +148,7 @@ describe("Dialog", () => {
       todoObject: createTodoObject({ lineNumber: 3, string: "Buy milk" }),
     });
 
-    fireEvent.click(screen.getByTestId("dialog-button-add-update"));
+    fireEvent.click(screen.getByTestId("dialog-button-update"));
 
     expect(ipcRenderer.send).toHaveBeenCalledWith(
       "writeSingleTodoToFile",
@@ -138,7 +162,7 @@ describe("Dialog", () => {
     renderDialog();
 
     fireEvent.change(getTextarea(), { target: { value: "New task" } });
-    fireEvent.click(screen.getByTestId("dialog-button-add-update"));
+    fireEvent.click(screen.getByTestId("dialog-button-add"));
 
     expect(ipcRenderer.send).toHaveBeenCalledWith(
       "writeSingleTodoToFile",
@@ -153,7 +177,7 @@ describe("Dialog", () => {
     fireEvent.change(getTextarea(), {
       target: { value: "line one\nline two" },
     });
-    fireEvent.click(screen.getByTestId("dialog-button-add-update"));
+    fireEvent.click(screen.getByTestId("dialog-button-add"));
 
     expect(ipcRenderer.send).toHaveBeenCalledWith(
       "writeSingleTodoToFile",
@@ -182,7 +206,7 @@ describe("Dialog", () => {
   it("should show the empty input notification and not save when adding an empty text", () => {
     const { props } = renderDialog();
 
-    fireEvent.click(screen.getByTestId("dialog-button-add-update"));
+    fireEvent.click(screen.getByTestId("dialog-button-add"));
 
     expect(ipcRenderer.send).not.toHaveBeenCalledWith(
       "writeSingleTodoToFile",
@@ -217,7 +241,7 @@ describe("Dialog", () => {
       todoObject: createTodoObject({ lineNumber: 3 }),
     });
 
-    fireEvent.click(screen.getByTestId("dialog-button-add-update"));
+    fireEvent.click(screen.getByTestId("dialog-button-update"));
 
     expect(props.onTodoDialog).toHaveBeenCalledWith({ type: "close" });
   });
