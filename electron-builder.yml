@@ -28,6 +28,12 @@ files:
   - "!**/{__pycache__,thumbs.db,.flowconfig,.idea,.vs,.nyc_output}"
   - "!**/{appveyor.yml,.travis.yml,circle.yml}"
   - "!**/{npm-debug.log,yarn.lock,.yarn-integrity,.yarn-metadata.json}"
+
+# AppImages need the static runtime because the default FUSE 2 runtime
+# fails to load on distributions without libfuse.so.2
+# https://github.com/ransome1/sleek/issues/520
+toolsets:
+  appimage: "1.0.3"
 mac:
   appId: com.todotxt.sleek
   icon: ./resources/icon.icns
