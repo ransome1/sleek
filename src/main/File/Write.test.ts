@@ -19,6 +19,10 @@ vi.mock("../Stores", () => ({
   },
 }));
 
+vi.mock("./FolderAccess", () => ({
+  startAccessForPath: vi.fn(),
+}));
+
 vi.mock("./Active", () => ({
   getActiveFile: vi.fn(),
 }));

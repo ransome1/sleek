@@ -1,11 +1,11 @@
 import chokidar, { FSWatcher } from "chokidar";
-import { app } from "electron";
 import { dataRequest, searchString } from "../DataRequest/DataRequest";
 import { SettingsStore } from "../Stores";
 import { HandleError, userDataDirectory } from "../Shared";
 import { CreateMenu } from "../Menu";
 import { mainWindow, eventListeners } from "../index";
 import { File } from "@sleek-types";
+import { startAccessForFile } from "./FolderAccess";
 
 let watcher: FSWatcher | null = null;
 
@@ -22,14 +22,7 @@ function createFileWatcher(files: File[]): void {
   }
 
   if (process.mas) {
-    files.forEach((file) => {
-      if (file.todoFileBookmark) {
-        app.startAccessingSecurityScopedResource(file.todoFileBookmark);
-      }
-      if (file.doneFileBookmark) {
-        app.startAccessingSecurityScopedResource(file.doneFileBookmark);
-      }
-    });
+    files.forEach(startAccessForFile);
   }
 
   watcher = chokidar.watch(

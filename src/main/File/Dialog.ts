@@ -7,6 +7,7 @@ import {
 import fs from "fs";
 import path from "path";
 import { registerTodoFile, linkDoneFile } from "./File";
+import { ensureFolderGrant } from "./FolderAccess";
 import { writeToFile } from "./Write";
 import i18n from "../i18n";
 import { mainWindow } from "../index";
@@ -53,11 +54,20 @@ async function openFile(
       return;
     }
 
-    if (setDoneFile) {
-      linkDoneFile(filePath, bookmark, lineNumber);
-    } else {
-      registerTodoFile(filePath, bookmark);
-    }
+    await registerOrLink(filePath, bookmark, setDoneFile, lineNumber);
+  }
+}
+
+async function registerOrLink(
+  filePath: string,
+  bookmark: string | null,
+  setDoneFile: boolean,
+  lineNumber?: number,
+): Promise<void> {
+  if (setDoneFile) {
+    linkDoneFile(filePath, bookmark, lineNumber);
+  } else {
+    registerTodoFile(filePath, bookmark, await ensureFolderGrant(filePath));
   }
 }
 
@@ -78,11 +88,7 @@ async function createFile(
 
     writeToFile("", filePath);
 
-    if (setDoneFile) {
-      linkDoneFile(filePath, bookmark, lineNumber);
-    } else {
-      registerTodoFile(filePath, bookmark);
-    }
+    await registerOrLink(filePath, bookmark, setDoneFile, lineNumber);
   }
 }
 

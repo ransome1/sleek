@@ -4,6 +4,7 @@ import { dialog } from "electron";
 import { openFile } from "./Dialog";
 import { linkDoneFile, registerTodoFile } from "./File";
 import { mainWindow } from "../index";
+import { ensureFolderGrant } from "./FolderAccess";
 
 vi.mock("electron", () => ({
   app: {
@@ -24,6 +25,10 @@ vi.mock("fs", () => ({
 vi.mock("./File", () => ({
   registerTodoFile: vi.fn(),
   linkDoneFile: vi.fn(),
+}));
+
+vi.mock("./FolderAccess", () => ({
+  ensureFolderGrant: vi.fn(async () => null),
 }));
 
 vi.mock("./Write", () => ({
@@ -70,7 +75,7 @@ describe("openFile", () => {
     await openFile(false);
 
     expect(mainWindow!.webContents.send).not.toHaveBeenCalled();
-    expect(registerTodoFile).toHaveBeenCalledWith("/test/todo.txt", null);
+    expect(registerTodoFile).toHaveBeenCalledWith("/test/todo.txt", null, null);
     expect(linkDoneFile).not.toHaveBeenCalled();
   });
 
@@ -127,5 +132,31 @@ describe("openFile", () => {
     expect(registerTodoFile).not.toHaveBeenCalled();
     expect(linkDoneFile).not.toHaveBeenCalled();
     expect(mainWindow!.webContents.send).not.toHaveBeenCalled();
+  });
+
+  it("should pass the folder grant on when one is returned", async () => {
+    mockDialogResult("/test/todo.txt");
+    mockStat(true);
+    const grant = { path: "/test", bookmark: "folderBookmark" };
+    vi.mocked(ensureFolderGrant).mockResolvedValueOnce(grant);
+
+    await openFile(false);
+
+    expect(ensureFolderGrant).toHaveBeenCalledWith("/test/todo.txt");
+    expect(registerTodoFile).toHaveBeenCalledWith(
+      "/test/todo.txt",
+      null,
+      grant,
+    );
+  });
+
+  it("should not ask for a folder grant for a done file", async () => {
+    mockDialogResult("/test/done.txt");
+    mockStat(true);
+
+    await openFile(true, 2);
+
+    expect(ensureFolderGrant).not.toHaveBeenCalled();
+    expect(linkDoneFile).toHaveBeenCalledWith("/test/done.txt", null, 2);
   });
 });

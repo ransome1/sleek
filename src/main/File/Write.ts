@@ -5,6 +5,7 @@ import { getActiveFile } from "./Active";
 import { SettingsStore } from "../Stores";
 import { replaceSpeakingDatesWithAbsoluteDates } from "../Date";
 import { lineBreakPlaceholder } from "../Shared";
+import { startAccessForPath } from "./FolderAccess";
 
 /**
  * Safely writes content to a file using atomic operations:
@@ -30,6 +31,7 @@ const writeToFile = (string: string, filePath: string): void => {
   const backupFilePath = `${filePath}.bak`;
 
   try {
+    if (process.mas) startAccessForPath(filePath);
     if (!enableSafeWrites || process.mas) {
       // Direct write: no atomic write enabled or MAS sandbox (less safe but required by sandbox)
       fs.writeFileSync(filePath, string + "\n", "utf-8");

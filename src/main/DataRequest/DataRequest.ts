@@ -70,7 +70,10 @@ function dataRequest(passedSearchString: string = ""): RequestedData | null {
     };
   }
 
-  const fileContent = readFileContent(activeFile.todoFilePath);
+  const fileContent = readFileContent(
+    activeFile.todoFilePath,
+    activeFile.todoFileBookmark,
+  );
 
   const sorting: Sorting[] = SettingsStore.get("sorting");
   const filters: Filters = FiltersStore.get("attributes") as Filters;

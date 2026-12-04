@@ -1,7 +1,7 @@
 directories:
   output: dist
   buildResources: build
-buildVersion: "71"
+buildVersion: "74"
 publish:
   provider: github
   releaseType: draft

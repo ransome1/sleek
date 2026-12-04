@@ -1,17 +1,18 @@
 import fs from "fs";
-import { app } from "electron";
 import { SettingsStore } from "../Stores";
 import path from "path";
 import { mainWindow } from "../index";
-import { File } from "@sleek-types";
+import { File, FolderGrant } from "@sleek-types";
+import { startAccess, startAccessForPath } from "./FolderAccess";
 
 function readFileContent(
   filePath: string,
   bookmark: string | null = null,
 ): string {
   try {
-    if (process.mas && bookmark) {
-      app.startAccessingSecurityScopedResource(bookmark);
+    if (process.mas) {
+      startAccess(bookmark);
+      startAccessForPath(filePath);
     }
     const fileContent = fs.readFileSync(filePath, "utf8");
     return fileContent;
@@ -22,7 +23,11 @@ function readFileContent(
   }
 }
 
-function registerTodoFile(filePath: string, bookmark: string | null) {
+function registerTodoFile(
+  filePath: string,
+  bookmark: string | null,
+  folderGrant: FolderGrant | null = null,
+) {
   if (process.mas && !bookmark) {
     mainWindow!.webContents.send(
       "responseFromMainProcess",
@@ -48,9 +53,18 @@ function registerTodoFile(filePath: string, bookmark: string | null) {
       todoFileBookmark: bookmark,
       doneFilePath: null,
       doneFileBookmark: null,
+      ...(folderGrant && {
+        todoFolderPath: folderGrant.path,
+        todoFolderBookmark: folderGrant.bookmark,
+      }),
     });
   } else {
-    files[existingFileIndex].active = true;
+    const existingFile = files[existingFileIndex];
+    existingFile.active = true;
+    if (folderGrant) {
+      existingFile.todoFolderPath = folderGrant.path;
+      existingFile.todoFolderBookmark = folderGrant.bookmark;
+    }
   }
 
   SettingsStore.set("files", files);

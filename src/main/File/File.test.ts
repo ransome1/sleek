@@ -1,5 +1,12 @@
-import { expect, describe, it, vi, beforeEach } from "vitest";
-import { activateFile, removeFile } from "./File";
+import { expect, describe, it, vi, beforeEach, afterEach } from "vitest";
+import fs from "fs";
+import {
+  activateFile,
+  readFileContent,
+  registerTodoFile,
+  removeFile,
+} from "./File";
+import { startAccess } from "./FolderAccess";
 import { SettingsStore } from "../Stores";
 import { File } from "@sleek-types";
 
@@ -9,6 +16,25 @@ vi.mock("electron", () => ({
     getPath: vi.fn(() => "/test"),
   },
 }));
+
+vi.mock("fs", () => ({
+  default: {
+    readFileSync: vi.fn(),
+  },
+}));
+
+vi.mock("./FolderAccess", () => ({
+  startAccess: vi.fn(),
+  startAccessForPath: vi.fn(),
+}));
+
+function setMas(value: boolean): void {
+  Object.defineProperty(process, "mas", {
+    value,
+    configurable: true,
+    writable: true,
+  });
+}
 
 vi.mock("../Stores", () => ({
   SettingsStore: {
@@ -100,5 +126,62 @@ describe("removeFile", () => {
     expect(savedFiles).toHaveLength(1);
     expect(savedFiles[0].todoFileName).toBe("work.txt");
     expect(savedFiles[0].active).toBe(true);
+  });
+});
+
+describe("folder bookmarks", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it("should store the folder grant with a new todo file", () => {
+    vi.mocked(SettingsStore.get).mockReturnValue([]);
+
+    registerTodoFile("/test/new.txt", null, {
+      path: "/test",
+      bookmark: "folderBookmark",
+    });
+
+    const saved = getSavedFiles()[0];
+    expect(saved.todoFolderPath).toBe("/test");
+    expect(saved.todoFolderBookmark).toBe("folderBookmark");
+  });
+
+  it("should not store folder fields without a folder grant (non-MAS)", () => {
+    vi.mocked(SettingsStore.get).mockReturnValue([]);
+
+    registerTodoFile("/test/new.txt", null);
+
+    const saved = getSavedFiles()[0];
+    expect(saved).not.toHaveProperty("todoFolderBookmark");
+    expect(saved).not.toHaveProperty("todoFolderPath");
+  });
+});
+
+describe("readFileContent", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  afterEach(() => {
+    setMas(false);
+  });
+
+  it("should start access and read on MAS", () => {
+    setMas(true);
+    vi.mocked(fs.readFileSync).mockReturnValue("content");
+
+    expect(readFileContent("/test/todo.txt", "bookmark")).toBe("content");
+    expect(startAccess).toHaveBeenCalledWith("bookmark");
+  });
+
+  it("should throw and not start access on non-MAS builds", () => {
+    setMas(false);
+    vi.mocked(fs.readFileSync).mockImplementation(() => {
+      throw new Error("EPERM");
+    });
+
+    expect(() => readFileContent("/test/todo.txt", "bookmark")).toThrow();
+    expect(startAccess).not.toHaveBeenCalled();
   });
 });

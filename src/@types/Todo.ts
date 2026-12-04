@@ -71,4 +71,11 @@ export interface File {
   todoFileBookmark: string | null;
   doneFilePath: string | null;
   doneFileBookmark: string | null;
+  todoFolderPath?: string | null;
+  todoFolderBookmark?: string | null;
+}
+
+export interface FolderGrant {
+  path: string;
+  bookmark: string;
 }

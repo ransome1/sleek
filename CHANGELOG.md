@@ -2,6 +2,12 @@
 
 All notable changes to sleek will be documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.2.1]
+
+### Fixed
+
+- Fixed the Mac App Store release losing access to a todo file after another app or a sync service replaced it, which showed "EPERM: operation not permitted". After opening or creating a todo file, sleek now asks you once to allow the file's folder, and keeps access to files in that folder.
+
 ## [2.2.0] - 2026-12-02
 
 ### Added
