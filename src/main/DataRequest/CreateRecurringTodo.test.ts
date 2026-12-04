@@ -50,7 +50,7 @@ const ext = (todo: string, key: string): string | undefined =>
 // ---------------------------------------------------------------------------
 
 describe("addRecurrenceToDate", () => {
-  const base = new Date("2021-06-01"); // Tuesday
+  const base = new Date(2021, 5, 1); // Tuesday
 
   describe("each interval type advances the date correctly", () => {
     it("daily (d)", () => {
@@ -86,7 +86,7 @@ describe("addRecurrenceToDate", () => {
     it("1 business day from Friday → Monday", () => {
       expect(
         DateTime.fromJSDate(
-          addRecurrenceToDate(new Date("2021-06-04"), "b", 1),
+          addRecurrenceToDate(new Date(2021, 5, 4), "b", 1),
         ).toISODate(),
       ).toBe("2021-06-07");
     });
@@ -94,7 +94,7 @@ describe("addRecurrenceToDate", () => {
     it("1 business day starting on Saturday → Monday", () => {
       expect(
         DateTime.fromJSDate(
-          addRecurrenceToDate(new Date("2021-06-05"), "b", 1),
+          addRecurrenceToDate(new Date(2021, 5, 5), "b", 1),
         ).toISODate(),
       ).toBe("2021-06-07");
     });
@@ -129,7 +129,7 @@ describe("createRecurringTodo", () => {
     vi.clearAllMocks();
     appendCreationDateSetting = false;
     // Pin "today" to 2021-06-01 (Tuesday) for all tests
-    vi.setSystemTime(new Date("2021-06-01"));
+    vi.setSystemTime(new Date(2021, 5, 1));
   });
 
   // -------------------------------------------------------------------------
@@ -196,7 +196,7 @@ describe("createRecurringTodo", () => {
     });
 
     it("docs example: late completion on 2021-06-25, rec:2m → new due 2021-08-25", () => {
-      vi.setSystemTime(new Date("2021-06-25"));
+      vi.setSystemTime(new Date(2021, 5, 25));
       createRecurringTodo("Wash the windows due:2021-06-01 rec:2m", "2m");
       const todo = capturedTodo();
       expect(ext(todo, "due")).toBe("2021-08-25");

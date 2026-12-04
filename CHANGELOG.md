@@ -6,6 +6,8 @@ All notable changes to sleek will be documented in this file. The format is base
 
 ### Fixed
 
+- AppImage builds don't depend on FUSE 2 any more. This allows sleek to run again on modern Linux systems that don't ship libfuse2 any more (https://github.com/ransome1/sleek/issues/520).
+- Issues with dates while renaming and filtering in certain timezones have been fixed.
 - Fixed the Mac App Store release losing access to a todo file after another app or a sync service replaced it, which showed "EPERM: operation not permitted". After opening or creating a todo file, sleek now asks you once to allow the file's folder, and keeps access to files in that folder.
 
 ## [2.2.0] - 2026-12-02
