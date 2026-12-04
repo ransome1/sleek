@@ -1,4 +1,5 @@
 import { Item } from "jstodotxt";
+import { DateTime } from "luxon";
 
 const keyMap: Record<string, string> = {
   due: "due",
@@ -75,7 +76,9 @@ export function renameAttributeValue(
             : null;
 
           if (createdDateStr === oldValueClean) {
-            item.setCreated(new Date(newValueClean));
+            // Parse date-only strings as local time, as new Date("YYYY-MM-DD")
+            // would parse as UTC midnight and shifts the day in UTC-negative zones
+            item.setCreated(DateTime.fromISO(newValueClean).toJSDate());
             newLine = item.toString();
             modified = true;
           }
@@ -86,7 +89,7 @@ export function renameAttributeValue(
             : null;
 
           if (completedDateStr === oldValueClean) {
-            item.setCompleted(new Date(newValueClean));
+            item.setCompleted(DateTime.fromISO(newValueClean).toJSDate());
             newLine = item.toString();
             modified = true;
           }

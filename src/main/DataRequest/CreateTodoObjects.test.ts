@@ -15,7 +15,7 @@ describe("createTodoObject", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     vi.useFakeTimers();
-    vi.setSystemTime(new Date("2026-05-10"));
+    vi.setSystemTime(new Date(2026, 4, 10));
   });
 
   afterEach(() => {

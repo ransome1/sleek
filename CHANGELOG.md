@@ -2,6 +2,13 @@
 
 All notable changes to sleek will be documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- AppImage builds don't depend on FUSE 2 any more. This allows sleek to run again on modern Linux systems that don't ship libfuse2 any more (https://github.com/ransome1/sleek/issues/520).
+- Issues with dates while renaming and filtering in certain timezones have been fixed.
+
 ## [2.2.0] - 2026-12-02
 
 ### Added

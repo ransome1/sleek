@@ -54,7 +54,9 @@ function runQuery(todoObject: TodoObject, compiledQuery: Opcode[]): boolean {
         if (todoObject.dueString) {
           let d = DateTime.fromISO(todoObject.dueString).toJSDate();
           d = new Date(d.getFullYear(), d.getMonth(), d.getDate());
-          stack.push(d.toISOString().slice(0, 10).startsWith(next!));
+          // Format in local time as toISOString() is UTC and would shift the day
+          // in UTC-positive zones
+          stack.push(DateTime.fromJSDate(d).toISODate()!.startsWith(next!));
         } else {
           stack.push(false); // no due date
         }
@@ -74,7 +76,7 @@ function runQuery(todoObject: TodoObject, compiledQuery: Opcode[]): boolean {
         if (todoObject.tString) {
           let d = DateTime.fromISO(todoObject.tString).toJSDate();
           d = new Date(d.getFullYear(), d.getMonth(), d.getDate());
-          stack.push(d.toISOString().slice(0, 10).startsWith(next!));
+          stack.push(DateTime.fromJSDate(d).toISODate()!.startsWith(next!));
         } else {
           stack.push(false); // no threshold date
         }
