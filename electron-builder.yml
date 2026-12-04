@@ -116,3 +116,7 @@ rpm:
   fpm:
     - "--rpm-rpmbuild-define"
     - "_build_id_links none"
+# Use the more modern runtime to not depend on FUSE 2 any more.
+# https://github.com/ransome1/sleek/issues/520
+toolsets:
+  appimage: "1.0.3"
