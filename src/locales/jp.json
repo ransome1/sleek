@@ -163,6 +163,8 @@
   "archive.error.archivingFileNotDefined": "アーカイブファイルが定義されていません",
   "archive.error.noCompletedTodosFound": "完了したタスクが見つかりませんでした",
   "archive.success": "正常にアーカイブされました",
+  "undo.success": "以前のバージョンを復元しました",
+  "redo.success": "変更を復元しました",
   "clipboard.copied": "クリップボードにコピーされました: {{value}}",
   "move.to": "移動:",
   "move.success": "{{value}} に移動しました",

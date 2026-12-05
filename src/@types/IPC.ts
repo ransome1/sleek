@@ -56,5 +56,9 @@ export type MainProcessResponse =
       translationKey: string;
       translationParams: Record<string, unknown>;
     }
+  | {
+      type: "undo";
+      translationKey: string;
+    }
   | { type: "fileTabs.removeFileSuccess" }
   | Error;

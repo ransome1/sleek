@@ -163,6 +163,8 @@
   "archive.error.archivingFileNotDefined": "아카이브 파일이 정의되지 않았습니다",
   "archive.error.noCompletedTodosFound": "완료된 할 일이 없습니다",
   "archive.success": "성공적으로 아카이브되었습니다",
+  "undo.success": "이전 버전으로 복원되었습니다",
+  "redo.success": "변경 사항이 다시 적용되었습니다",
   "clipboard.copied": "클립보드에 복사됨: {{value}}",
   "move.to": "이동:",
   "move.success": "{{value}}(으)로 이동했습니다",

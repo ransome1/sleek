@@ -37,6 +37,7 @@ export interface SettingStore {
   dueDateInTheFuture: boolean;
   thresholdDateInTheFuture: boolean;
   enableSafeWrites: boolean;
+  undoHistoryLimit: number;
 
   files: File[];
   sorting: Sorting[];

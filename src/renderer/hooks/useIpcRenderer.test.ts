@@ -91,6 +91,24 @@ describe("useIpcRenderer", () => {
     });
   });
 
+  describe("undo", () => {
+    it.each(["undo.success", "redo.success"])(
+      "should show a success snackbar for %s",
+      (translationKey) => {
+        const props = createProps();
+        renderIpcHook(props);
+
+        emit("responseFromMainProcess", { type: "undo", translationKey });
+
+        expect(props.onNotification).toHaveBeenCalledWith({
+          type: "show",
+          severity: "success",
+          content: translationKey,
+        });
+      },
+    );
+  });
+
   describe("requestData", () => {
     it("should dispatch the received data once", () => {
       const props = createProps();

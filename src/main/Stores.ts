@@ -171,6 +171,12 @@ const migrations = {
       colors.set("colors.attributes.priority.A.selected.background", "#B70025");
     }
   },
+  "2.2.1": (config) => {
+    console.log("Migrating settings store from 2.1.2 → 2.2.1");
+    if (config.get("undoHistoryLimit") === undefined) {
+      config.set("undoHistoryLimit", 10);
+    }
+  },
 };
 
 const rerenderDefinition = {
@@ -284,6 +290,7 @@ export const SettingsStore = new Store<SettingStore>({
     invertTrayColor: false,
     startMinimized: false,
     enableSafeWrites: true,
+    undoHistoryLimit: 10,
     showAttributesFromHiddenTodosInDrawer: true,
   },
   migrations,

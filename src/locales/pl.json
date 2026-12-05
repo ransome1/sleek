@@ -163,6 +163,8 @@
   "archive.error.archivingFileNotDefined": "Plik archiwizacyjny nie jest zdefiniowany",
   "archive.error.noCompletedTodosFound": "Nie znaleziono ukończonych zadań",
   "archive.success": "Pomyślnie zarchiwizowano",
+  "undo.success": "Przywrócono poprzednią wersję",
+  "redo.success": "Przywrócono zmianę",
   "clipboard.copied": "Skopiowano do schowka: {{value}}",
   "move.to": "Przenieś do",
   "move.success": "Przeniesiono do {{value}}",

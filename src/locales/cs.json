@@ -163,6 +163,8 @@
   "archive.error.archivingFileNotDefined": "Archivační soubor není definován",
   "archive.error.noCompletedTodosFound": "Nebyly nalezeny žádné dokončené úkoly",
   "archive.success": "Úspěšně archivováno",
+  "undo.success": "Předchozí verze obnovena",
+  "redo.success": "Změna obnovena",
   "clipboard.copied": "Zkopírováno do schránky: {{value}}",
   "move.to": "Přesunout do",
   "move.success": "Přesunuto do {{value}}",

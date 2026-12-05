@@ -163,6 +163,8 @@
   "archive.error.archivingFileNotDefined": "Archiving file is not defined",
   "archive.error.noCompletedTodosFound": "No completed todos found",
   "archive.success": "Successfully archived",
+  "undo.success": "Previous version restored",
+  "redo.success": "Change restored",
   "clipboard.copied": "Copied to clipboard: {{value}}",
   "move.to": "Move to",
   "move.success": "Moved to {{value}}",

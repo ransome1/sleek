@@ -163,6 +163,8 @@
   "archive.error.archivingFileNotDefined": "आर्काइव फ़ाइल परिभाषित नहीं है",
   "archive.error.noCompletedTodosFound": "कोई पूर्ण कार्य नहीं मिला",
   "archive.success": "सफलतापूर्वक संग्रहित किया गया",
+  "undo.success": "पिछला संस्करण पुनर्स्थापित किया गया",
+  "redo.success": "बदलाव फिर से लागू किया गया",
   "clipboard.copied": "क्लिपबोर्ड पर कॉपी किया गया: {{value}}",
   "move.to": "ले जाएं:",
   "move.success": "{{value}} में ले जाया गया",

@@ -8,14 +8,25 @@ import {
 } from "./Stores";
 import { dataRequest, searchString } from "./DataRequest/DataRequest";
 import { createTodoObject } from "./DataRequest/CreateTodoObjects";
-import { writeSingleTodoToFile, removeLineFromFile } from "./File/Write";
+import {
+  writeSingleTodoToFile,
+  removeLineFromFile,
+  writeToFile,
+} from "./File/Write";
+import { takeUndo, takeRedo, runAsOneUndoStep } from "./File/UndoHistory";
+import { getActiveFile } from "./File/Active";
 import {
   archiveSingleTodo,
   archiveTodos,
   moveTodoToFile,
   checkArchiveReadiness,
 } from "./File/Archive";
-import { activateFile, removeFile, registerTodoFile } from "./File/File";
+import {
+  activateFile,
+  removeFile,
+  registerTodoFile,
+  readFileContent,
+} from "./File/File";
 import { openFile, createFile } from "./File/Dialog";
 import { HandleError } from "./Shared";
 import { handleRenameFilterValue, handleDeleteFilterValue } from "./IpcMain";
@@ -372,6 +383,49 @@ function handleAppGetVersion(event: IpcMainEvent): void {
   event.returnValue = app.getVersion();
 }
 
+// ─── Undo / redo handlers ────────────────────────────────────────────────
+
+function restoreFromHistory(
+  event: IpcMainEvent,
+  direction: "undo" | "redo",
+): void {
+  try {
+    const activeFile = getActiveFile();
+    if (!activeFile) throw new Error("No active file found");
+
+    // Throws if the file is gone, before anything is written
+    const currentText = readFileContent(
+      activeFile.todoFilePath,
+      activeFile.todoFileBookmark,
+    );
+
+    const take = direction === "undo" ? takeUndo : takeRedo;
+    const restoredText = take(activeFile.todoFilePath, currentText);
+
+    if (restoredText === null) return;
+
+    writeToFile(restoredText, activeFile.todoFilePath);
+    refreshRequestedData(event);
+    event.reply("responseFromMainProcess", {
+      type: "undo",
+      translationKey: direction === "undo" ? "undo.success" : "redo.success",
+    });
+  } catch (error) {
+    if (error instanceof Error) {
+      HandleError(error);
+      event.reply("responseFromMainProcess", error);
+    }
+  }
+}
+
+function handleUndo(event: IpcMainEvent): void {
+  restoreFromHistory(event, "undo");
+}
+
+function handleRedo(event: IpcMainEvent): void {
+  restoreFromHistory(event, "redo");
+}
+
 // ─── Handler registry ────────────────────────────────────────────────────
 
 function handleToggleTodoComplete(
@@ -381,8 +435,11 @@ function handleToggleTodoComplete(
   completeState: boolean,
 ): void {
   try {
-    const updatedString = changeCompleteState(todoString, completeState);
-    writeSingleTodoToFile(lineNumber, updatedString, false);
+    // Completing a recurring todo writes twice; undo should revert both at once.
+    runAsOneUndoStep(() => {
+      const updatedString = changeCompleteState(todoString, completeState);
+      writeSingleTodoToFile(lineNumber, updatedString, false);
+    });
     refreshRequestedData(event);
   } catch (error) {
     if (error instanceof Error) {
@@ -393,6 +450,14 @@ function handleToggleTodoComplete(
 }
 
 export const ipcHandlers: IpcHandlerEntry[] = [
+  {
+    channel: "undo",
+    handler: handleUndo,
+  },
+  {
+    channel: "redo",
+    handler: handleRedo,
+  },
   {
     channel: "toggleTodoComplete",
     handler: handleToggleTodoComplete,

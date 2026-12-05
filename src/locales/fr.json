@@ -163,6 +163,8 @@
   "archive.error.archivingFileNotDefined": "Le fichier d'archivage n'est pas défini",
   "archive.error.noCompletedTodosFound": "Aucune tâche terminée trouvée",
   "archive.success": "Archivage réussi",
+  "undo.success": "Version précédente restaurée",
+  "redo.success": "Modification rétablie",
   "clipboard.copied": "Copié dans le presse-papiers : {{value}}",
   "move.to": "Déplacer vers",
   "move.success": "Déplacé vers {{value}}",

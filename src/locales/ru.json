@@ -163,6 +163,8 @@
   "archive.error.archivingFileNotDefined": "Архивный файл не определен",
   "archive.error.noCompletedTodosFound": "Завершенные задачи не найдены",
   "archive.success": "Успешно архивировано",
+  "undo.success": "Предыдущая версия восстановлена",
+  "redo.success": "Изменение восстановлено",
   "clipboard.copied": "Скопировано в буфер обмена: {{value}}",
   "move.to": "Переместить в",
   "move.success": "Перемещено в {{value}}",

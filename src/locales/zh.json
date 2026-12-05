@@ -163,6 +163,8 @@
   "archive.error.archivingFileNotDefined": "未指定归档文件",
   "archive.error.noCompletedTodosFound": "没有找到已完成的待办",
   "archive.success": "归档成功",
+  "undo.success": "已恢复到上一版本",
+  "redo.success": "已恢复更改",
   "clipboard.copied": "已复制到剪贴板：{{value}}",
   "move.to": "移动到",
   "move.success": "已移动到 {{value}}",

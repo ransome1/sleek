@@ -5,7 +5,7 @@ import {
   deleteAttributeValue,
 } from "./DataRequest/AttributeModifier.js";
 import { linesInFile } from "./DataRequest/CreateTodoObjects.js";
-import { writeToFile } from "./File/Write.js";
+import { writeActiveTodoFile } from "./File/Write.js";
 import { HandleError } from "./Shared.js";
 
 export function handleRenameFilterValue(
@@ -18,6 +18,7 @@ export function handleRenameFilterValue(
     const activeFile = getActiveFile();
     if (!activeFile) throw new Error("No active file");
 
+    const previousText = linesInFile.join("\n");
     const { count } = renameAttributeValue(
       linesInFile,
       attrType,
@@ -33,7 +34,11 @@ export function handleRenameFilterValue(
       return;
     }
 
-    writeToFile(linesInFile.join("\n"), activeFile.todoFilePath);
+    writeActiveTodoFile(
+      activeFile.todoFilePath,
+      previousText,
+      linesInFile.join("\n"),
+    );
     event.reply("responseFromMainProcess", {
       type: "rename",
       attrType,
@@ -55,6 +60,7 @@ export function handleDeleteFilterValue(
     const activeFile = getActiveFile();
     if (!activeFile) throw new Error("No active file");
 
+    const previousText = linesInFile.join("\n");
     const { count } = deleteAttributeValue(
       linesInFile,
       attrType,
@@ -69,7 +75,11 @@ export function handleDeleteFilterValue(
       return;
     }
 
-    writeToFile(linesInFile.join("\n"), activeFile.todoFilePath);
+    writeActiveTodoFile(
+      activeFile.todoFilePath,
+      previousText,
+      linesInFile.join("\n"),
+    );
     event.reply("responseFromMainProcess", {
       type: "delete",
       attrType,

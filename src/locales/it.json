@@ -163,6 +163,8 @@
   "archive.error.archivingFileNotDefined": "Il file di archiviazione non è definito",
   "archive.error.noCompletedTodosFound": "Nessuna attività completata trovata",
   "archive.success": "Archiviato con successo",
+  "undo.success": "Versione precedente ripristinata",
+  "redo.success": "Modifica ripristinata",
   "clipboard.copied": "Copiato negli appunti: {{value}}",
   "move.to": "Sposta in",
   "move.success": "Spostato in {{value}}",

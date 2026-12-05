@@ -110,6 +110,13 @@ export function useIpcRenderer({
             ),
           });
           break;
+        case "undo":
+          onNotification({
+            type: "show",
+            severity: "success",
+            content: tRef.current(response.translationKey),
+          });
+          break;
         case "archive":
           onNotification({
             type: "show",

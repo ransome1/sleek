@@ -11,6 +11,7 @@ import { useClearTodoWithoutFiles } from "./hooks/useClearTodoWithoutFiles";
 import { useIpcRenderer } from "./hooks/useIpcRenderer";
 import { useTodoData } from "./hooks/useTodoData";
 import { useTodoDialog } from "./hooks/useTodoDialog";
+import { useUndo } from "./hooks/useUndo";
 
 import NavigationComponent from "./Navigation";
 import GridComponent from "./Grid/Grid";
@@ -68,6 +69,7 @@ const App = (): JSX.Element => {
     setSettings,
     setIsSettingsOpen,
   });
+  useUndo();
   useLanguage(settings.language);
   useClearTodoWithoutFiles(settings.files, dispatchTodoData);
 

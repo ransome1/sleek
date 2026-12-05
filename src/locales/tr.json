@@ -163,6 +163,8 @@
   "archive.error.archivingFileNotDefined": "Arşiv dosyası tanımlanmamış",
   "archive.error.noCompletedTodosFound": "Tamamlanan görev bulunamadı",
   "archive.success": "Başarıyla arşivlendi",
+  "undo.success": "Önceki sürüm geri yüklendi",
+  "redo.success": "Değişiklik yeniden uygulandı",
   "clipboard.copied": "Panoya kopyalandı: {{value}}",
   "move.to": "Taşı:",
   "move.success": "{{value}} dosyasına taşındı",

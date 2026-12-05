@@ -10,6 +10,11 @@ const mocks = vi.hoisted(() => ({
   handleError: vi.fn(),
   removeLineFromFile: vi.fn(),
   writeSingleTodoToFile: vi.fn(),
+  writeToFile: vi.fn(),
+  readFileContent: vi.fn(),
+  getActiveFile: vi.fn(),
+  takeUndo: vi.fn(),
+  takeRedo: vi.fn(),
 }));
 
 vi.mock("electron", () => ({
@@ -49,6 +54,17 @@ vi.mock("./DataRequest/CreateTodoObjects", () => ({
 vi.mock("./File/Write", () => ({
   removeLineFromFile: mocks.removeLineFromFile,
   writeSingleTodoToFile: mocks.writeSingleTodoToFile,
+  writeToFile: mocks.writeToFile,
+}));
+
+vi.mock("./File/UndoHistory", () => ({
+  takeUndo: mocks.takeUndo,
+  takeRedo: mocks.takeRedo,
+  runAsOneUndoStep: (action: () => unknown) => action(),
+}));
+
+vi.mock("./File/Active", () => ({
+  getActiveFile: mocks.getActiveFile,
 }));
 
 vi.mock("./File/Archive", () => ({
@@ -60,6 +76,7 @@ vi.mock("./File/File", () => ({
   activateFile: vi.fn(),
   registerTodoFile: vi.fn(),
   removeFile: vi.fn(),
+  readFileContent: mocks.readFileContent,
 }));
 
 vi.mock("./File/Dialog", () => ({
@@ -208,5 +225,91 @@ describe("mutation IPC handlers", () => {
       "requestData",
       expect.anything(),
     );
+  });
+});
+
+describe("undo and redo IPC handlers", () => {
+  const activeFile = {
+    todoFilePath: "/todos/todo.txt",
+    todoFileBookmark: null,
+  };
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mocks.getActiveFile.mockReturnValue(activeFile);
+    mocks.readFileContent.mockReturnValue("current");
+    mocks.dataRequest.mockReturnValue({ todoData: [] });
+  });
+
+  it("does nothing visible when there is nothing to undo", () => {
+    const event = createEvent();
+    mocks.takeUndo.mockReturnValue(null);
+
+    handlers.undo(event);
+
+    expect(mocks.takeUndo).toHaveBeenCalledWith("/todos/todo.txt", "current");
+    expect(mocks.writeToFile).not.toHaveBeenCalled();
+    expect(mocks.dataRequest).not.toHaveBeenCalled();
+    expect(event.reply).not.toHaveBeenCalled();
+  });
+
+  it("does nothing visible when there is nothing to redo", () => {
+    const event = createEvent();
+    mocks.takeRedo.mockReturnValue(null);
+
+    handlers.redo(event);
+
+    expect(mocks.takeRedo).toHaveBeenCalledWith("/todos/todo.txt", "current");
+    expect(mocks.writeToFile).not.toHaveBeenCalled();
+    expect(mocks.dataRequest).not.toHaveBeenCalled();
+    expect(event.reply).not.toHaveBeenCalled();
+  });
+
+  it("restores the previous text, refreshes data and reports success on undo", () => {
+    const event = createEvent();
+    mocks.takeUndo.mockReturnValue("previous");
+
+    handlers.undo(event);
+
+    expect(mocks.writeToFile).toHaveBeenCalledWith(
+      "previous",
+      "/todos/todo.txt",
+    );
+    expect(mocks.dataRequest).toHaveBeenCalledWith("active search");
+    expect(event.reply).toHaveBeenCalledWith("requestData", {
+      todoData: [],
+    });
+    expect(event.reply).toHaveBeenCalledWith("responseFromMainProcess", {
+      type: "undo",
+      translationKey: "undo.success",
+    });
+  });
+
+  it("reports success on redo", () => {
+    const event = createEvent();
+    mocks.takeRedo.mockReturnValue("next");
+
+    handlers.redo(event);
+
+    expect(mocks.writeToFile).toHaveBeenCalledWith("next", "/todos/todo.txt");
+    expect(event.reply).toHaveBeenCalledWith("responseFromMainProcess", {
+      type: "undo",
+      translationKey: "redo.success",
+    });
+  });
+
+  it("reports an error and never writes when the file is missing", () => {
+    const event = createEvent();
+    const error = new Error("Failed to read file");
+    mocks.readFileContent.mockImplementation(() => {
+      throw error;
+    });
+
+    handlers.undo(event);
+
+    expect(mocks.handleError).toHaveBeenCalledWith(error);
+    expect(mocks.takeUndo).not.toHaveBeenCalled();
+    expect(mocks.writeToFile).not.toHaveBeenCalled();
+    expect(event.reply).toHaveBeenCalledWith("responseFromMainProcess", error);
   });
 });

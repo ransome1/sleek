@@ -163,6 +163,8 @@
   "archive.error.archivingFileNotDefined": "Az archiválási fájl nincs meghatározva",
   "archive.error.noCompletedTodosFound": "Nincs befejezett teendő található",
   "archive.success": "Sikeresen archiválva",
+  "undo.success": "Korábbi verzió visszaállítva",
+  "redo.success": "Változtatás visszaállítva",
   "clipboard.copied": "Vágólapra másolva: {{value}}",
   "move.to": "Áthelyezés ide",
   "move.success": "Áthelyezve ide: {{value}}",

@@ -6,6 +6,7 @@ import { SettingsStore } from "../Stores";
 import { replaceSpeakingDatesWithAbsoluteDates } from "../Date";
 import { lineBreakPlaceholder } from "../Shared";
 import { startAccessForPath } from "./FolderAccess";
+import { recordWrite } from "./UndoHistory";
 
 /**
  * Safely writes content to a file using atomic operations:
@@ -72,13 +73,32 @@ const writeToFile = (string: string, filePath: string): void => {
   }
 };
 
+/**
+ * Writes the active todo file and records the step for undo.
+ * Recorded after the write, so a failed write leaves no history entry.
+ * Not part of writeToFile: archiving and new files must not be undoable.
+ */
+const writeActiveTodoFile = (
+  filePath: string,
+  previousText: string,
+  newText: string,
+): void => {
+  writeToFile(newText, filePath);
+  recordWrite(filePath, previousText, newText);
+};
+
 const removeLineFromFile = (lineNumber: number) => {
+  const previousText = linesInFile.join("\n");
   const activeFile = getActiveFile();
   if (!activeFile) {
     throw new Error("No active file found");
   } else if (lineNumber >= 0) {
     linesInFile.splice(lineNumber, 1);
-    writeToFile(linesInFile.join("\n"), activeFile.todoFilePath);
+    writeActiveTodoFile(
+      activeFile.todoFilePath,
+      previousText,
+      linesInFile.join("\n"),
+    );
   }
 };
 
@@ -87,6 +107,7 @@ const writeSingleTodoToFile = (
   content: string,
   isEditMode: boolean,
 ) => {
+  const previousText = linesInFile.join("\n");
   const activeFile = getActiveFile();
   if (!activeFile) {
     throw new Error("No active file found");
@@ -123,7 +144,16 @@ const writeSingleTodoToFile = (
     }
   }
 
-  writeToFile(linesInFile.join("\n"), activeFile.todoFilePath);
+  writeActiveTodoFile(
+    activeFile.todoFilePath,
+    previousText,
+    linesInFile.join("\n"),
+  );
 };
 
-export { writeSingleTodoToFile, removeLineFromFile, writeToFile };
+export {
+  writeSingleTodoToFile,
+  removeLineFromFile,
+  writeToFile,
+  writeActiveTodoFile,
+};
