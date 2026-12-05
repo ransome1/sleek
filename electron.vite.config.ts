@@ -12,6 +12,7 @@ export const config = {
   test: {
     globals: true,
     environment: "jsdom",
+    pool: "vmThreads",
     setupFiles: ["src/setupTests.ts"],
     exclude: ["**/node_modules/**", "**/src/e2e/**"],
   },
