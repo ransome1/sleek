@@ -29,6 +29,27 @@ describe("useUndo", () => {
     expect(event.defaultPrevented).toBe(true);
   });
 
+  it("should send undo for the key labeled Z on a QWERTZ layout", () => {
+    renderHook(() => useUndo());
+    // QWERTZ layout: the Z-labeled key reports code KeyY but key "z"
+    press({ code: "KeyY", key: "z", ctrlKey: true });
+    expect(ipcRenderer.send).toHaveBeenCalledWith("undo");
+  });
+
+  it("should not send undo for the key labeled Y on a QWERTZ layout", () => {
+    renderHook(() => useUndo());
+    // QWERTZ layout: the Y-labeled key reports code KeyZ but key "y"
+    press({ code: "KeyZ", key: "y", ctrlKey: true });
+    expect(ipcRenderer.send).not.toHaveBeenCalled();
+  });
+
+  it("should send undo on non-Latin layouts via the physical key", () => {
+    renderHook(() => useUndo());
+    // Cyrillic layout: the physical KeyZ key reports key "я"
+    press({ code: "KeyZ", key: "я", ctrlKey: true });
+    expect(ipcRenderer.send).toHaveBeenCalledWith("undo");
+  });
+
   it("should send redo when Shift is held", () => {
     renderHook(() => useUndo());
     press({ code: "KeyZ", ctrlKey: true, shiftKey: true });

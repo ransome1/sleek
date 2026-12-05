@@ -14,11 +14,20 @@ const typingFieldSelector =
 const isTextFieldFocused = (): boolean =>
   !!document.activeElement?.matches(typingFieldSelector);
 
+// event.key is layout-aware and matches the labeled key on every Latin
+// layout (US, QWERTZ, AZERTY, Dvorak, ...). On non-Latin layouts
+// (Cyrillic, Greek, ...) key is not a Latin letter, so fall back to the
+// physical key position, but only then, otherwise on QWERTZ the
+// Y-labeled key (physical KeyZ) would trigger undo as well.
+const isUndoKey = (event: KeyboardEvent): boolean => {
+  if (event.key.toLowerCase() === "z") return true;
+  return event.code === "KeyZ" && !/^[a-z]$/i.test(event.key);
+};
+
 export function useUndo(): void {
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent): void => {
-      // The physical key, so it also works on non-Latin keyboard layouts
-      if (event.code !== "KeyZ") return;
+      if (!isUndoKey(event)) return;
       if (!(event.metaKey || event.ctrlKey) || event.altKey) return;
       if (event.repeat) return;
       if (isTextFieldFocused()) return;
