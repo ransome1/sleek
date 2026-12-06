@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:47481526a3961dda424ee541f338acfde7f2b2ec6a6735645a253e862c7d0bd2",
+  "claims": [
+    {
+      "id": "claim_3d6b85e68592486b85afa98762df4546",
+      "statement": "ipcHandlers in IpcHandlers.ts has 29 entries, and registerAllHandlers and unregisterAllHandlers add and remove them with ipcMain.",
+      "evidence": [
+        {
+          "resource": "repo://src/main/IpcHandlers.ts",
+          "version": "repo-file-v1:sha256:9e0be22b887997d0385fd041eb944a5e327a415cee83fcf58dae696dae253900"
+        }
+      ]
+    },
+    {
+      "id": "claim_171f6ea63fd943f5900fba06f2198af2",
+      "statement": "The moveTodoToFile channel maps to handleMoveTodoToFile, which calls moveTodoToFile(lineNumber, targetIndex), refreshes the requested data, and replies with move.success.",
+      "evidence": [
+        {
+          "resource": "repo://src/main/IpcHandlers.ts",
+          "version": "repo-file-v1:sha256:9e0be22b887997d0385fd041eb944a5e327a415cee83fcf58dae696dae253900"
+        }
+      ]
+    },
+    {
+      "id": "claim_e380c83acbad459e913e47de465473ab",
+      "statement": "Reads (appGetVersion, storeGetConfig, storeGetFilters, storeGetColors) use sendSync and writes use send in the preload bridge.",
+      "evidence": [
+        {
+          "resource": "repo://src/preload/index.ts",
+          "version": "repo-file-v1:sha256:95cb7aa8e3639a6b0ddd27a1a362117b0b633040e6f4dac267e5db495422f595"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.7.2",
+    "at": "2026-12-06T08:29:09.654Z"
+  }
+}

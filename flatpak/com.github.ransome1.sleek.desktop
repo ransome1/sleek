@@ -4,6 +4,6 @@ Name=sleek
 Exec=sleek
 Type=Application
 Icon=com.github.ransome1.sleek
-Categories=Office
+Categories=Office;ProjectManagement;TextTools
 Terminal=false
 Comment=todo.txt manager for Linux, free and open-source (FOSS)

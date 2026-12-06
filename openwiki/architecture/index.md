@@ -1,0 +1,13 @@
+# Files
+
+- [Todo Data Pipeline](data-pipeline.md) - How a todo file becomes the data the UI shows. Covers the steps in dataRequest(), how each line becomes a TodoObject, the attribute passes, filtering, search, visibility, and grouping.
+- [File Management](file-management.md) - How a todo file is opened, created, registered, linked as a done file, read, and watched. Covers the open and create dialogs, the files setting, active file handling, the chokidar watcher, and the macOS App Store folder grants in FolderAccess.ts.
+- [Filter Language and Search](filter-language.md) - The search query syntax, the Peggy grammar in FilterLang.pegjs, how search strings are applied to todos, and the substring fallback when the query does not parse.
+- [Architecture Gotchas](gotchas.md) - Verified quirks in sleek's main and renderer code that are easy to break by accident. Covers the two-pass attribute update, the file watcher recreation, the module-level search string, the line-break placeholder, keepIfEqual reference reuse, silent settings keys, and sync and async IPC.
+- [IPC and Preload Bridge](ipc-and-preload.md) - How the renderer calls the Electron main process. Covers the ipcHandlers registry in IpcHandlers.ts, the handler count, the sync and async styles, the preload bridge in preload/index.ts, and the moveTodoToFile channel.
+- [Main Process](main-process.md) - Startup, windows, stores, the file watcher, and the write path in sleek's Electron main process. Covers app startup in index.ts, window state, the stores, the atomic write in Write.ts, and the undo record after a write.
+- [Notifications and Badges](notifications.md) - Due-date notifications in sleek's main process, including the threshold, duplicate prevention by hash, suppression by search filters, and the app badge count.
+- [Renderer State Hooks and Reducers](renderer-state.md) - The renderer's state hooks and reducers in sleek. Covers the todo data reducer with keepIfEqual, the todo dialog reducer and its open forms, and why unchanged data keeps its reference.
+- [Renderer](renderer.md) - The React renderer for sleek. Covers the root mount in index.tsx, the App component and the state it owns, the IPC listener hook and its required order, the initial data request, and the main layout components.
+- [Settings](settings.md) - How sleek's settings are defined in the main process, which settings rerender the todo list, which changes are silent, the migration list, and the steps to add a setting.
+- [Todo Text Rendering](todo-text-rendering.md) - How a todo's body is drawn in the grid. Covers the Markdown rendering with react-markdown, the attribute highlighting for due, t, contexts, projects, priority, pm, rec, hidden, and URLs, the link renderer, and the HTML escaping helper.

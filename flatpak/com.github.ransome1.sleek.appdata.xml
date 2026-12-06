@@ -6,13 +6,18 @@
   <launchable type="desktop-id">com.github.ransome1.sleek.desktop</launchable>
   <metadata_license>MIT</metadata_license>
   <project_license>MIT</project_license>
-  <developer_name>Robin Ahle</developer_name>
+  <developer><name>Robin Ahle</name></developer>
   <content_rating type="oars-1.1"/>
   <releases>
-    <release version="2.2.0" date="2026-12-02">
+    <release version="2.3.0" date="2026-12-06">
       <url type="details">https://raw.githubusercontent.com/ransome1/sleek/refs/heads/main/CHANGELOG.md</url>
     </release>
   </releases>
+  <categories>
+    <category>Office</category>
+    <category>ProjectManagement</category>
+    <category>TextTools</category>
+  </categories>
   <url type="homepage">https://github.com/ransome1/sleek</url>
   <url type="contact">https://github.com/ransome1/sleek/issues</url>
   <url type="bugtracker">https://github.com/ransome1/sleek/issues</url>
@@ -39,28 +44,36 @@
       <li>Find todos using a sophisticated advanced search based on the todo.txt syntax</li>
       <li>Inline autocomplete available for adding contexts and projects</li>
       <li>Multi-line and bulk todo creation</li>
+      <li>Markdown support in todo descriptions including links with custom protocols (file://, joplin://, etc.)</li>
       <li>Due dates, threshold dates, recurrences, pomodoros and priorities can be selected by built-in picker elements</li>
       <li>Speaking dates can be entered for due and threshold dates</li>
       <li>Marking a recurring todo as complete, will create a new todo</li>
-      <li>Navigable via keyboard shortcuts</li>
+      <li>Navigable with keyboard shortcuts</li>
       <li>Due date notifications</li>
       <li>Toggle between dark and light mode</li>
       <li>Completed todos can be shown, hidden, and archived</li>
-      <li>Language options: English, German, Italian, Spanish, French, Simplified Chinese, Brazilian Portugese, Japanese, Turkish, Hungarian, Czech, Polish, Russian, Korean, Hindi</li>
+      <li>Rename and remove attributes across all todos instantly via right-click context menu</li>
+      <li>Undo and redo for todo changes, with Ctrl/Cmd + Z and Ctrl/Cmd + Shift + Z</li>
+      <li>Settings for display, dates, notifications, tray and more</li>
+      <li>Language options: English, German, Italian, Spanish, French, Simplified Chinese, Brazilian Portuguese, Japanese, Turkish, Hungarian, Czech, Polish, Russian, Korean, Hindi</li>
     </ul>
   </description>
   <screenshots>
     <screenshot type="default">
-      <image>https://user-images.githubusercontent.com/11188741/279596793-12dea5bd-83d8-46cd-a795-8d9b892e5a59.png</image>
+      <image>https://private-user-images.githubusercontent.com/11188741/731288820-7ad2090b-c329-497b-bf41-0164078b29f4.png?jwt=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJnaXRodWIuY29tIiwiYXVkIjoicmF3LmdpdGh1YnVzZXJjb250ZW50LmNvbSIsImtleSI6ImtleTUiLCJleHAiOjE3OTY1NDgxMjgsIm5iZiI6MTc5NjU0NzgyOCwicGF0aCI6Ii8xMTE4ODc0MS83MzEyODg4MjAtN2FkMjA5MGItYzMyOS00OTdiLWJmNDEtMDE2NDA3OGIyOWY0LnBuZz9YLUFtei1BbGdvcml0aG09QVdTNC1ITUFDLVNIQTI1NiZYLUFtei1DcmVkZW50aWFsPUFLSUFWQ09EWUxTQTUzUFFLNFpBJTJGMjAyNjEyMDYlMkZ1cy1lYXN0LTElMkZzMyUyRmF3czRfcmVxdWVzdCZYLUFtei1EYXRlPTIwMjYxMjA2VDA5MDM0OFomWC1BbXotRXhwaXJlcz0zMDAmWC1BbXotU2lnbmF0dXJlPTBmYTEzOTlhNDNmNWVkYTkxYTExMDYyM2M4NjE5N2I3OWVlNzQ5NWQ1ZTM5MmY4Mjk0N2Y5MTA0OWIyOGNiZTImWC1BbXotU2lnbmVkSGVhZGVycz1ob3N0JnJlc3BvbnNlLWNvbnRlbnQtdHlwZT1pbWFnZSUyRnBuZyJ9.pGGymRAcKjOYggWGi_JcYgfqzkKOVO2HyX8Lo-rt0i4</image>
+      <caption>A screenshot of sleek displaying the to-do list and an open drawer that provides filter options.</caption>
     </screenshot>
     <screenshot>
-      <image>https://user-images.githubusercontent.com/11188741/279596811-d9de523a-87cb-4d38-a943-a8add5bc7c72.png</image>
+      <image>https://private-user-images.githubusercontent.com/11188741/731288920-c08d476f-1018-4d16-bb4d-d0fdfd5cdb15.png?jwt=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJnaXRodWIuY29tIiwiYXVkIjoicmF3LmdpdGh1YnVzZXJjb250ZW50LmNvbSIsImtleSI6ImtleTUiLCJleHAiOjE3OTY1NDgxMjgsIm5iZiI6MTc5NjU0NzgyOCwicGF0aCI6Ii8xMTE4ODc0MS83MzEyODg5MjAtYzA4ZDQ3NmYtMTAxOC00ZDE2LWJiNGQtZDBmZGZkNWNkYjE1LnBuZz9YLUFtei1BbGdvcml0aG09QVdTNC1ITUFDLVNIQTI1NiZYLUFtei1DcmVkZW50aWFsPUFLSUFWQ09EWUxTQTUzUFFLNFpBJTJGMjAyNjEyMDYlMkZ1cy1lYXN0LTElMkZzMyUyRmF3czRfcmVxdWVzdCZYLUFtei1EYXRlPTIwMjYxMjA2VDA5MDM0OFomWC1BbXotRXhwaXJlcz0zMDAmWC1BbXotU2lnbmF0dXJlPTdhNzdjOWZiOTExZDZkYmRkY2ZhMDkxMzkxYjA4NzAwMjI0OWJjNWY0MTk3NTA2NmRjYWM2MGZkOWE4YmUwNTUmWC1BbXotU2lnbmVkSGVhZGVycz1ob3N0JnJlc3BvbnNlLWNvbnRlbnQtdHlwZT1pbWFnZSUyRnBuZyJ9.f25VmBn-ayO4iZZtD4TXTyeo6z1EgCXVPIIGsoV8tYU</image>
+      <caption>Screenshot of sleek illustrating the process of editing a todo and selecting contexts using a type-ahead method.</caption>
     </screenshot>
     <screenshot>
-      <image>https://user-images.githubusercontent.com/11188741/279596816-37395cc8-e439-4655-bd1c-94c06e741a30.png</image>
+      <image>https://private-user-images.githubusercontent.com/11188741/731289015-b939f3f7-7511-4891-acaf-5aa9847fb2cd.png?jwt=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJnaXRodWIuY29tIiwiYXVkIjoicmF3LmdpdGh1YnVzZXJjb250ZW50LmNvbSIsImtleSI6ImtleTUiLCJleHAiOjE3OTY1NDgxMjgsIm5iZiI6MTc5NjU0NzgyOCwicGF0aCI6Ii8xMTE4ODc0MS83MzEyODkwMTUtYjkzOWYzZjctNzUxMS00ODkxLWFjYWYtNWFhOTg0N2ZiMmNkLnBuZz9YLUFtei1BbGdvcml0aG09QVdTNC1ITUFDLVNIQTI1NiZYLUFtei1DcmVkZW50aWFsPUFLSUFWQ09EWUxTQTUzUFFLNFpBJTJGMjAyNjEyMDYlMkZ1cy1lYXN0LTElMkZzMyUyRmF3czRfcmVxdWVzdCZYLUFtei1EYXRlPTIwMjYxMjA2VDA5MDM0OFomWC1BbXotRXhwaXJlcz0zMDAmWC1BbXotU2lnbmF0dXJlPTMzN2RiNzc0YTk2NzQyMmFkNzAwOTM1ZTQ1MGY3ZmQ5NzMwZWRiNmNlMDg3Y2RiNTBmYWIyNzVhZGI5YWNmYmUmWC1BbXotU2lnbmVkSGVhZGVycz1ob3N0JnJlc3BvbnNlLWNvbnRlbnQtdHlwZT1pbWFnZSUyRnBuZyJ9.sd3onxUFmUSYUnUCjkhd2EyLjG30x4A1bTSmNVQcTSY</image>
+      <caption>Screenshot of sleek in dark mode, demonstrating how the advanced search function operates.</caption>
     </screenshot>
     <screenshot>
-      <image>https://user-images.githubusercontent.com/11188741/279596822-8df3f1d4-0d59-486f-a2d3-d683cfd2c4fc.png</image>
+      <image>https://private-user-images.githubusercontent.com/11188741/731289122-a9143a8f-5834-45d9-96a6-1b35255799eb.png?jwt=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJnaXRodWIuY29tIiwiYXVkIjoicmF3LmdpdGh1YnVzZXJjb250ZW50LmNvbSIsImtleSI6ImtleTUiLCJleHAiOjE3OTY1NDgxMjgsIm5iZiI6MTc5NjU0NzgyOCwicGF0aCI6Ii8xMTE4ODc0MS83MzEyODkxMjItYTkxNDNhOGYtNTgzNC00NWQ5LTk2YTYtMWIzNTI1NTc5OWViLnBuZz9YLUFtei1BbGdvcml0aG09QVdTNC1ITUFDLVNIQTI1NiZYLUFtei1DcmVkZW50aWFsPUFLSUFWQ09EWUxTQTUzUFFLNFpBJTJGMjAyNjEyMDYlMkZ1cy1lYXN0LTElMkZzMyUyRmF3czRfcmVxdWVzdCZYLUFtei1EYXRlPTIwMjYxMjA2VDA5MDM0OFomWC1BbXotRXhwaXJlcz0zMDAmWC1BbXotU2lnbmF0dXJlPTY3OWViOTk4OGY1MWE3YmRhZGZiYWRiZDdjMjczNTljMzU0ZjE4NjBkMmMyNmNhOGZjMGQ5ZTljN2U1NDE1MTkmWC1BbXotU2lnbmVkSGVhZGVycz1ob3N0JnJlc3BvbnNlLWNvbnRlbnQtdHlwZT1pbWFnZSUyRnBuZyJ9.qw0FQY3VGpAIkwnIfQGzeK2dLACl94njSwb1bvszn8Y</image>
+      <caption>Screenshot of sleek in dark mode, depicting the process of creating multiple todos simultaneously.</caption>
     </screenshot>
   </screenshots>
 </component>

@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:63309f74ab76bfb5fa437a10a859d551df16c29d45f20b68437c13946c4ab4a1",
+  "claims": [
+    {
+      "id": "claim_5df29297bcd9476f99685a2dcc031522",
+      "statement": "src/e2e contains 8 Playwright spec files, including undo.spec.ts.",
+      "evidence": [
+        {
+          "resource": "repo://src/e2e/undo.spec.ts",
+          "version": "repo-file-v1:sha256:b4973b5b2999c5d8534139fbb653035f51c6d217abc2417c38345db937add191"
+        }
+      ]
+    },
+    {
+      "id": "claim_ee517ecf13694d8283c493dc8e5cce6d",
+      "statement": "playwright.config.ts runs E2E tests one at a time with workers set to 1.",
+      "evidence": [
+        {
+          "resource": "repo://playwright.config.ts",
+          "version": "repo-file-v1:sha256:e22e31116e0170a8c5ff4c12de949443bdf4a764766d636bd816af24c194f258"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.7.2",
+    "at": "2026-12-06T08:29:09.654Z"
+  }
+}

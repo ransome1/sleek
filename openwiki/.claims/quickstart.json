@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:166de7d7d13ec22ff4784526640d1d9253fb724cb233bb9e5c428983f7aaba97",
+  "claims": [
+    {
+      "id": "claim_146dea710aa8421aba825fccaab8ddce",
+      "statement": "The everyday npm commands in the quickstart match the scripts in package.json.",
+      "evidence": [
+        {
+          "resource": "repo://package.json",
+          "version": "repo-file-v1:sha256:bab6a475e8b521fc42f486b838a1b16ea3df63357767e3d713d2b7f37323fb13"
+        }
+      ]
+    },
+    {
+      "id": "claim_0138ef7c7fbe47808ac203de90456f2d",
+      "statement": "CONTRIBUTING.md asks for tests, then format, then lint and typecheck.",
+      "evidence": [
+        {
+          "resource": "repo://CONTRIBUTING.md",
+          "version": "repo-file-v1:sha256:ddac913d6e9758aa007ff53cc76919133cdfeb4f5cd9bb1ce8597950cdb6dd2e"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.7.2",
+    "at": "2026-12-06T08:29:09.654Z"
+  }
+}

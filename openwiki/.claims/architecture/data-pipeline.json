@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:f11e986020a60da5243fae552187f7e4c0cbcaceee0133d3cf5233ed7fc94861",
+  "claims": [
+    {
+      "id": "claim_bc6d89cd3f784959a68b9bbc9635f216",
+      "statement": "dataRequest() runs updateAttributes() twice, once before filtering with reset = true and once after search with reset = false.",
+      "evidence": [
+        {
+          "resource": "repo://src/main/DataRequest/DataRequest.ts",
+          "version": "repo-file-v1:sha256:04afce28e7bb46a5ce9e345baf3d62606e9868513305229c8a239a6ed3277f41"
+        }
+      ]
+    },
+    {
+      "id": "claim_179e09a938f64b99a1bdcdc05bc51494",
+      "statement": "applySearchString() falls back to a case-insensitive substring match on todo.string when the search string fails to parse.",
+      "evidence": [
+        {
+          "resource": "repo://src/main/Filters/Search.ts",
+          "version": "repo-file-v1:sha256:c1b25341358dff45f1487feff786883296529298dcfd1dac4295f25e12976bff"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.7.2",
+    "at": "2026-12-06T08:29:09.654Z"
+  }
+}

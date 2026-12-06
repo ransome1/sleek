@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:0e0db5e4d03041429e60e1b27d18d03ba9419a8a1a1180e2ea3bc4e85f08b1c7",
+  "claims": [
+    {
+      "id": "claim_26403e87910740ee8c012315aa34e50e",
+      "statement": "RendererComponent renders todoObject.body with ReactMarkdown and remark-gfm, with custom paragraph and link renderers.",
+      "evidence": [
+        {
+          "resource": "repo://src/renderer/Grid/Renderer.tsx",
+          "version": "repo-file-v1:sha256:5110dedf25365dd69d8637ac86caea0f0c26a7b032afdff6d69683fbfeb8e091"
+        }
+      ]
+    },
+    {
+      "id": "claim_fc7078b8947f4c49bae7e66ed1af535e",
+      "statement": "ParagraphRenderer drops custom-tag matches that overlap other attribute or URL matches.",
+      "evidence": [
+        {
+          "resource": "repo://src/renderer/Grid/Renderer.tsx",
+          "version": "repo-file-v1:sha256:5110dedf25365dd69d8637ac86caea0f0c26a7b032afdff6d69683fbfeb8e091"
+        }
+      ]
+    },
+    {
+      "id": "claim_5b1a81eb427e4d0d89f380a36743100b",
+      "statement": "escapeHtml replaces ampersand, less-than, greater-than, double quote, and single quote.",
+      "evidence": [
+        {
+          "resource": "repo://src/renderer/Shared/escapeHtml.ts",
+          "version": "repo-file-v1:sha256:b145c8a2ef5ac1b7390bca15b37ca9c8e61ee1b8a6d9d2532a7fc7eb8eb79234"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.7.2",
+    "at": "2026-12-06T08:29:09.654Z"
+  }
+}

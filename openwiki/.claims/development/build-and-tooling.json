@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:6eecc587155f4e981e2ee645116c13d63e5948fd05412dcf3b0e9c3f26b2b279",
+  "claims": [
+    {
+      "id": "claim_92e54d6af3454cc8acc63f4c7fee16b1",
+      "statement": "npm run build runs the peggy parser generation before electron-vite build.",
+      "evidence": [
+        {
+          "resource": "repo://package.json",
+          "version": "repo-file-v1:sha256:bab6a475e8b521fc42f486b838a1b16ea3df63357767e3d713d2b7f37323fb13"
+        }
+      ]
+    },
+    {
+      "id": "claim_77d05c07e7724492993901f8e6b91566",
+      "statement": "npm run lint runs eslint on ./src and npm run format runs prettier --check.",
+      "evidence": [
+        {
+          "resource": "repo://package.json",
+          "version": "repo-file-v1:sha256:bab6a475e8b521fc42f486b838a1b16ea3df63357767e3d713d2b7f37323fb13"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.7.2",
+    "at": "2026-12-06T08:29:09.654Z"
+  }
+}

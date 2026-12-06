@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:f5c0f86f2963df84b6ee64f3ac5ca32ac0ad64a7f38516ae6d014960fc203b1b",
+  "claims": [
+    {
+      "id": "claim_feeaf2b00cae4877bacbf3cda02a8ba0",
+      "statement": "App calls useIpcRenderer before the effect that sends requestData on mount.",
+      "evidence": [
+        {
+          "resource": "repo://src/renderer/App.tsx",
+          "version": "repo-file-v1:sha256:b7f42e352b0f615fb0d459a016af624096d748b77a7a9d96f68e4b37c7755825"
+        }
+      ]
+    },
+    {
+      "id": "claim_02821cf93a834b1e8101b24bf1afcc80",
+      "statement": "useIpcRenderer subscribes to requestData, updateAttributeFields, updateTodoObject, responseFromMainProcess, settingsChanged, and isSettingsOpen, and cleans up all of them.",
+      "evidence": [
+        {
+          "resource": "repo://src/renderer/hooks/useIpcRenderer.ts",
+          "version": "repo-file-v1:sha256:428f45a6210af8de920652b47d45e8c161b14cd3b2874168037eaf1c6bfc8119"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.7.2",
+    "at": "2026-12-06T08:29:09.654Z"
+  }
+}

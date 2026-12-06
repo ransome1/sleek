@@ -171,8 +171,8 @@ const migrations = {
       colors.set("colors.attributes.priority.A.selected.background", "#B70025");
     }
   },
-  "2.2.1": (config) => {
-    console.log("Migrating settings store from 2.1.2 → 2.2.1");
+  "2.3.0": (config) => {
+    console.log("Migrating settings store from 2.1.2 → 2.3.0");
     if (config.get("undoHistoryLimit") === undefined) {
       config.set("undoHistoryLimit", 10);
     }

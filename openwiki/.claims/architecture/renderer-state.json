@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:c70471c9c3948759387bb96a795fc87308f7a56598e49a17e865a9c9f547b168",
+  "claims": [
+    {
+      "id": "claim_3ce103bbd8214dc391b370a52724a41c",
+      "statement": "todoDialogReducer's open action keeps the current todo when todoObject is undefined, and clears it when todoObject is null.",
+      "evidence": [
+        {
+          "resource": "repo://src/renderer/hooks/useTodoDialog.ts",
+          "version": "repo-file-v1:sha256:2afd24bffb955bd172c8f20b535edc931c9b5b235435669482446f5457311191"
+        }
+      ]
+    },
+    {
+      "id": "claim_aca3485b00454d32a3d1cc27dfb8c591",
+      "statement": "keepIfEqual returns the previous value when its JSON matches the next value.",
+      "evidence": [
+        {
+          "resource": "repo://src/renderer/Shared.tsx",
+          "version": "repo-file-v1:sha256:c9790603c27b8f9e64546b0c536bde748a9434b2cebc133e2d41f2b65ddfe940"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.7.2",
+    "at": "2026-12-06T08:29:09.654Z"
+  }
+}

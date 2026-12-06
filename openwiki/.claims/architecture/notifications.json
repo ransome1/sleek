@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:a979a574f8bcd96ecb2978eb3a68d790353c3e8ce68420047d9c54f54e5ff6e6",
+  "claims": [
+    {
+      "id": "claim_a7fd96e23b0747838c7a4e0fef071425",
+      "statement": "HandleNotification skips a todo whose hash is already stored, and stores the SHA-256 hash of the body after it notifies.",
+      "evidence": [
+        {
+          "resource": "repo://src/main/Notifications.ts",
+          "version": "repo-file-v1:sha256:6995553ea07152d0163618031a4c3a23b159dfa218618c246a55f0afbd6de6ab"
+        }
+      ]
+    },
+    {
+      "id": "claim_01fa38867e764dfbbcece42b8461d32c",
+      "statement": "CountBadge counts a todo when its due date is before the threshold day, before the suppression check.",
+      "evidence": [
+        {
+          "resource": "repo://src/main/Notifications.ts",
+          "version": "repo-file-v1:sha256:6995553ea07152d0163618031a4c3a23b159dfa218618c246a55f0afbd6de6ab"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.7.2",
+    "at": "2026-12-06T08:29:09.654Z"
+  }
+}

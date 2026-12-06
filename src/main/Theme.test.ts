@@ -13,6 +13,11 @@ vi.mock("electron", () => ({
   },
 }));
 
+vi.mock("./Shared", () => ({
+  userDataDirectory: "/mock/user/data",
+  HandleError: vi.fn(),
+}));
+
 vi.mock("./Stores", () => {
   return {
     SettingsStore: {

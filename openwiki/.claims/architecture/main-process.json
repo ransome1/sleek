@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:4cc08fe459329a66866694c7033c3c12586788c3e38fef213ce9a6b074633405",
+  "claims": [
+    {
+      "id": "claim_51334aeee380470380299a597cfbc456",
+      "statement": "On ready-to-show the main window creates the file watcher and the menu, and on app ready it registers IPC handlers.",
+      "evidence": [
+        {
+          "resource": "repo://src/main/index.ts",
+          "version": "repo-file-v1:sha256:764153f02745d091cfbda51ca71549286287998f4c7d00b7614454bfa86ba534"
+        }
+      ]
+    },
+    {
+      "id": "claim_5a3563c17d98455681a5b16b44b95198",
+      "statement": "writeToFile uses a direct write when enableSafeWrites is off or in MAS builds, and otherwise writes a temp file, backs up the original, and renames.",
+      "evidence": [
+        {
+          "resource": "repo://src/main/File/Write.ts",
+          "version": "repo-file-v1:sha256:1a143f4dd534363b1cff4d2f6bff05388bfb034b8e20cf63504f6789d219f073"
+        }
+      ]
+    },
+    {
+      "id": "claim_5c466f0d64fa4f88919b802955cbe0ff",
+      "statement": "writeActiveTodoFile calls writeToFile and then recordWrite, so failed writes are not recorded for undo.",
+      "evidence": [
+        {
+          "resource": "repo://src/main/File/Write.ts",
+          "version": "repo-file-v1:sha256:1a143f4dd534363b1cff4d2f6bff05388bfb034b8e20cf63504f6789d219f073"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.7.2",
+    "at": "2026-12-06T08:29:09.654Z"
+  }
+}

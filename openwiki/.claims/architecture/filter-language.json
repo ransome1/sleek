@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:5a6e27ef4527b90934448d3374d75d89530d85a90f7b7d7473beb4f5ba993cb1",
+  "claims": [
+    {
+      "id": "claim_e6c2a7d3f42346c599f6d3b48cf50b22",
+      "statement": "applySearchString parses the search with the Peggy grammar and falls back to a case-insensitive substring match when parsing throws.",
+      "evidence": [
+        {
+          "resource": "repo://src/main/Filters/Search.ts",
+          "version": "repo-file-v1:sha256:c1b25341358dff45f1487feff786883296529298dcfd1dac4295f25e12976bff"
+        }
+      ]
+    },
+    {
+      "id": "claim_ad0a8a97f3e84560ba0ffb145d469cc2",
+      "statement": "The FilterLang.pegjs grammar lets and bind tighter than or, and supports +project, @context, pri, due:, t:, complete, strings, and regexes.",
+      "evidence": [
+        {
+          "resource": "repo://src/main/Filters/FilterLang.pegjs",
+          "version": "repo-file-v1:sha256:497e16994ad0783dc830522a98f13e74b29bca7ddddc38eb38321758c505178b"
+        }
+      ]
+    },
+    {
+      "id": "claim_561ef631a3714a92a0e90555b9a52d1a",
+      "statement": "runQuery in FilterQuery.ts evaluates the postfix opcode list produced by the parser.",
+      "evidence": [
+        {
+          "resource": "repo://src/main/Filters/FilterQuery.ts",
+          "version": "repo-file-v1:sha256:5d339969af02b39669bc21500ad72475f520183d12700f1f02454b0d92355169"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.7.2",
+    "at": "2026-12-06T08:29:09.654Z"
+  }
+}

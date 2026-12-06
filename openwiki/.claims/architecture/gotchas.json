@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:7d68d192cb467398b3dbe56e6c8e37f557dfcd103d2a9a3875399bf7098f01da",
+  "claims": [
+    {
+      "id": "claim_b015d9bbebbe4394acd8ee8e1f49da1f",
+      "statement": "silentSettingKeys in Stores.ts lists windowDimensions, windowPosition, windowMaximized, and drawerWidth, and the matching changes are not sent to the renderer.",
+      "evidence": [
+        {
+          "resource": "repo://src/main/Stores.ts",
+          "version": "repo-file-v1:sha256:0fb11812ba794ac4662363fceac80f5c1211b241bb40a9038b8b62866f012715"
+        }
+      ]
+    },
+    {
+      "id": "claim_48b7a894aa63426fbf35773a3de7418b",
+      "statement": "lineBreakPlaceholder is String.fromCharCode(16), and createTodoObject replaces line breaks with the text ' [LB] ' with spaces.",
+      "evidence": [
+        {
+          "resource": "repo://src/main/DataRequest/CreateTodoObjects.ts",
+          "version": "repo-file-v1:sha256:39fb20fa06d62872d0f9284ef20167c2fef5fdda42f7f47e0e6e59bd046e8d8f"
+        },
+        {
+          "resource": "repo://src/main/Shared.ts",
+          "version": "repo-file-v1:sha256:6c4ee3c544798a5cb68631e576637500d587aaccab0e240066bbb2707c936d22"
+        }
+      ]
+    },
+    {
+      "id": "claim_12e4e542aa4c4a9caa24f885a34a4a9e",
+      "statement": "todoDataReducer applies keepIfEqual to each field and returns the old state when nothing changed.",
+      "evidence": [
+        {
+          "resource": "repo://src/renderer/Shared.tsx",
+          "version": "repo-file-v1:sha256:c9790603c27b8f9e64546b0c536bde748a9434b2cebc133e2d41f2b65ddfe940"
+        },
+        {
+          "resource": "repo://src/renderer/hooks/useTodoData.ts",
+          "version": "repo-file-v1:sha256:14a9be108393c6fb596cd158af4ce075fcb35cc718da99637fb37425d42a8075"
+        }
+      ]
+    },
+    {
+      "id": "claim_ef4106e26d3c4f60b3ec6e8b94586a3a",
+      "statement": "dataRequest overwrites the module-level searchString on every call.",
+      "evidence": [
+        {
+          "resource": "repo://src/main/DataRequest/DataRequest.ts",
+          "version": "repo-file-v1:sha256:04afce28e7bb46a5ce9e345baf3d62606e9868513305229c8a239a6ed3277f41"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.7.2",
+    "at": "2026-12-06T08:29:09.654Z"
+  }
+}

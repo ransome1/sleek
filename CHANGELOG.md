@@ -2,12 +2,23 @@
 
 All notable changes to sleek will be documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [2.2.1]
+## [2.3.0]
+
+### Added
+
+- Undo and redo for changes to your todo file. Press Ctrl + Z (Cmd + Z on macOS) to undo your last change, for example an accidentally completed todo, and Ctrl + Shift + Z (Cmd + Shift + Z) to redo it. A message confirms each step. Undo covers adding, editing, completing and deleting todos, and renaming or removing attributes. Archiving and moving a todo to another file cannot be undone. The history is kept until sleek is closed and is dropped when the file is changed outside of sleek. The number of steps (default 10) can be changed with `undoHistoryLimit` in the config file, and `0` turns undo off (https://github.com/ransome1/sleek/issues/124).
 
 ### Fixed
 
 - AppImage builds don't depend on FUSE 2 any more. This allows sleek to run again on modern Linux systems that don't ship libfuse2 any more (https://github.com/ransome1/sleek/issues/520).
 - Issues with dates while renaming and filtering in certain timezones have been fixed.
+
+### Enhanced
+
+- Changed some translations from a formal to an informal tone for consistency with the rest of the translations
+
+## [2.2.1] - 2026-12-05 (only in Mac App Store)
+
 - Fixed the Mac App Store release losing access to a todo file after another app or a sync service replaced it, which showed "EPERM: operation not permitted". After opening or creating a todo file, sleek now asks you once to allow the file's folder, and keeps access to files in that folder.
 
 ## [2.2.0] - 2026-12-02

@@ -1,0 +1,110 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:58ecef5a87a927680b56fe4c70bfea6765ed1da36a8b5f980ec390ebb32ad9ed",
+  "claims": [
+    {
+      "id": "claim_5948edeb30a747e888c2c77296e77b61",
+      "statement": "openFile and createFile in Dialog.ts register or link the chosen file through registerOrLink.",
+      "evidence": [
+        {
+          "resource": "repo://src/main/File/Dialog.ts",
+          "version": "repo-file-v1:sha256:01c73b963f46e155bf54671caa6a91ed4176102322683f102df0f8b3b941deaa"
+        }
+      ]
+    },
+    {
+      "id": "claim_8c872c7dbdf34846a444e4db0d294116",
+      "statement": "registerTodoFile in File.ts adds a new entry to the files setting or updates an existing one and makes it active.",
+      "evidence": [
+        {
+          "resource": "repo://src/main/File/File.ts",
+          "version": "repo-file-v1:sha256:b7a8e6fb42636323506be177bdb5bb5ed30c8206dfbdd7da07bb4ff189740de8"
+        }
+      ]
+    },
+    {
+      "id": "claim_4e55855b3d3a468885bcfdb54820c2c2",
+      "statement": "createFileWatcher in Watcher.ts watches each todo file and filters.json and re-runs dataRequest on change.",
+      "evidence": [
+        {
+          "resource": "repo://src/main/File/Watcher.ts",
+          "version": "repo-file-v1:sha256:47b1f3084798f662003e8cd14b405f3dc69271f0e5f075db7d13d898168fa96e"
+        }
+      ]
+    },
+    {
+      "id": "claim_ba4e4bed1c2f4caf8b08f7f1817b2386",
+      "statement": "startAccess in FolderAccess.ts starts a security-scoped resource only when process.mas is true, the bookmark is non-empty, and the bookmark has not already been started.",
+      "evidence": [
+        {
+          "resource": "repo://src/main/File/FolderAccess.ts",
+          "version": "repo-file-v1:sha256:c53af8c0ef218940f0c7931e3aeb7978c6debbb6fdb4ccceea1153bbf9396909"
+        }
+      ]
+    },
+    {
+      "id": "claim_ecb9883bae0e407c80148b3bd48744f5",
+      "statement": "ensureFolderGrant in FolderAccess.ts returns null when process.mas is false, returns an existing covering grant when one exists, and otherwise calls requestFolderGrant.",
+      "evidence": [
+        {
+          "resource": "repo://src/main/File/FolderAccess.ts",
+          "version": "repo-file-v1:sha256:c53af8c0ef218940f0c7931e3aeb7978c6debbb6fdb4ccceea1153bbf9396909"
+        }
+      ]
+    },
+    {
+      "id": "claim_68531d3d042441bc883cabc6ee35898a",
+      "statement": "requestFolderGrant in FolderAccess.ts shows an info dialog, then a folder picker with securityScopedBookmarks enabled, and returns null when the chosen folder does not contain the file.",
+      "evidence": [
+        {
+          "resource": "repo://src/main/File/FolderAccess.ts",
+          "version": "repo-file-v1:sha256:c53af8c0ef218940f0c7931e3aeb7978c6debbb6fdb4ccceea1153bbf9396909"
+        }
+      ]
+    },
+    {
+      "id": "claim_b0b8601652934d86bf270ac3e3d0329d",
+      "statement": "registerTodoFile in File.ts stores folder grants as todoFolderPath and todoFolderBookmark on the files setting entry, and only when a grant is passed.",
+      "evidence": [
+        {
+          "resource": "repo://src/main/File/File.ts",
+          "version": "repo-file-v1:sha256:b7a8e6fb42636323506be177bdb5bb5ed30c8206dfbdd7da07bb4ff189740de8"
+        }
+      ]
+    },
+    {
+      "id": "claim_89b26e62893f487d878c4633a74e69d0",
+      "statement": "handleAddFile in IpcHandlers.ts calls registerTodoFile without a folder grant argument.",
+      "evidence": [
+        {
+          "resource": "repo://src/main/IpcHandlers.ts",
+          "version": "repo-file-v1:sha256:9e0be22b887997d0385fd041eb944a5e327a415cee83fcf58dae696dae253900"
+        }
+      ]
+    },
+    {
+      "id": "claim_1c0aa358f7cc4575a1779da09df7a90e",
+      "statement": "Dialog.ts calls ensureFolderGrant in registerOrLink for todo files, not for done files.",
+      "evidence": [
+        {
+          "resource": "repo://src/main/File/Dialog.ts",
+          "version": "repo-file-v1:sha256:01c73b963f46e155bf54671caa6a91ed4176102322683f102df0f8b3b941deaa"
+        }
+      ]
+    },
+    {
+      "id": "claim_53fa65eb1372471da282930e66af46d8",
+      "statement": "createFileWatcher in Watcher.ts calls startAccessForFile for each file only when process.mas is true.",
+      "evidence": [
+        {
+          "resource": "repo://src/main/File/Watcher.ts",
+          "version": "repo-file-v1:sha256:47b1f3084798f662003e8cd14b405f3dc69271f0e5f075db7d13d898168fa96e"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.7.2",
+    "at": "2026-12-06T09:07:12.847Z"
+  }
+}

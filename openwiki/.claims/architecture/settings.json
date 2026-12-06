@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:25f053b8fb64998f22f091a351d68152d0d351da1cb5b3249fb5e7612327dd23",
+  "claims": [
+    {
+      "id": "claim_5bd0ba7438c94a4299156180fd315f18",
+      "statement": "rerenderDefinition in Stores.ts lists the settings whose change re-runs dataRequest and sends requestData to the renderer.",
+      "evidence": [
+        {
+          "resource": "repo://src/main/Stores.ts",
+          "version": "repo-file-v1:sha256:0fb11812ba794ac4662363fceac80f5c1211b241bb40a9038b8b62866f012715"
+        }
+      ]
+    },
+    {
+      "id": "claim_1b821e88a0d4403ab2e159e0f8866b45",
+      "statement": "silentSettingKeys lists windowDimensions, windowPosition, windowMaximized, and drawerWidth, and isOnlySilentSettingChange checks them.",
+      "evidence": [
+        {
+          "resource": "repo://src/main/Stores.ts",
+          "version": "repo-file-v1:sha256:0fb11812ba794ac4662363fceac80f5c1211b241bb40a9038b8b62866f012715"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.7.2",
+    "at": "2026-12-06T08:29:09.654Z"
+  }
+}

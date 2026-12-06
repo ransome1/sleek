@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:70030bab8799cd9d5a8e7e56098b8d6ace68b92bc8013e550fdba0f8b1105f82",
+  "claims": [
+    {
+      "id": "claim_1e15925ac8e343a98571949a45fdef0a",
+      "statement": "chokidar, electron-store, jstodotxt, luxon, react-markdown, and remark-gfm are runtime dependencies in package.json.",
+      "evidence": [
+        {
+          "resource": "repo://package.json",
+          "version": "repo-file-v1:sha256:bab6a475e8b521fc42f486b838a1b16ea3df63357767e3d713d2b7f37323fb13"
+        }
+      ]
+    },
+    {
+      "id": "claim_9a2dd080b7724b818250b908baf76fe5",
+      "statement": "peggy is a development dependency used to generate the filter parser.",
+      "evidence": [
+        {
+          "resource": "repo://package.json",
+          "version": "repo-file-v1:sha256:bab6a475e8b521fc42f486b838a1b16ea3df63357767e3d713d2b7f37323fb13"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.7.2",
+    "at": "2026-12-06T08:29:09.654Z"
+  }
+}
