@@ -1,1 +1,9 @@
 src/main/Filters/FilterLang*
+openwiki/
+wiki/
+snap/
+flatpak
+build/
+snap/
+dist/
+out/
