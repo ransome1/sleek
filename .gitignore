@@ -114,16 +114,8 @@ yarn.lock
 
 opencode.json
 
-AGENTS.md
-
 wiki/
 
 test-results/
 
 playwright-report/
-
-userData-Development/
-
-userData/
-
-tmp/

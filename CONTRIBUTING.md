@@ -53,9 +53,9 @@ To contribute code, please follow these steps:
 1. Fork the repository and create a new branch based on the `main` branch.
 2. Make your changes in the new branch, adhering to the [coding guidelines](#coding-guidelines).
 3. Write tests using [vitest](https://vitest.dev/guide/) to cover your changes.
-4. Ensure that your code and tests pass by running `npm run test`.
+4. Run `npm run typecheck` and `npm run lint` to make sure there are no TypeScript errors or lint issues.
 5. Run `npm run format` to check that your changes adhere to our formatting style. Use `npm run format:write` to automatically format all files.
-6. Run `npm run lint` and `npm run typecheck` to make sure there are no TypeScript errors.
+6. Ensure that your code and tests pass by running `npx vitest run`.
 7. Commit your changes using [proper commit guidelines](#commit-guidelines).
 8. Push your branch to your forked repository.
 9. Open a pull request against the main repository's `main` branch.
@@ -73,7 +73,7 @@ To set up the development environment and run sleek locally, follow these steps:
 
 ## Testing
 
-sleek uses [vitest](https://vitest.dev/guide/) as the framework for unit testing. To run tests, use the following command: `npm test`
+sleek uses [vitest](https://vitest.dev/guide/) as the framework for unit testing. To run tests, use the following command: `npx vitest run`
 
 To contribute to the testing efforts, consider the following:
 
