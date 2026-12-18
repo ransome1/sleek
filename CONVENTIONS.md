@@ -1,6 +1,6 @@
 # sleek Conventions
 
-This file is loaded through `opencode.json`. It holds the rules for how code, tests and docs are written in sleek. Agent roles and workflow are in `AGENTS.md`.
+This file holds the rules for how code, tests and docs are written in sleek.
 
 ## Code Style & Naming Conventions
 
