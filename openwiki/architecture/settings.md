@@ -3,13 +3,13 @@ type: Reference
 title: Settings
 description: How sleek's settings are defined in the main process, which settings rerender the todo list, which changes are silent, the migration list, and the steps to add a setting.
 tags: [settings, stores, rerender, migrations, electron-store]
+verified:
+  - by: openwiki/0.9.0
+    at: 2026-12-18T18:25:01.055Z
 sources:
   - id: openwiki-source-95437f1d8524e314036b5d82
     resource: repo://src/main/Stores.ts
 generated: { by: "opencode", at: "2026-12-06T08:29:09.654Z" }
-verified:
-  - by: openwiki/0.7.2
-    at: 2026-12-06T08:29:09.654Z
 ---
 
 # Settings

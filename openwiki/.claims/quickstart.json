@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:bab6fa77aa9c7e717c1432c2ac7671a39f24c1906a95bddd1ff16876cda44c94",
+  "pageVersion": "sha256:5e2907a1288d267088188268840890c7c3fc0af9c3e614ec7527467e1e677bae",
   "claims": [
     {
       "id": "claim_146dea710aa8421aba825fccaab8ddce",
@@ -8,23 +8,23 @@
       "evidence": [
         {
           "resource": "repo://package.json",
-          "version": "repo-file-v1:sha256:bab6a475e8b521fc42f486b838a1b16ea3df63357767e3d713d2b7f37323fb13"
+          "version": "repo-file-v1:sha256:831837773b1321b98738d41d33f8bd15f4c1162c04ea5b5c45a6097d16453444"
         }
       ]
     },
     {
       "id": "claim_0138ef7c7fbe47808ac203de90456f2d",
-      "statement": "CONTRIBUTING.md asks contributors to run typecheck and lint, then format, then tests (npx vitest run).",
+      "statement": "CONTRIBUTING.md asks contributors to run typecheck and lint, then format, then tests (`npm test`).",
       "evidence": [
         {
           "resource": "repo://CONTRIBUTING.md",
-          "version": "repo-file-v1:sha256:fda776e6d2e0fd2d28f17a62a1bbe31df1ef4d3b5dfa38584e5722faa27e83bf"
+          "version": "repo-file-v1:sha256:599a28a18f424cb3807fcd1bf14e6ae59b480c6dccb221a2ef4d59696e85616f"
         }
       ]
     }
   ],
   "verification": {
-    "by": "openwiki/0.7.2",
-    "at": "2026-12-18T08:24:40.231Z"
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-18T18:25:01.055Z"
   }
 }

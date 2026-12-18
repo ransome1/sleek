@@ -3,15 +3,15 @@ type: Reference
 title: Main Process
 description: Startup, windows, stores, the file watcher, and the write path in sleek's Electron main process. Covers app startup in index.ts, window state, the stores, the atomic write in Write.ts, and the undo record after a write.
 tags: [main-process, electron, startup, stores, write, atomic-write, undo]
+verified:
+  - by: openwiki/0.9.0
+    at: 2026-12-18T18:25:01.055Z
 sources:
   - id: openwiki-source-6ecaf03d4c095cb8040e578a
     resource: repo://src/main/File/Write.ts
   - id: openwiki-source-59702756f24db1bc92667643
     resource: repo://src/main/index.ts
 generated: { by: "opencode", at: "2026-12-06T08:29:09.654Z" }
-verified:
-  - by: openwiki/0.7.2
-    at: 2026-12-06T08:29:09.654Z
 ---
 
 # Main Process

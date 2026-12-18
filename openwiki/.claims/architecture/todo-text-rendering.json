@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:0e0db5e4d03041429e60e1b27d18d03ba9419a8a1a1180e2ea3bc4e85f08b1c7",
+  "pageVersion": "sha256:963673224e998a7f1d8d7b10f586a6b45086f23963d066976366c224dc03c100",
   "claims": [
     {
       "id": "claim_26403e87910740ee8c012315aa34e50e",
@@ -34,7 +34,7 @@
     }
   ],
   "verification": {
-    "by": "openwiki/0.7.2",
-    "at": "2026-12-06T08:29:09.654Z"
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-18T18:25:01.055Z"
   }
 }

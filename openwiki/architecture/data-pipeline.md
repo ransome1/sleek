@@ -3,15 +3,15 @@ type: Reference
 title: Todo Data Pipeline
 description: How a todo file becomes the data the UI shows. Covers the steps in dataRequest(), how each line becomes a TodoObject, the attribute passes, filtering, search, visibility, and grouping.
 tags: [data-pipeline, todo-object, dataRequest, attributes, filters, search, grouping]
+verified:
+  - by: openwiki/0.9.0
+    at: 2026-12-18T18:25:01.055Z
 sources:
   - id: openwiki-source-b6b0f0dbbe650b4acee1ec12
     resource: repo://src/main/DataRequest/DataRequest.ts
   - id: openwiki-source-aae978cfa2fa61f2e875136f
     resource: repo://src/main/Filters/Search.ts
-generated: { by: "opencode", at: "2026-12-06T08:29:09.654Z" }
-verified:
-  - by: openwiki/0.7.2
-    at: 2026-12-06T08:29:09.654Z
+generated: { by: "unknown", at: "2026-12-18T18:25:01.055Z" }
 ---
 
 # Todo Data Pipeline
@@ -36,7 +36,7 @@ verified:
 
 `createTodoObject` in `src/main/DataRequest/CreateTodoObjects.ts` does the following:
 
-- Replaces line-break characters (`\x10`, `\r`, `\n`) with the text ` [LB] ` before parsing, so a multi-line todo stays on one line. Before the object is returned, ` [LB] ` is changed back to the placeholder character.
+- Replaces line-break characters (`\\x10`, `\\r`, `\\n`) with the text ` [LB] ` before parsing, so a multi-line todo stays on one line. Before the object is returned, ` [LB] ` is changed back to the placeholder character.
 - For `due` and `t` attribute changes, replaces speaking dates with absolute dates first.
 - Applies an optional attribute change (priority, or a `key:value` extension) with `jstodotxt`. A missing value removes the extension.
 - Reads the body, speaking dates (`due:`, `t:`), `h`, `pm`, `rec`, `pri`, the created and completed dates, projects, contexts, and priority.

@@ -3,15 +3,15 @@ type: guide
 title: sleek Quickstart
 description: Entry point for the sleek repository. Describes what sleek is, its Electron, React, and TypeScript stack, the main entrypoints, the everyday npm commands, and where to find deeper architecture and development pages.
 tags: [quickstart, overview, electron, react, typescript, todo-txt]
+verified:
+  - by: openwiki/0.9.0
+    at: 2026-12-18T18:25:01.055Z
 sources:
   - id: openwiki-source-f317ee207e1653d2033c81a4
     resource: repo://CONTRIBUTING.md
   - id: openwiki-source-5b54a58d1b51cd490b0e7162
     resource: repo://package.json
-generated: { by: "opencode", at: "2026-12-18T08:24:40.231Z" }
-verified:
-  - by: openwiki/0.7.2
-    at: 2026-12-18T08:24:40.231Z
+generated: { by: "unknown", at: "2026-12-18T18:25:01.055Z" }
 ---
 
 # sleek Quickstart
@@ -43,16 +43,17 @@ These come from `package.json` scripts:
 npm install            # install dependencies (runs a postinstall step)
 npm run dev            # development build with watch
 npm run build          # regenerate the parser, then build out/
-npx vitest run         # run unit tests once (see below)
+npm test               # run unit tests once (vitest run)
+npm run test:watch     # unit tests in watch mode (does not exit)
 npm run test:e2e       # build, then Playwright
 npm run typecheck      # typecheck the node and web projects
 npm run lint           # eslint ./src
 npm run format         # prettier --check
 ```
 
-`npm test` runs `vitest` with no `run` argument, which starts watch mode and does not exit. Use `npx vitest run` for a single run. Use `npx vitest run <path>` to run one test file.
+`npm test` runs the unit suite once and exits. Use `npm run test:watch` for watch mode during development.
 
-Run the checks in the order given in `CONTRIBUTING.md`: typecheck and lint, then format, then tests (`npx vitest run`).
+Run the checks in the order given in `CONTRIBUTING.md`: typecheck and lint, then format, then tests (`npm test`).
 
 ## Where to read next
 
@@ -91,7 +92,7 @@ Find the task in the first column, then open the files in the second column. Pat
 | Change the sidebar (drawer) | `src/renderer/Drawer/Drawer.tsx`, `src/renderer/Drawer/Attributes.tsx`, `src/main/Attributes.ts` |
 | Change due-date notifications | `src/main/Notifications.ts`, `src/main/DataRequest/CreateTodoObjects.ts` |
 | Change analytics (Matomo) | `src/renderer/Matomo.tsx` |
-| Add a unit test | Next to the source file, as `*.test.ts` or `*.test.tsx` (run `npx vitest run <path>`) |
+| Add a unit test | Next to the source file, as `*.test.ts` or `*.test.tsx` (run `npm test`) |
 | Add an end-to-end test | `src/e2e/*.spec.ts`, with helpers in `src/e2e/helpers/` (see [Testing](./development/testing.md)) |
 | Change CI | `.github/workflows/tests.yml` (do not change without approval; see AGENTS.md) |
 

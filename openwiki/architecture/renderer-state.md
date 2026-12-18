@@ -3,15 +3,15 @@ type: Reference
 title: Renderer State Hooks and Reducers
 description: The renderer's state hooks and reducers in sleek. Covers the todo data reducer with keepIfEqual, the todo dialog reducer and its open forms, and why unchanged data keeps its reference.
 tags: [renderer, state, reducer, hooks, todo-dialog, keepIfEqual]
+verified:
+  - by: openwiki/0.9.0
+    at: 2026-12-18T18:25:01.055Z
 sources:
   - id: openwiki-source-701fefd9f8f93c1a7ec11984
     resource: repo://src/renderer/hooks/useTodoDialog.ts
   - id: openwiki-source-65be5378c7284dd980f5265e
     resource: repo://src/renderer/Shared.tsx
 generated: { by: "opencode", at: "2026-12-06T08:29:09.654Z" }
-verified:
-  - by: openwiki/0.7.2
-    at: 2026-12-06T08:29:09.654Z
 ---
 
 # Renderer State Hooks and Reducers

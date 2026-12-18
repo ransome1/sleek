@@ -3,6 +3,9 @@ type: Reference
 title: Architecture Gotchas
 description: Verified quirks in sleek's main and renderer code that are easy to break by accident. Covers the two-pass attribute update, the file watcher recreation, the module-level search string, the line-break placeholder, keepIfEqual reference reuse, silent settings keys, and sync and async IPC.
 tags: [gotchas, quirks, attributes, watcher, ipc, settings, search, electron]
+verified:
+  - by: openwiki/0.9.0
+    at: 2026-12-18T18:25:01.055Z
 sources:
   - id: openwiki-source-6183bc4225fcb9fbe854d62a
     resource: repo://src/main/DataRequest/CreateTodoObjects.ts
@@ -16,10 +19,7 @@ sources:
     resource: repo://src/renderer/hooks/useTodoData.ts
   - id: openwiki-source-65be5378c7284dd980f5265e
     resource: repo://src/renderer/Shared.tsx
-generated: { by: "opencode", at: "2026-12-06T08:29:09.654Z" }
-verified:
-  - by: openwiki/0.7.2
-    at: 2026-12-06T08:29:09.654Z
+generated: { by: "unknown", at: "2026-12-18T18:25:01.055Z" }
 ---
 
 # Architecture Gotchas
@@ -47,10 +47,10 @@ A call with an empty string replaces the active search, so a later refresh (a fi
 
 ## The line-break placeholder
 
-Multi-line todos are stored on one line of the file with a placeholder character. `lineBreakPlaceholder` is `String.fromCharCode(16)` (`src/main/Shared.ts`), the control character `\x10`.
+Multi-line todos are stored on one line of the file with a placeholder character. `lineBreakPlaceholder` is `String.fromCharCode(16)` (`src/main/Shared.ts`), the control character `\\x10`.
 
-- `createTodoObject` in `src/main/DataRequest/CreateTodoObjects.ts` replaces `\x10`, `\r`, and `\n` with the text ` [LB] ` (with spaces) before parsing. It then converts ` [LB] ` back to the placeholder. When it builds `body`, it replaces ` [LB] ` with a single space.
-- `writeSingleTodoToFile` in `src/main/File/Write.ts` converts `\n` to the placeholder when writing.
+- `createTodoObject` in `src/main/DataRequest/CreateTodoObjects.ts` replaces `\\x10`, `\\r`, and `\\n` with the text ` [LB] ` (with spaces) before parsing. It then converts ` [LB] ` back to the placeholder. When it builds `body`, it replaces ` [LB] ` with a single space.
+- `writeSingleTodoToFile` in `src/main/File/Write.ts` converts `\\n` to the placeholder when writing.
 
 Do not remove or rename the placeholder without updating both files and the tests that use it.
 

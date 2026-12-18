@@ -3,15 +3,15 @@ type: Reference
 title: Todo Text Rendering
 description: How a todo's body is drawn in the grid. Covers the Markdown rendering with react-markdown, the attribute highlighting for due, t, contexts, projects, priority, pm, rec, hidden, and URLs, the link renderer, and the HTML escaping helper.
 tags: [rendering, grid, markdown, attributes, escapeHtml, react-markdown]
+verified:
+  - by: openwiki/0.9.0
+    at: 2026-12-18T18:25:01.055Z
 sources:
   - id: openwiki-source-27798ff83c69dd8ba5157e38
     resource: repo://src/renderer/Grid/Renderer.tsx
   - id: openwiki-source-ae4c6617be684937a87f3058
     resource: repo://src/renderer/Shared/escapeHtml.ts
 generated: { by: "opencode", at: "2026-12-06T08:29:09.654Z" }
-verified:
-  - by: openwiki/0.7.2
-    at: 2026-12-06T08:29:09.654Z
 ---
 
 # Todo Text Rendering

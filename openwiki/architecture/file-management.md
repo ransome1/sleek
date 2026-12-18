@@ -3,6 +3,9 @@ type: Guide
 title: File Management
 description: How a todo file is opened, created, registered, linked as a done file, read, and watched. Covers the open and create dialogs, the files setting, active file handling, the chokidar watcher, and the macOS App Store folder grants in FolderAccess.ts.
 tags: [files, dialog, watcher, chokidar, bookmarks, folder-access, done-file, active-file]
+verified:
+  - by: openwiki/0.9.0
+    at: 2026-12-18T18:25:01.055Z
 sources:
   - id: openwiki-source-34a32f32598468d7b9a01f79
     resource: repo://src/main/File/Dialog.ts
@@ -15,9 +18,6 @@ sources:
   - id: openwiki-source-8e1fa367018b22e6ac23ff24
     resource: repo://src/main/IpcHandlers.ts
 generated: { by: "opencode", at: "2026-12-06T09:07:12.847Z" }
-verified:
-  - by: openwiki/0.7.2
-    at: 2026-12-06T09:07:12.847Z
 ---
 
 # File Management

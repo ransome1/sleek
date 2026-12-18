@@ -3,15 +3,15 @@ type: Reference
 title: Renderer
 description: The React renderer for sleek. Covers the root mount in index.tsx, the App component and the state it owns, the IPC listener hook and its required order, the initial data request, and the main layout components.
 tags: [renderer, react, app, hooks, ipc, layout]
+verified:
+  - by: openwiki/0.9.0
+    at: 2026-12-18T18:25:01.055Z
 sources:
   - id: openwiki-source-8d7e2fca460658878135429d
     resource: repo://src/renderer/App.tsx
   - id: openwiki-source-9fcbf853e8b317ea82e671c9
     resource: repo://src/renderer/hooks/useIpcRenderer.ts
 generated: { by: "opencode", at: "2026-12-06T08:29:09.654Z" }
-verified:
-  - by: openwiki/0.7.2
-    at: 2026-12-06T08:29:09.654Z
 ---
 
 # Renderer

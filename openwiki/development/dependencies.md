@@ -3,13 +3,13 @@ type: Reference
 title: Dependencies
 description: What each main library in sleek's package.json is used for. Covers the runtime dependencies (Electron-side and renderer-side) and the main development tools.
 tags: [dependencies, packages, electron, react, mui, chokidar, luxon, jstodotxt]
+verified:
+  - by: openwiki/0.9.0
+    at: 2026-12-18T18:25:01.055Z
 sources:
   - id: openwiki-source-5b54a58d1b51cd490b0e7162
     resource: repo://package.json
 generated: { by: "opencode", at: "2026-12-06T08:29:09.654Z" }
-verified:
-  - by: openwiki/0.7.2
-    at: 2026-12-06T08:29:09.654Z
 ---
 
 # Dependencies

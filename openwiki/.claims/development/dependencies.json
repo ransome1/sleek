@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:70030bab8799cd9d5a8e7e56098b8d6ace68b92bc8013e550fdba0f8b1105f82",
+  "pageVersion": "sha256:899b8e2203c6ad05eb42b3d5f81d91185aff4bff0c5622f22c000766dfbfb166",
   "claims": [
     {
       "id": "claim_1e15925ac8e343a98571949a45fdef0a",
@@ -8,7 +8,7 @@
       "evidence": [
         {
           "resource": "repo://package.json",
-          "version": "repo-file-v1:sha256:bab6a475e8b521fc42f486b838a1b16ea3df63357767e3d713d2b7f37323fb13"
+          "version": "repo-file-v1:sha256:831837773b1321b98738d41d33f8bd15f4c1162c04ea5b5c45a6097d16453444"
         }
       ]
     },
@@ -18,13 +18,13 @@
       "evidence": [
         {
           "resource": "repo://package.json",
-          "version": "repo-file-v1:sha256:bab6a475e8b521fc42f486b838a1b16ea3df63357767e3d713d2b7f37323fb13"
+          "version": "repo-file-v1:sha256:831837773b1321b98738d41d33f8bd15f4c1162c04ea5b5c45a6097d16453444"
         }
       ]
     }
   ],
   "verification": {
-    "by": "openwiki/0.7.2",
-    "at": "2026-12-06T08:29:09.654Z"
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-18T18:25:01.055Z"
   }
 }

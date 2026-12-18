@@ -3,15 +3,15 @@ type: Reference
 title: IPC and Preload Bridge
 description: How the renderer calls the Electron main process. Covers the ipcHandlers registry in IpcHandlers.ts, the handler count, the sync and async styles, the preload bridge in preload/index.ts, and the moveTodoToFile channel.
 tags: [ipc, preload, contextBridge, handlers, channels, electron]
+verified:
+  - by: openwiki/0.9.0
+    at: 2026-12-18T18:25:01.055Z
 sources:
   - id: openwiki-source-8e1fa367018b22e6ac23ff24
     resource: repo://src/main/IpcHandlers.ts
   - id: openwiki-source-6be24f8041737febc9c977ca
     resource: repo://src/preload/index.ts
 generated: { by: "opencode", at: "2026-12-06T08:29:09.654Z" }
-verified:
-  - by: openwiki/0.7.2
-    at: 2026-12-06T08:29:09.654Z
 ---
 
 # IPC and Preload Bridge

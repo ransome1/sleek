@@ -3,6 +3,9 @@ type: Reference
 title: Filter Language and Search
 description: The search query syntax, the Peggy grammar in FilterLang.pegjs, how search strings are applied to todos, and the substring fallback when the query does not parse.
 tags: [search, filters, peggy, grammar, filter-language]
+verified:
+  - by: openwiki/0.9.0
+    at: 2026-12-18T18:25:01.055Z
 sources:
   - id: openwiki-source-6f9da36d77e0ebab387a5e39
     resource: repo://src/main/Filters/FilterLang.pegjs
@@ -10,10 +13,7 @@ sources:
     resource: repo://src/main/Filters/FilterQuery.ts
   - id: openwiki-source-aae978cfa2fa61f2e875136f
     resource: repo://src/main/Filters/Search.ts
-generated: { by: "opencode", at: "2026-12-06T08:29:09.654Z" }
-verified:
-  - by: openwiki/0.7.2
-    at: 2026-12-06T08:29:09.654Z
+generated: { by: "unknown", at: "2026-12-18T18:25:01.055Z" }
 ---
 
 # Filter Language and Search
@@ -41,7 +41,7 @@ The grammar in `FilterLang.pegjs` has these parts:
 - **Complete:** the word `complete` matches completed todos.
 - **Strings and regexes:** quoted text matches as a string, and `/.../` matches as a regular expression. A `/.../i` form ignores case.
 
-The parser returns a flat list in postfix order (for example `["string", ...]` items joined with `"&&"` or `"||"`, and `"!!"` for not). The matching code is in `src/main/Filters/FilterQuery.ts`.
+The parser returns a flat list in postfix order (for example `[\"string\", ...]` items joined with `\"&&\"` or `\"||\"`, and `\"!!\"` for not). The matching code is in `src/main/Filters/FilterQuery.ts`.
 
 Any change to the grammar needs `npm run peggy` to regenerate the parser.
 

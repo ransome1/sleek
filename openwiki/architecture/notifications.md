@@ -3,13 +3,13 @@ type: Reference
 title: Notifications and Badges
 description: Due-date notifications in sleek's main process, including the threshold, duplicate prevention by hash, suppression by search filters, and the app badge count.
 tags: [notifications, badge, due-date, threshold, hash, suppress]
+verified:
+  - by: openwiki/0.9.0
+    at: 2026-12-18T18:25:01.055Z
 sources:
   - id: openwiki-source-de7983fcdf35921e73254d6b
     resource: repo://src/main/Notifications.ts
 generated: { by: "opencode", at: "2026-12-06T08:29:09.654Z" }
-verified:
-  - by: openwiki/0.7.2
-    at: 2026-12-06T08:29:09.654Z
 ---
 
 # Notifications and Badges
