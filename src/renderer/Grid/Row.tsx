@@ -134,6 +134,9 @@ const Row: React.FC<RowProps> = memo(
         }
       }
 
+      // The pomodoro start icon must not open the dialog (svg children are the click target)
+      if (clickedElement.closest(".pomodoro-start")) match = true;
+
       // Check if element is inside a DatePicker Popper
       if (clickedElement.closest(".MuiPopper-root")) match = true;
       if (clickedElement.closest(".MuiPickersLayout-root")) match = true;

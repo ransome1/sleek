@@ -1,12 +1,13 @@
 import React, { createContext, JSX, memo, useContext } from "react";
 import ReactMarkdown, { Components, defaultUrlTransform } from "react-markdown";
 import remarkGfm from "remark-gfm";
+import OpenInNewIcon from "@mui/icons-material/OpenInNew";
 import { SnackbarAction } from "../../@types";
 
 import PomodoroIcon from "../../../resources/pomodoro.svg?asset";
 import DatePickerInline from "./DatePickerInline";
 import RecurrenceInline from "./RecurrenceInline";
-import OpenInNewIcon from "@mui/icons-material/OpenInNew";
+import PomodoroStartButton from "./PomodoroStartButton";
 import { handleLinkClick, HandleFilterSelect, IsSelected } from "../Shared";
 import { TodoObject, Filters, SettingStore, AttributeKey } from "@sleek-types";
 import { ContextMenu } from "@sleek-types";
@@ -63,7 +64,7 @@ const createExpressions = (
   { pattern: /(?:^|\s)@(\S+)/, type: "contexts", key: "@" },
   { pattern: /(?:^|\s)\+(\S+)/, type: "projects", key: "+" },
   { pattern: /(?:^|\s)h:1\b/, type: "hidden", key: "h:1" },
-  { pattern: /(?:^|\s)pm:(\d+)/, type: "pm", key: "pm:" },
+  { pattern: /(?:^|\s)pm:(\d+(?:\/\d+)?)(?=\s|$)/, type: "pm", key: "pm:" },
   { pattern: /(?:^|\s)rec:([^ ]+)/, type: "rec", key: "rec:" },
   {
     pattern: /\b([a-zA-Z][a-zA-Z0-9+.-]*:\/\/\S+)/,
@@ -76,6 +77,10 @@ const createExpressions = (
     key: "custom-tag",
   },
 ];
+
+// "1/3" -> "3". The estimate is what filtering and the context menu use.
+const getPomodoroEstimate = (value: string): string =>
+  value.split("/").pop() ?? value;
 
 const createReplacements = ({
   todoObject,
@@ -140,19 +145,34 @@ const createReplacements = ({
       onContextMenu={(e) => handleContextMenu(e, value, "rec")}
     />
   ),
-  pm: (value, type) => (
-    <button
-      className="pomodoro"
-      onClick={() =>
-        HandleFilterSelect(type as AttributeKey, [value], filters, false, null)
-      }
-      onContextMenu={(e) => handleContextMenu(e, value, type as AttributeKey)}
-      data-testid={`datagrid-button-${type}`}
-    >
-      <img src={PomodoroIcon} alt="Pomodoro" />
-      {value}
-    </button>
-  ),
+  pm: (value, type) => {
+    // The chip shows the full text (1/3), filtering and the context menu use the estimate
+    const estimate = getPomodoroEstimate(value);
+    return (
+      <span className="pomodoro-chip">
+        <button
+          className="pomodoro"
+          onClick={() =>
+            HandleFilterSelect(
+              type as AttributeKey,
+              [estimate],
+              filters,
+              false,
+              null,
+            )
+          }
+          onContextMenu={(e) =>
+            handleContextMenu(e, estimate, type as AttributeKey)
+          }
+          data-testid={`datagrid-button-${type}`}
+        >
+          <img src={PomodoroIcon} alt="Pomodoro" />
+          {value}
+        </button>
+        <PomodoroStartButton />
+      </span>
+    );
+  },
 
   hidden: () => null as React.ReactNode,
 
@@ -257,7 +277,11 @@ const ParagraphRenderer = ({
               : `${matchInfo.type}-${matchInfo.value}-${elementIndex}`
           }
           className={
-            IsSelected(matchInfo.type, filters, [matchInfo.value])
+            IsSelected(matchInfo.type, filters, [
+              matchInfo.type === "pm"
+                ? getPomodoroEstimate(matchInfo.value)
+                : matchInfo.value,
+            ])
               ? "selected filter"
               : "filter"
           }

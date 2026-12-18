@@ -65,6 +65,6 @@ describe("getCssVariables", () => {
     const vars = getCssVariables("light");
 
     expect(vars["--attribute-generic-selected-bg"]).toBe("#5a5a5a");
-    expect(vars["--attribute-generic-bg"]).toBe("#ccc");
+    expect(vars["--attribute-generic-bg"]).toBe("#e6e5e5");
   });
 });

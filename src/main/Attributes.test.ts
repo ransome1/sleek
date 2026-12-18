@@ -36,6 +36,7 @@ function todo(overrides: Partial<TodoObject> = {}): TodoObject {
     tString: null,
     rec: null,
     pm: null,
+    spent: null,
     created: null,
     completed: null,
     notify: false,

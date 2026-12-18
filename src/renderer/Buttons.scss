@@ -7,6 +7,10 @@ button {
   cursor: pointer;
   background: var(--semantic-primary);
   color: white;
+  svg,
+  img {
+    vertical-align: middle;
+  }
 }
 
 .MuiDialog-root {
@@ -68,6 +72,39 @@ button {
       padding: 0.25em 0.5em;
     }
   }
+}
+
+// Split pm chip: left part filters, right part (start) is always visible
+.pomodoro-chip {
+  display: inline-flex;
+  button.pomodoro {
+    display: inline-flex;
+    align-items: center;
+    border-radius: var(--radius) 0 0 var(--radius);
+    background: var(--color2);
+  }
+  // The doubled class gives specificity 0,3,1. The selected-chip rule in AttributeColoring.scss
+  // (*[data-todotxt-attribute^="pm"].selected button) is 0,2,1, so without the doubling it would tie.
+  button.pomodoro-start.pomodoro-start {
+    display: inline-flex;
+    align-items: center;
+    padding: 0 0.25em;
+    color: var(--pomodoro-selected-text);
+    background: var(--pomodoro-selected-bg);
+    border-radius: 0 var(--radius) var(--radius) 0;
+    svg {
+      height: 1em;
+    }
+  }
+}
+
+// Selected pm chip: the left part stays red with white text and icon in light and dark mode.
+// The "selected" class is on the outer span (Grid/Renderer.tsx), so it is an ancestor here.
+// The dark selector has one more class than the .dark rule at the bottom of this file, so it wins.
+.selected .pomodoro-chip button.pomodoro,
+.dark .selected .pomodoro-chip button.pomodoro {
+  background: var(--pomodoro-selected-bg);
+  color: var(--pomodoro-selected-text);
 }
 
 .filter {
@@ -194,8 +231,7 @@ div[data-todotxt-attribute="priority"] {
 .dark {
   .filter {
     button:disabled {
-      color: #ccc;
-      background: #5a5a5a;
+      background: var(--color-outlineVariant);
     }
     .overlay {
       background: rgba(0, 0, 0, 0.35) !important;
@@ -207,10 +243,13 @@ div[data-todotxt-attribute="priority"] {
         button {
           &:hover {
             color: white;
-            background: #5a5a5a;
+            background: var(--color-outlineVariant);
           }
         }
       }
     }
+  }
+  .pomodoro-chip button.pomodoro {
+    background: var(--pomodoro-bg);
   }
 }

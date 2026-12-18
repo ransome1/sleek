@@ -144,7 +144,7 @@
     "generic": {
       "light": {
         "text": "#5a5a5a",
-        "background": "#ccc",
+        "background": "#e6e5e5",
         "selected": {
           "text": "white",
           "background": "#5a5a5a"

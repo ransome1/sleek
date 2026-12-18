@@ -171,6 +171,7 @@
   "sorting.ascending": "aufsteigend",
   "sorting.descending": "absteigend",
   "pomodoro.alt": "Pomodoro",
+  "pomodoro.startTimer": "Pomodoro-Timer starten",
   "success.renameAttribute": "Umbenannt von \"{{oldValue}}\" zu \"{{newValue}}\" in {{count}} Aufgaben",
   "success.deleteAttribute": "\"{{value}}\" aus {{count}} Aufgaben gelöscht",
   "success.notFound": "Keine Aufgaben mit \"{{value}}\" gefunden",

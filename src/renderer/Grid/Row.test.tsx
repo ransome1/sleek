@@ -41,6 +41,7 @@ const todoObject = {
   tString: null,
   rec: null,
   pm: null,
+  spent: null,
   notify: false,
 } as unknown as TodoObject;
 
@@ -244,6 +245,20 @@ describe("Row", () => {
     fireEvent.click(image);
 
     expect(onParentClick).not.toHaveBeenCalled();
+    expect(onTodoDialog).not.toHaveBeenCalled();
+  });
+
+  it("should not open the todo dialog when the pomodoro start button or its icon is clicked", () => {
+    const onTodoDialog = vi.fn();
+    const { getByTestId } = renderRow(onTodoDialog);
+    const start = document.createElement("button");
+    start.className = "pomodoro-start";
+    const icon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    start.appendChild(icon);
+    getByTestId("datagrid-row").appendChild(start);
+    fireEvent.click(start);
+    fireEvent.click(icon);
+
     expect(onTodoDialog).not.toHaveBeenCalled();
   });
 });

@@ -171,6 +171,7 @@
   "sorting.ascending": "По возрастанию",
   "sorting.descending": "По убыванию",
   "pomodoro.alt": "Помодоро",
+  "pomodoro.startTimer": "Запустить таймер помодоро",
   "success.renameAttribute": "\"{{oldValue}}\" переименовано на \"{{newValue}}\" в {{count}} задачах",
   "success.deleteAttribute": "\"{{value}}\" удалено из {{count}} задач",
   "success.notFound": "Не найдено задач с \"{{value}}\"",

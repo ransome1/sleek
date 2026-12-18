@@ -87,12 +87,13 @@ function createTodoObject(
       ? existingPriority
       : pri;
 
-  let pm: number | null;
-  if (!stringPm) {
-    pm = null;
-  } else {
-    pm = parseInt(stringPm);
-    if (isNaN(pm)) pm = null;
+  // Strict: "N" or "spent/N" with whole numbers only, anything else is ignored
+  let pm: number | null = null;
+  let spent: number | null = null;
+  const pmMatch = stringPm?.match(/^(?:(\d+)\/)?(\d+)$/);
+  if (pmMatch) {
+    pm = parseInt(pmMatch[2], 10);
+    spent = pmMatch[1] !== undefined ? parseInt(pmMatch[1], 10) : 0;
   }
 
   return {
@@ -112,6 +113,7 @@ function createTodoObject(
     rec,
     hidden,
     pm,
+    spent,
     string: content,
   };
 }

@@ -171,6 +171,7 @@
   "sorting.ascending": "Ordem ascendente",
   "sorting.descending": "Ordem descendente",
   "pomodoro.alt": "Pomodoro",
+  "pomodoro.startTimer": "Iniciar temporizador pomodoro",
   "success.renameAttribute": "Renomeado \"{{oldValue}}\" para \"{{newValue}}\" em {{count}} tarefas",
   "success.deleteAttribute": "Deletado \"{{value}}\" de {{count}} tarefas",
   "success.notFound": "Nenhuma tarefa encontrada com \"{{value}}\"",

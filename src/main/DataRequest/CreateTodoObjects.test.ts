@@ -47,6 +47,9 @@ describe("createTodoObject", () => {
     it("sets pomodoros", () => {
       expect(todo.pm).toEqual(4);
     });
+    it("sets spent to 0 for the pm:N form", () => {
+      expect(todo.spent).toEqual(0);
+    });
     it("is not completed", () => {
       expect(todo.completed).toBeFalsy();
     });
@@ -115,6 +118,24 @@ describe("createTodoObject", () => {
       expect(todo.completed).toBeNull();
       expect(todo.created).toBeNull();
     });
+    it("reads pm:spent/N as an estimate with spent finished", () => {
+      const todo = createTodoObject(1, "todo pm:1/3");
+      expect(todo.pm).toEqual(3);
+      expect(todo.spent).toEqual(1);
+    });
+    it("accepts spent higher than the estimate", () => {
+      const todo = createTodoObject(1, "todo pm:15/3");
+      expect(todo.pm).toEqual(3);
+      expect(todo.spent).toEqual(15);
+    });
+    it.each(["pm:2/x", "pm:2.5", "pm:-1", "pm:/3", "pm:1/2/3", "pm:2x"])(
+      "ignores invalid pomodoro value %s",
+      (token) => {
+        const todo = createTodoObject(1, `todo ${token}`);
+        expect(todo.pm).toBeNull();
+        expect(todo.spent).toBeNull();
+      },
+    );
     it("trashes invalid pomodoro value", () => {
       const todo = createTodoObject(1, "todo pm:invalid");
       expect(todo.pm).toBeNull();

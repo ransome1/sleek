@@ -27,6 +27,7 @@ const createTodoObject = (overrides: Partial<TodoObject> = {}): TodoObject =>
     tString: null,
     rec: null,
     pm: null,
+    spent: null,
     string: "Buy milk",
     notify: false,
     ...overrides,
