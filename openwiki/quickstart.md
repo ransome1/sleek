@@ -8,10 +8,10 @@ sources:
     resource: repo://CONTRIBUTING.md
   - id: openwiki-source-5b54a58d1b51cd490b0e7162
     resource: repo://package.json
-generated: { by: "opencode", at: "2026-12-06T08:29:09.654Z" }
+generated: { by: "opencode", at: "2026-12-18T08:24:40.231Z" }
 verified:
   - by: openwiki/0.7.2
-    at: 2026-12-06T08:29:09.654Z
+    at: 2026-12-18T08:24:40.231Z
 ---
 
 # sleek Quickstart
@@ -52,7 +52,7 @@ npm run format         # prettier --check
 
 `npm test` runs `vitest` with no `run` argument, which starts watch mode and does not exit. Use `npx vitest run` for a single run. Use `npx vitest run <path>` to run one test file.
 
-Run the checks in the order given in `CONTRIBUTING.md`: tests, then format, then lint and typecheck.
+Run the checks in the order given in `CONTRIBUTING.md`: typecheck and lint, then format, then tests (`npx vitest run`).
 
 ## Where to read next
 

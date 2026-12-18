@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:166de7d7d13ec22ff4784526640d1d9253fb724cb233bb9e5c428983f7aaba97",
+  "pageVersion": "sha256:bab6fa77aa9c7e717c1432c2ac7671a39f24c1906a95bddd1ff16876cda44c94",
   "claims": [
     {
       "id": "claim_146dea710aa8421aba825fccaab8ddce",
@@ -14,17 +14,17 @@
     },
     {
       "id": "claim_0138ef7c7fbe47808ac203de90456f2d",
-      "statement": "CONTRIBUTING.md asks for tests, then format, then lint and typecheck.",
+      "statement": "CONTRIBUTING.md asks contributors to run typecheck and lint, then format, then tests (npx vitest run).",
       "evidence": [
         {
           "resource": "repo://CONTRIBUTING.md",
-          "version": "repo-file-v1:sha256:ddac913d6e9758aa007ff53cc76919133cdfeb4f5cd9bb1ce8597950cdb6dd2e"
+          "version": "repo-file-v1:sha256:fda776e6d2e0fd2d28f17a62a1bbe31df1ef4d3b5dfa38584e5722faa27e83bf"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/0.7.2",
-    "at": "2026-12-06T08:29:09.654Z"
+    "at": "2026-12-18T08:24:40.231Z"
   }
 }
