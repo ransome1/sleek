@@ -113,6 +113,8 @@ FilterLang.ts
 yarn.lock
 
 opencode.json
+.opencode/
+.opencode
 
 wiki/
 
