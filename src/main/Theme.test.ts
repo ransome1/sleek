@@ -53,14 +53,12 @@ describe("nativeTheme.on", () => {
   });
   it("Sets dark setting when themeSource is system and OS is set to dark", () => {
     vi.mocked(nativeTheme).themeSource = "system";
-    //@ts-expect-error Read-only, but we're mocking it.
     vi.mocked(nativeTheme).shouldUseDarkColors = true;
     nativeThemeListener!();
     expect(SettingsStore.set).toHaveBeenCalledWith("shouldUseDarkColors", true);
   });
   it("Sets dark setting when themeSource is system and OS is set to dark", () => {
     vi.mocked(nativeTheme).themeSource = "system";
-    //@ts-expect-error Read-only, but we're mocking it.
     vi.mocked(nativeTheme).shouldUseDarkColors = false;
     nativeThemeListener!();
     expect(SettingsStore.set).toHaveBeenCalledWith(
