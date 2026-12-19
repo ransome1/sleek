@@ -44,9 +44,30 @@
     gap: 0.5em;
   }
 
-  .pomodoro-overlay-icon {
+  // Ring is 4em, the size the tomato had; the tomato sits in its centre
+  .pomodoro-overlay-ring {
+    position: relative;
+    display: inline-flex;
+    flex-shrink: 0;
     width: 4em;
     height: 4em;
+
+    .MuiCircularProgress-root {
+      color: var(--pomodoro-selected-bg);
+    }
+
+    .MuiCircularProgress-track {
+      stroke: var(--color-outlineVariant);
+    }
+  }
+
+  .pomodoro-overlay-icon {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 2.5em;
+    height: 2.5em;
+    transform: translate(-50%, -50%);
   }
 
   .pomodoro-overlay-text {

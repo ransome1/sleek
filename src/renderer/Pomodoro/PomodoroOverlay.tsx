@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import HelpOutlinedIcon from "@mui/icons-material/HelpOutlined";
+import CircularProgress from "@mui/material/CircularProgress";
 import Link from "@mui/material/Link";
 import { TodoObject } from "@sleek-types";
 import PomodoroIcon from "../../../resources/pomodoro.svg?asset";
@@ -46,6 +47,15 @@ const PomodoroOverlay: React.FC<PomodoroOverlayProps> = ({
   );
   const [isFinished, setIsFinished] = useState<boolean>(false);
   // Reported by the countdown, so the box shows the same number as the file
+  // Reported by the countdown; the ring shows the share of the run that has passed
+  const [remaining, setRemaining] = useState<number>(durationSeconds);
+  const progress =
+    durationSeconds > 0
+      ? Math.min(
+          Math.max(((durationSeconds - remaining) / durationSeconds) * 100, 0),
+          100,
+        )
+      : 100;
   const [spent, setSpent] = useState<number>(0);
   // Translate with a marker, then put the number in its own span; the wording stays in one translation key
   const [before, ...rest] = String(
@@ -82,12 +92,24 @@ const PomodoroOverlay: React.FC<PomodoroOverlayProps> = ({
             className="pomodoro-overlay-header"
             data-testid="pomodoro-overlay-header"
           >
-            <img
-              src={PomodoroIcon}
-              alt="Pomodoro"
-              className="pomodoro-overlay-icon"
-              data-testid="pomodoro-overlay-icon"
-            />
+            <div
+              className="pomodoro-overlay-ring"
+              data-testid="pomodoro-overlay-ring"
+            >
+              <CircularProgress
+                variant="determinate"
+                value={progress}
+                size="4em"
+                enableTrackSlot
+                aria-label="Pomodoro"
+              />
+              <img
+                src={PomodoroIcon}
+                alt="Pomodoro"
+                className="pomodoro-overlay-icon"
+                data-testid="pomodoro-overlay-icon"
+              />
+            </div>
             <PomodoroCountdown
               todoObject={todoObject}
               durationSeconds={durationSeconds}
@@ -95,6 +117,7 @@ const PomodoroOverlay: React.FC<PomodoroOverlayProps> = ({
               runId={runId}
               onFinishedChange={setIsFinished}
               onSpentChange={setSpent}
+              onRemainingChange={setRemaining}
             />
           </div>
           <div className="pomodoro-overlay-text">

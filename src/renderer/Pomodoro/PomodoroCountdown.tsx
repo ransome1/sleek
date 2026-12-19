@@ -27,6 +27,8 @@ interface PomodoroCountdownProps {
   onFinishedChange?: (isFinished: boolean) => void;
   // Called with the finished count on mount and with the new count after each successful write
   onSpentChange?: (spent: number) => void;
+  // Called with the remaining whole seconds on mount and after each change
+  onRemainingChange?: (remaining: number) => void;
 }
 
 const PomodoroCountdown: React.FC<PomodoroCountdownProps> = ({
@@ -36,6 +38,7 @@ const PomodoroCountdown: React.FC<PomodoroCountdownProps> = ({
   runId = 0,
   onFinishedChange,
   onSpentChange,
+  onRemainingChange,
 }) => {
   const [remaining, setRemaining] = useState<number>(durationSeconds);
   const hasWrittenRef = useRef(false);
@@ -77,6 +80,10 @@ const PomodoroCountdown: React.FC<PomodoroCountdownProps> = ({
   useEffect(() => {
     playSound(startSound);
   }, []);
+
+  useEffect(() => {
+    onRemainingChange?.(remaining);
+  }, [remaining, onRemainingChange]);
 
   useEffect(() => {
     onFinishedChange?.(isFinished);
