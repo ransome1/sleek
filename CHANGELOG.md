@@ -2,6 +2,12 @@
 
 All notable changes to sleek will be documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- Fixed a crash ("Cannot convert undefined or null to object") when the saved configuration contains a sorting entry that does not exist. Unknown sorting values are now ignored and logged to the console, and no longer show up with a blank label in the sorting settings.
+
 ## [2.3.0]
 
 ### Added

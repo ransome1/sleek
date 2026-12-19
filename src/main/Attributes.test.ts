@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { attributes, updateAttributes } from "./Attributes";
 import { Sorting } from "../@types/Settings";
-import { TodoObject } from "@sleek-types";
+import { AttributeKey, TodoObject } from "@sleek-types";
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -305,6 +305,54 @@ describe("category sort order", () => {
     updateAttributes([], customSorting, true, false, false);
     expect(Object.keys(attributes)[0]).toBe("due");
     expect(Object.keys(attributes)[1]).toBe("priority");
+  });
+});
+
+// ---------------------------------------------------------------------------
+// unknown sorting values
+// ---------------------------------------------------------------------------
+
+describe("unknown sorting values", () => {
+  beforeEach(reset);
+
+  it("ignores sorting entries without a matching attribute group across both passes", () => {
+    const staleSorting: Sorting[] = [
+      // not an attribute key, can only arrive via the persisted config,
+      // which is not type-checked at runtime
+      { value: "unknown-sorting" as AttributeKey, invert: false },
+      { value: "priority", invert: false },
+      { value: "projects", invert: false },
+      { value: "contexts", invert: false },
+      { value: "due", invert: false },
+      { value: "t", invert: false },
+      { value: "rec", invert: false },
+      { value: "pm", invert: false },
+      { value: "created", invert: false },
+      { value: "completed", invert: false },
+    ];
+    // Pass 1 must not throw and must not create a phantom group
+    updateAttributes(
+      [todo({ priority: "A" })],
+      staleSorting,
+      true,
+      false,
+      false,
+    );
+    expect(
+      (attributes as Record<string, unknown>)["unknown-sorting"],
+    ).toBeUndefined();
+
+    // Pass 2 must not throw on the rebuilt attributes object
+    expect(() =>
+      updateAttributes(
+        [todo({ priority: "A" })],
+        staleSorting,
+        false,
+        false,
+        false,
+      ),
+    ).not.toThrow();
+    expect(attributes.priority["A"].count).toBe(1);
   });
 });
 

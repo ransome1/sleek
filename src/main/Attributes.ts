@@ -184,8 +184,19 @@ function updateAttributes(
   }
 
   // Reorder attribute categories to match the user-defined sort order.
+  // Sorting entries without a matching attribute group (that is, we don't
+  // know them) are dropped.
   attributes = Object.fromEntries(
-    sorting.map((item) => [item.value, attributes[item.value]]),
+    sorting
+      .filter((item) => {
+        if (attributes[item.value] === undefined) {
+          console.warn(
+            `Unknown sorting value "${item.value}" in config, ignoring it`,
+          );
+        }
+        return attributes[item.value] !== undefined;
+      })
+      .map((item) => [item.value, attributes[item.value]]),
   ) as Attributes;
 }
 

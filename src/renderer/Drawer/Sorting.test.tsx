@@ -50,6 +50,30 @@ describe("DrawerSorting", () => {
     expect(getListItemInvertButton("contexts")).toBeInTheDocument();
   });
 
+  it("should not render sorting entries without a known attribute", () => {
+    render(
+      <DrawerSortingComponent
+        settings={createSettings({
+          sorting: [
+            { value: "priority", invert: false },
+            // not a known attribute
+            { value: "unknown-sorting" as Sorting["value"], invert: false },
+            { value: "due", invert: false },
+          ],
+        })}
+      />,
+    );
+
+    expect(getListItemInvertButton("priority")).toBeInTheDocument();
+    expect(getListItemInvertButton("due")).toBeInTheDocument();
+    expect(getListItemValues()).toEqual(["priority", "due"]);
+    // the cleaned list is persisted back, dropping the unknown entry
+    expect(store.setConfig).toHaveBeenCalledWith("sorting", [
+      { value: "priority", invert: false },
+      { value: "due", invert: false },
+    ]);
+  });
+
   it("should hide the sorting list when fileSorting is on", () => {
     render(
       <DrawerSortingComponent

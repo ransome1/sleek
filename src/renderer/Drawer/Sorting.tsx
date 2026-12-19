@@ -35,11 +35,15 @@ const visibleSettings: VisibleSettings = {
 const DrawerSortingComponent: React.FC<DrawerSortingComponentProps> = ({
   settings,
 }) => {
-  const [accordionOrder, setAccordionOrder] = useState<Sorting[]>(
-    settings.sorting,
-  );
-
   const { t } = useTranslation();
+
+  const translatedValues = translatedAttributes(t);
+
+  // Drop entries without a known attribute as they would render with a blank
+  // label. The effect below persists the cleaned list back to the config.
+  const [accordionOrder, setAccordionOrder] = useState<Sorting[]>(
+    settings.sorting.filter((item) => item.value in translatedValues),
+  );
 
   const moveItem = (index: number, direction: "up" | "down"): void => {
     const newAccordionOrder = [...accordionOrder];
@@ -62,8 +66,6 @@ const DrawerSortingComponent: React.FC<DrawerSortingComponentProps> = ({
   useEffect(() => {
     store.setConfig("sorting", accordionOrder);
   }, [accordionOrder]);
-
-  const translatedValues = translatedAttributes(t);
 
   return (
     <div id="Sorting">
