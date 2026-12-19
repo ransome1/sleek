@@ -35,7 +35,12 @@ const Group: React.FC<GroupProps> = memo(
       onNotification,
     });
 
-    if (!value || value.length === 0) {
+    if (
+      value === null ||
+      value === undefined ||
+      value === "" ||
+      value.length === 0
+    ) {
       return (
         <ListItem className="row group">
           <Divider />

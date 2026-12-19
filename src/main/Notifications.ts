@@ -67,6 +67,17 @@ export function CountBadge(
   if (dueDate < thresholdDay) badge.count++;
 }
 
+export function ShowNotification(
+  title: string,
+  body: string,
+  onFailed?: () => void,
+): void {
+  const notification = new Notification({ title, body, silent: false });
+  // "failed" is emitted asynchronously on macOS and Windows only
+  if (onFailed) notification.on("failed", () => onFailed());
+  notification.show();
+}
+
 export function HandleNotification(
   due: string,
   body: string,
@@ -83,12 +94,13 @@ export function HandleNotification(
 
   if (SuppressNotification(dueDate, body, hash, today, thresholdDay)) return;
 
-  const notification = new Notification({
-    title: CreateTitle(dueDate, today),
-    body,
-    silent: false,
+  ShowNotification(CreateTitle(dueDate, today), body, () => {
+    // Refused by the OS: forget the hash so the reminder can be sent again
+    NotificationsStore.set(
+      "notificationHashes",
+      getNotifiedHashes().filter((savedHash) => savedHash !== hash),
+    );
   });
-  notification.show();
 
   const notificationHashes = getNotifiedHashes();
   notificationHashes.push(hash);

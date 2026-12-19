@@ -1,4 +1,4 @@
-import React, { memo } from "react";
+import React, { memo, useContext } from "react";
 import Checkbox from "@mui/material/Checkbox";
 import Tooltip from "@mui/material/Tooltip";
 import CircleChecked from "@mui/icons-material/CheckCircle";
@@ -13,6 +13,7 @@ import { useRowContextMenu } from "../Shared/useRowContextMenu";
 import { escapeHtml } from "../Shared/escapeHtml";
 
 import RendererComponent from "./Renderer";
+import { PomodoroOverlayContext } from "../Pomodoro/usePomodoro";
 import { HandleFilterSelect, IsSelected } from "../Shared";
 import "./Row.scss";
 import {
@@ -63,6 +64,7 @@ const Row: React.FC<RowProps> = memo(
     onNotification,
   }) => {
     const { t } = useTranslation();
+    const { openRowLineNumber } = useContext(PomodoroOverlayContext);
     const { handleContextMenu: handleAttributeContextMenu } =
       useAttributeContextMenu({
         type: "grid-attribute",
@@ -196,6 +198,9 @@ const Row: React.FC<RowProps> = memo(
           tabIndex={0}
           key={todoObject.lineNumber}
           className="row"
+          data-pomodoro-active={
+            openRowLineNumber === todoObject.lineNumber || undefined
+          }
           data-complete={todoObject.complete}
           data-hidden={todoObject.hidden}
           onClick={(event) => handleRowClick(event)}

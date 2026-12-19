@@ -1,6 +1,7 @@
 import { expect, beforeEach, describe, it, vi } from "vitest";
 import crypto from "crypto";
 import { Notification } from "electron";
+import { NotificationsStore } from "./Stores";
 import {
   MustNotify,
   CreateTitle,
@@ -8,6 +9,7 @@ import {
   CountBadge,
   HandleNotification,
   GetToday,
+  ShowNotification,
 } from "./Notifications";
 
 const today = GetToday();
@@ -17,12 +19,17 @@ const lastWeek = today.minus({ weeks: 1 });
 const inFourDays = today.plus({ days: 4 });
 const thresholdDay = today.plus({ days: 5 }); // mirrors the notificationThreshold mock value
 
+const mocks = vi.hoisted(() => ({ notificationsAllowed: true }));
+
 vi.mock("./Stores", () => {
   return {
     SettingsStore: {
       get: vi.fn((key) => {
         if (key === "notificationThreshold") {
           return 5;
+        }
+        if (key === "notificationsAllowed") {
+          return mocks.notificationsAllowed;
         }
         return undefined;
       }),
@@ -70,11 +77,20 @@ vi.mock("./Shared", () => {
 
 vi.mock("electron", () => {
   return {
-    Notification: vi.fn(function () {
-      return {
-        show: vi.fn(),
-      };
-    }),
+    Notification: Object.assign(
+      vi.fn(function () {
+        const handlers: Record<string, (() => void)[]> = {};
+        return {
+          show: vi.fn(),
+          on: vi.fn((event: string, handler: () => void) => {
+            (handlers[event] ||= []).push(handler);
+          }),
+          // test helper: fires every handler registered for the event
+          emit: (event: string) => (handlers[event] || []).forEach((h) => h()),
+        };
+      }),
+      { isSupported: vi.fn(() => true) },
+    ),
     app: {
       getPath: vi.fn().mockReturnValue(""),
     },
@@ -84,7 +100,7 @@ vi.mock("electron", () => {
 vi.mock("./i18n", () => {
   return {
     default: {
-      t: vi.fn(function (k: string, ops: { count: number }) {
+      t: vi.fn(function (k: string, ops: { count: number; spent: number }) {
         switch (k) {
           case "notification.dueToday":
             return `Due today`;
@@ -323,5 +339,75 @@ describe("HandleNotification", () => {
 
     expect(badge.count).toBe(1);
     expect(Notification).not.toHaveBeenCalled();
+  });
+
+  it("should remove the saved hash when the notification emits failed", () => {
+    const body = "failed-body-never-seen-before-xyz";
+    const hash = crypto.createHash("sha256").update(body).digest("hex");
+    HandleNotification(today.toISODate()!, body, { count: 0 });
+
+    const savedWithHash = vi.mocked(NotificationsStore.set).mock.calls[0][1];
+    expect(savedWithHash).toContain(hash);
+
+    vi.mocked(NotificationsStore.set).mockClear();
+    vi.mocked(NotificationsStore.get).mockReturnValueOnce(savedWithHash);
+    const instance = vi.mocked(Notification).mock.results[0].value;
+    instance.emit("failed");
+
+    expect(NotificationsStore.set).toHaveBeenCalledTimes(1);
+    const savedAfterFailed = vi.mocked(NotificationsStore.set).mock
+      .calls[0][1] as string[];
+    expect(savedAfterFailed).not.toContain(hash);
+  });
+
+  it("should keep the saved hash when the notification only shows", () => {
+    const body = "shown-body-never-seen-before-xyz";
+    const hash = crypto.createHash("sha256").update(body).digest("hex");
+    HandleNotification(today.toISODate()!, body, { count: 0 });
+
+    const instance = vi.mocked(Notification).mock.results[0].value;
+    expect(instance.show).toHaveBeenCalledTimes(1);
+    expect(NotificationsStore.set).toHaveBeenCalledTimes(1);
+    expect(vi.mocked(NotificationsStore.set).mock.calls[0][1]).toContain(hash);
+  });
+});
+
+describe("ShowNotification", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it("should create a notification with the given title and body and show it once", () => {
+    ShowNotification("A title", "A body");
+
+    expect(Notification).toHaveBeenCalledTimes(1);
+    expect(Notification).toHaveBeenCalledWith({
+      title: "A title",
+      body: "A body",
+      silent: false,
+    });
+    const instance = vi.mocked(Notification).mock.results[0].value;
+    expect(instance.show).toHaveBeenCalledTimes(1);
+  });
+
+  it("should not attach a failed listener when no callback is given", () => {
+    ShowNotification("A title", "A body");
+
+    const instance = vi.mocked(Notification).mock.results[0].value;
+    expect(instance.on).not.toHaveBeenCalled();
+    expect(instance.show).toHaveBeenCalledTimes(1);
+  });
+
+  it("should attach the failed listener before show when a callback is given", () => {
+    const onFailed = vi.fn();
+    ShowNotification("A title", "A body", onFailed);
+
+    const instance = vi.mocked(Notification).mock.results[0].value;
+    expect(instance.on).toHaveBeenCalledWith("failed", expect.any(Function));
+    expect(instance.on.mock.invocationCallOrder[0]).toBeLessThan(
+      instance.show.mock.invocationCallOrder[0],
+    );
+    instance.emit("failed");
+    expect(onFailed).toHaveBeenCalledTimes(1);
   });
 });

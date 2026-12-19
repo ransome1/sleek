@@ -2,6 +2,13 @@
 
 All notable changes to sleek will be documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- Pomodoro timer for todos with a `pm:` value. The format is `pm:N`, where N is the number of finished pomodori, and `pm:0` is valid. A pomodoro chip shows N. Click the red start button to open a full-screen timer with a countdown. When the countdown reaches 00:00, one finished pomodoro is added to the todo and a notification is shown. You can pause, resume, end, and run the timer again. The timer length is set with `pomodoroDuration` in the format MM:SS, default 25:00.
+- Sounds play when a pomodoro starts and when it ends.
+
 ## [2.3.0]
 
 ### Added

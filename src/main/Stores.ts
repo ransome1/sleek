@@ -177,6 +177,12 @@ const migrations = {
       config.set("undoHistoryLimit", 10);
     }
   },
+  "2.4.0-rc.1": (config) => {
+    console.log("Migrating settings store to 2.4.0-rc.1");
+    if (config.get("pomodoroDuration") === undefined) {
+      config.set("pomodoroDuration", "25:00");
+    }
+  },
 };
 
 const rerenderDefinition = {
@@ -291,6 +297,7 @@ export const SettingsStore = new Store<SettingStore>({
     startMinimized: false,
     enableSafeWrites: true,
     undoHistoryLimit: 10,
+    pomodoroDuration: "25:00",
     showAttributesFromHiddenTodosInDrawer: true,
   },
   migrations,

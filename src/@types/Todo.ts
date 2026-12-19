@@ -20,9 +20,8 @@ export interface TodoObject {
   tString: string | null;
   rec: string | null;
 
+  // Finished pomodori (pm:N), null without a valid pm
   pm: number | null;
-  // Finished pomodoros (the X in pm:X/N), 0 for pm:N, null without a valid pm
-  spent: number | null;
 
   string: string;
   notify: boolean;

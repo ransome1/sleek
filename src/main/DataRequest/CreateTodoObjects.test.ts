@@ -47,9 +47,6 @@ describe("createTodoObject", () => {
     it("sets pomodoros", () => {
       expect(todo.pm).toEqual(4);
     });
-    it("sets spent to 0 for the pm:N form", () => {
-      expect(todo.spent).toEqual(0);
-    });
     it("is not completed", () => {
       expect(todo.completed).toBeFalsy();
     });
@@ -97,6 +94,18 @@ describe("createTodoObject", () => {
       const todo = createTodoObject(1, "todo t:2026-06-01", "t");
       expect(todo.t).toBeNull();
     });
+
+    it("should return the new pm value after a write", () => {
+      const todo = createTodoObject(1, "test pm:0", "pm", "1");
+      expect(todo.pm).toBe(1);
+      expect(todo.string).toContain("pm:1");
+    });
+
+    it("should keep pm and string in agreement when pm is set to 0", () => {
+      const todo = createTodoObject(1, "test pm:3", "pm", "0");
+      expect(todo.pm).toBe(0);
+      expect(todo.string).toContain("pm:0");
+    });
   });
 
   describe("date handling", () => {
@@ -118,24 +127,27 @@ describe("createTodoObject", () => {
       expect(todo.completed).toBeNull();
       expect(todo.created).toBeNull();
     });
-    it("reads pm:spent/N as an estimate with spent finished", () => {
+    it("reads pm:0 as zero finished pomodori", () => {
+      const todo = createTodoObject(1, "todo pm:0");
+      expect(todo.pm).toEqual(0);
+    });
+    it("does not read the old pm:S/N form", () => {
       const todo = createTodoObject(1, "todo pm:1/3");
-      expect(todo.pm).toEqual(3);
-      expect(todo.spent).toEqual(1);
+      expect(todo.pm).toBeNull();
+      expect(todo.string).toEqual("todo pm:1/3");
     });
-    it("accepts spent higher than the estimate", () => {
-      const todo = createTodoObject(1, "todo pm:15/3");
-      expect(todo.pm).toEqual(3);
-      expect(todo.spent).toEqual(15);
+    it.each([
+      "pm:2/x",
+      "pm:2.5",
+      "pm:-1",
+      "pm:/3",
+      "pm:1/2/3",
+      "pm:2x",
+      "pm:1/3",
+    ])("ignores invalid pomodoro value %s", (token) => {
+      const todo = createTodoObject(1, `todo ${token}`);
+      expect(todo.pm).toBeNull();
     });
-    it.each(["pm:2/x", "pm:2.5", "pm:-1", "pm:/3", "pm:1/2/3", "pm:2x"])(
-      "ignores invalid pomodoro value %s",
-      (token) => {
-        const todo = createTodoObject(1, `todo ${token}`);
-        expect(todo.pm).toBeNull();
-        expect(todo.spent).toBeNull();
-      },
-    );
     it("trashes invalid pomodoro value", () => {
       const todo = createTodoObject(1, "todo pm:invalid");
       expect(todo.pm).toBeNull();

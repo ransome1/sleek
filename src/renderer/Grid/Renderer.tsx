@@ -64,7 +64,7 @@ const createExpressions = (
   { pattern: /(?:^|\s)@(\S+)/, type: "contexts", key: "@" },
   { pattern: /(?:^|\s)\+(\S+)/, type: "projects", key: "+" },
   { pattern: /(?:^|\s)h:1\b/, type: "hidden", key: "h:1" },
-  { pattern: /(?:^|\s)pm:(\d+(?:\/\d+)?)(?=\s|$)/, type: "pm", key: "pm:" },
+  { pattern: /(?:^|\s)pm:(\d+)(?=\s|$)/, type: "pm", key: "pm:" },
   { pattern: /(?:^|\s)rec:([^ ]+)/, type: "rec", key: "rec:" },
   {
     pattern: /\b([a-zA-Z][a-zA-Z0-9+.-]*:\/\/\S+)/,
@@ -77,10 +77,6 @@ const createExpressions = (
     key: "custom-tag",
   },
 ];
-
-// "1/3" -> "3". The estimate is what filtering and the context menu use.
-const getPomodoroEstimate = (value: string): string =>
-  value.split("/").pop() ?? value;
 
 const createReplacements = ({
   todoObject,
@@ -146,8 +142,6 @@ const createReplacements = ({
     />
   ),
   pm: (value, type) => {
-    // The chip shows the full text (1/3), filtering and the context menu use the estimate
-    const estimate = getPomodoroEstimate(value);
     return (
       <span className="pomodoro-chip">
         <button
@@ -155,21 +149,21 @@ const createReplacements = ({
           onClick={() =>
             HandleFilterSelect(
               type as AttributeKey,
-              [estimate],
+              [value],
               filters,
               false,
               null,
             )
           }
           onContextMenu={(e) =>
-            handleContextMenu(e, estimate, type as AttributeKey)
+            handleContextMenu(e, value, type as AttributeKey)
           }
           data-testid={`datagrid-button-${type}`}
         >
           <img src={PomodoroIcon} alt="Pomodoro" />
           {value}
         </button>
-        <PomodoroStartButton />
+        <PomodoroStartButton todoObject={todoObject} />
       </span>
     );
   },
@@ -277,11 +271,7 @@ const ParagraphRenderer = ({
               : `${matchInfo.type}-${matchInfo.value}-${elementIndex}`
           }
           className={
-            IsSelected(matchInfo.type, filters, [
-              matchInfo.type === "pm"
-                ? getPomodoroEstimate(matchInfo.value)
-                : matchInfo.value,
-            ])
+            IsSelected(matchInfo.type, filters, [matchInfo.value])
               ? "selected filter"
               : "filter"
           }

@@ -12,9 +12,13 @@ const mocks = vi.hoisted(() => ({
   writeSingleTodoToFile: vi.fn(),
   writeToFile: vi.fn(),
   readFileContent: vi.fn(),
+  showNotification: vi.fn(),
+  notificationsAllowed: true,
+  settingsGet: vi.fn(),
   getActiveFile: vi.fn(),
   takeUndo: vi.fn(),
   takeRedo: vi.fn(),
+  linesInFile: [] as string[],
 }));
 
 vi.mock("electron", () => ({
@@ -39,7 +43,7 @@ vi.mock("./Stores", () => ({
   ColorsStore: {},
   FiltersStore: {},
   NotificationsStore: {},
-  SettingsStore: {},
+  SettingsStore: { get: mocks.settingsGet },
 }));
 
 vi.mock("./DataRequest/DataRequest", () => ({
@@ -49,6 +53,7 @@ vi.mock("./DataRequest/DataRequest", () => ({
 
 vi.mock("./DataRequest/CreateTodoObjects", () => ({
   createTodoObject: mocks.createTodoObject,
+  linesInFile: mocks.linesInFile,
 }));
 
 vi.mock("./File/Write", () => ({
@@ -86,6 +91,25 @@ vi.mock("./File/Dialog", () => ({
 
 vi.mock("./Shared", () => ({
   HandleError: mocks.handleError,
+}));
+
+vi.mock("./Notifications", () => ({
+  ShowNotification: mocks.showNotification,
+}));
+
+vi.mock("./i18n", () => ({
+  default: {
+    t: vi.fn((key: string, options?: { spent: number }) => {
+      switch (key) {
+        case "pomodoro.endPrompt.headline":
+          return "Pomodoro timer";
+        case "pomodoro.overlay.running":
+          return `Pomodori spent on this task: ${options?.spent}`;
+        default:
+          return key;
+      }
+    }),
+  },
 }));
 
 vi.mock("./IpcMain", () => ({
@@ -173,6 +197,107 @@ describe("mutation IPC handlers", () => {
     });
   });
 
+  describe("pomodoroFinished", () => {
+    // Minimal stand-in for the parser: the pm:N token and the line text
+    const fakeCreateTodoObject = (
+      lineNumber: number,
+      string: string,
+      type?: string,
+      value?: string,
+    ) => {
+      let text = string;
+      if (type === "pm") text = `${text.replace(/ pm:\d+/, "")} pm:${value}`;
+      const match = text.match(/pm:(\d+)/);
+      return {
+        lineNumber,
+        string: text,
+        pm: match ? parseInt(match[1], 10) : null,
+      };
+    };
+
+    beforeEach(() => {
+      mocks.notificationsAllowed = true;
+      mocks.settingsGet.mockImplementation((key: string) =>
+        key === "notificationsAllowed" ? mocks.notificationsAllowed : undefined,
+      );
+      mocks.createTodoObject.mockImplementation(fakeCreateTodoObject);
+      mocks.linesInFile.length = 0;
+      mocks.linesInFile.push("first", "Task pm:2");
+    });
+
+    it("writes N+1, refreshes, notifies and replies when the line matches", () => {
+      const event = createEvent();
+      handlers.pomodoroFinished(event, 1, "Task pm:2");
+
+      expect(mocks.writeSingleTodoToFile).toHaveBeenCalledWith(
+        1,
+        "Task pm:3",
+        true,
+      );
+      expect(mocks.dataRequest).toHaveBeenCalledWith("active search");
+      expect(event.reply).toHaveBeenCalledWith("requestData", requestedData);
+      expect(mocks.settingsGet).toHaveBeenCalledWith("notificationsAllowed");
+      expect(mocks.showNotification).toHaveBeenCalledTimes(1);
+      expect(mocks.showNotification).toHaveBeenCalledWith(
+        "Pomodoro timer",
+        "Pomodori spent on this task: 3",
+      );
+      expect(event.reply).toHaveBeenCalledWith("pomodoroFinished", {
+        lineNumber: 1,
+        string: "Task pm:3",
+        pm: 3,
+      });
+      expect(
+        mocks.writeSingleTodoToFile.mock.invocationCallOrder[0],
+      ).toBeLessThan(mocks.showNotification.mock.invocationCallOrder[0]);
+    });
+
+    it("writes pm:1 when the line has no pm yet", () => {
+      mocks.linesInFile[1] = "Task";
+      handlers.pomodoroFinished(createEvent(), 1, "Task");
+
+      expect(mocks.writeSingleTodoToFile).toHaveBeenCalledWith(
+        1,
+        "Task pm:1",
+        true,
+      );
+    });
+
+    it("writes nothing, sends nothing and shows nothing when the text differs", () => {
+      const event = createEvent();
+      handlers.pomodoroFinished(event, 1, "Other task pm:2");
+
+      expect(mocks.writeSingleTodoToFile).not.toHaveBeenCalled();
+      expect(mocks.showNotification).not.toHaveBeenCalled();
+      expect(event.reply).not.toHaveBeenCalled();
+    });
+
+    it("writes nothing when the line number is out of range", () => {
+      const event = createEvent();
+      handlers.pomodoroFinished(event, 7, "Task pm:2");
+
+      expect(mocks.writeSingleTodoToFile).not.toHaveBeenCalled();
+      expect(mocks.showNotification).not.toHaveBeenCalled();
+      expect(event.reply).not.toHaveBeenCalled();
+    });
+
+    it("still writes but shows no notification when notificationsAllowed is false", () => {
+      mocks.notificationsAllowed = false;
+      const event = createEvent();
+      handlers.pomodoroFinished(event, 1, "Task pm:2");
+
+      expect(mocks.writeSingleTodoToFile).toHaveBeenCalledWith(
+        1,
+        "Task pm:3",
+        true,
+      );
+      expect(mocks.showNotification).not.toHaveBeenCalled();
+      expect(event.reply).toHaveBeenCalledWith(
+        "pomodoroFinished",
+        expect.objectContaining({ pm: 3 }),
+      );
+    });
+  });
   it("refreshes after persisting the final completion state", () => {
     const event = createEvent();
 

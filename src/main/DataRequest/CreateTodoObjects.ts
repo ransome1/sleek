@@ -61,8 +61,10 @@ function createTodoObject(
   const hidden = extensions.some(
     (extension) => extension.key === "h" && extension.value === "1",
   );
+  // Read pm from the updated object so it matches `string` after a write
   const stringPm: string | null =
-    extensions.find((extension) => extension.key === "pm")?.value || null;
+    JsTodoTxtObject.extensions().find((extension) => extension.key === "pm")
+      ?.value || null;
   const rec =
     extensions.find((extension) => extension.key === "rec")?.value || null;
   const createdRaw = JsTodoTxtObject.created();
@@ -87,14 +89,9 @@ function createTodoObject(
       ? existingPriority
       : pri;
 
-  // Strict: "N" or "spent/N" with whole numbers only, anything else is ignored
-  let pm: number | null = null;
-  let spent: number | null = null;
-  const pmMatch = stringPm?.match(/^(?:(\d+)\/)?(\d+)$/);
-  if (pmMatch) {
-    pm = parseInt(pmMatch[2], 10);
-    spent = pmMatch[1] !== undefined ? parseInt(pmMatch[1], 10) : 0;
-  }
+  // Strict: "N" (finished pomodori) with whole numbers only, anything else is ignored
+  const pm: number | null =
+    stringPm && /^\d+$/.test(stringPm) ? parseInt(stringPm, 10) : null;
 
   return {
     lineNumber,
@@ -113,7 +110,6 @@ function createTodoObject(
     rec,
     hidden,
     pm,
-    spent,
     string: content,
   };
 }

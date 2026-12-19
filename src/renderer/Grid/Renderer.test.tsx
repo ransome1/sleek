@@ -46,7 +46,6 @@ const createTodoObject = (overrides: Partial<TodoObject>): TodoObject =>
     tString: null,
     rec: null,
     pm: null,
-    spent: null,
     string: "",
     notify: false,
     ...overrides,
@@ -146,15 +145,16 @@ describe("Renderer", () => {
     expect(button.querySelector('img[alt="Pomodoro"]')).not.toBeNull();
   });
 
-  it("should show the full pm:spent/N text on the chip and filter by the estimate", () => {
-    renderBody("Study pm:1/3");
+  it("should show the chip and the start button for pm:0 and filter by 0", () => {
+    renderBody("Study pm:0");
 
     const button = screen.getByTestId("datagrid-button-pm");
-    expect(button).toHaveTextContent("1/3");
+    expect(button).toHaveTextContent("0");
+    expect(screen.getByTestId("datagrid-button-pm-start")).toBeTruthy();
     fireEvent.click(button);
     expect(HandleFilterSelect).toHaveBeenCalledWith(
       "pm",
-      ["3"],
+      ["0"],
       {},
       false,
       null,
@@ -162,23 +162,26 @@ describe("Renderer", () => {
   });
 
   it("should render the start icon as an always visible part of the pomodoro chip", () => {
-    renderBody("Study pm:15/3");
+    renderBody("Study pm:15");
 
-    expect(screen.getByTestId("datagrid-button-pm")).toHaveTextContent("15/3");
+    expect(screen.getByTestId("datagrid-button-pm")).toHaveTextContent("15");
     const start = screen.getByTestId("datagrid-button-pm-start");
     expect(start).toHaveClass("pomodoro-start");
     expect(start.closest(".pomodoro-chip")).not.toBeNull();
   });
 
-  it.each(["Study pm:2/x", "Study pm:2.5", "Study pm:-1", "Study"])(
-    "should render no pm chip and no start icon for %s",
-    (body) => {
-      renderBody(body);
+  it.each([
+    "Study pm:2/x",
+    "Study pm:1/3",
+    "Study pm:2.5",
+    "Study pm:-1",
+    "Study",
+  ])("should render no pm chip and no start icon for %s", (body) => {
+    renderBody(body);
 
-      expect(screen.queryByTestId("datagrid-button-pm")).toBeNull();
-      expect(screen.queryByTestId("datagrid-button-pm-start")).toBeNull();
-    },
-  );
+    expect(screen.queryByTestId("datagrid-button-pm")).toBeNull();
+    expect(screen.queryByTestId("datagrid-button-pm-start")).toBeNull();
+  });
 
   it("should render plain https URL as a link without a target attribute", () => {
     // CHARACTERIZATION: records current behavior; the markdown link override drops target and title

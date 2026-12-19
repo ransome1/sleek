@@ -7,7 +7,7 @@ import {
   ColorsStore,
 } from "./Stores";
 import { dataRequest, searchString } from "./DataRequest/DataRequest";
-import { createTodoObject } from "./DataRequest/CreateTodoObjects";
+import { createTodoObject, linesInFile } from "./DataRequest/CreateTodoObjects";
 import {
   writeSingleTodoToFile,
   removeLineFromFile,
@@ -30,6 +30,8 @@ import {
 import { openFile, createFile } from "./File/Dialog";
 import { HandleError } from "./Shared";
 import { handleRenameFilterValue, handleDeleteFilterValue } from "./IpcMain";
+import { ShowNotification } from "./Notifications";
+import i18n from "./i18n";
 import path from "path";
 
 interface IpcHandlerEntry {
@@ -383,6 +385,44 @@ function handleAppGetVersion(event: IpcMainEvent): void {
   event.returnValue = app.getVersion();
 }
 
+function handlePomodoroFinished(
+  event: IpcMainEvent,
+  lineNumber: number,
+  string: string,
+): void {
+  try {
+    // Write only if the line is still the one the timer started from
+    const current = linesInFile?.[lineNumber];
+    if (current === undefined) return;
+    if (
+      createTodoObject(lineNumber, current).string !==
+      createTodoObject(lineNumber, string).string
+    )
+      return;
+
+    const finished = (createTodoObject(lineNumber, current).pm ?? 0) + 1;
+    const updated = createTodoObject(
+      lineNumber,
+      current,
+      "pm",
+      String(finished),
+    );
+    writeSingleTodoToFile(lineNumber, updated.string, true);
+    refreshRequestedData(event);
+
+    // Shown once per finished pomodoro run; no hash de-duplication, each finish is a new event
+    if (SettingsStore.get("notificationsAllowed")) {
+      ShowNotification(
+        i18n.t("pomodoro.endPrompt.headline"),
+        i18n.t("pomodoro.overlay.running", { spent: finished }),
+      );
+    }
+    event.reply("pomodoroFinished", updated);
+  } catch (error) {
+    if (error instanceof Error) HandleError(error);
+  }
+}
+
 // ─── Undo / redo handlers ────────────────────────────────────────────────
 
 function restoreFromHistory(
@@ -557,6 +597,10 @@ export const ipcHandlers: IpcHandlerEntry[] = [
   {
     channel: "updateTodoObject",
     handler: handleUpdateTodoObject,
+  },
+  {
+    channel: "pomodoroFinished",
+    handler: handlePomodoroFinished,
   },
   {
     channel: "renameFilterValue",

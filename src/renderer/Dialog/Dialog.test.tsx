@@ -27,7 +27,6 @@ const createTodoObject = (overrides: Partial<TodoObject> = {}): TodoObject =>
     tString: null,
     rec: null,
     pm: null,
-    spent: null,
     string: "Buy milk",
     notify: false,
     ...overrides,
@@ -347,7 +346,10 @@ describe("Dialog", () => {
   });
 
   it("should send pm as an empty string when the pomodoro field is cleared", () => {
-    renderDialog({ todoObject: createTodoObject({ lineNumber: 3, pm: 2 }) });
+    renderDialog({
+      todoObject: createTodoObject({ lineNumber: 3, pm: 2 }),
+      attributeFields: createTodoObject({ pm: 2 }),
+    });
 
     fireEvent.change(
       within(screen.getByTestId("dialog-picker-pomodoro")).getByRole(
@@ -366,8 +368,17 @@ describe("Dialog", () => {
     );
   });
 
-  it("should show 0 in the pomodoro field when attributeFields is null even though the todo has pm 2", () => {
+  it("should show an empty pomodoro field when attributeFields is null even though the todo has pm 2", () => {
     renderDialog({ todoObject: createTodoObject({ lineNumber: 3, pm: 2 }) });
+
+    expect(getPomodoroInput().value).toBe("");
+  });
+
+  it("should show 0 in the pomodoro field when attributeFields has pm 0", () => {
+    renderDialog({
+      todoObject: createTodoObject({ lineNumber: 3, pm: 0 }),
+      attributeFields: createTodoObject({ pm: 0 }),
+    });
 
     expect(getPomodoroInput().value).toBe("0");
   });
@@ -384,7 +395,7 @@ describe("Dialog", () => {
   it("should send updateTodoObject with the typed pomodoro value as a string", () => {
     // CHARACTERIZATION: records current behavior; suspected bug, to be fixed in a later phase
     // The field is driven by attributeFields only, which is null here, so the field
-    // stays at "0" after the change event (the typed value is not kept in the field).
+    // stays empty after the change event (the typed value is not kept in the field).
     renderDialog({ todoObject: createTodoObject({ lineNumber: 3, pm: 2 }) });
 
     fireEvent.change(getPomodoroInput(), { target: { value: "5" } });
@@ -397,10 +408,10 @@ describe("Dialog", () => {
       "5",
       false,
     );
-    expect(getPomodoroInput().value).toBe("0");
+    expect(getPomodoroInput().value).toBe("");
   });
 
-  it("should send updateTodoObject with null when the pomodoro field is changed to 0", () => {
+  it("should send 0 when the pomodoro field is changed to 0", () => {
     renderDialog({
       todoObject: createTodoObject({ lineNumber: 3, pm: 2 }),
       attributeFields: createTodoObject({ pm: 2 }),
@@ -413,7 +424,7 @@ describe("Dialog", () => {
       3,
       "Buy milk",
       "pm",
-      null,
+      "0",
       false,
     );
   });

@@ -38,6 +38,7 @@ export interface SettingStore {
   thresholdDateInTheFuture: boolean;
   enableSafeWrites: boolean;
   undoHistoryLimit: number;
+  pomodoroDuration: string;
 
   files: File[];
   sorting: Sorting[];

@@ -92,16 +92,6 @@ describe("sortTodoObjects", () => {
     ).toBe(1);
   });
 
-  it("sorts pm by the estimate, not by spent", () => {
-    expect(
-      sortTodoObjects(
-        createTodoObject(1, "1st Todo pm:15/3"),
-        createTodoObject(1, "2nd Todo pm:1/4"),
-        [{ value: "pm", invert: false }],
-      ),
-    ).toBe(-1);
-  });
-
   it("handles numbers", () => {
     expect(
       sortTodoObjects(

@@ -135,6 +135,20 @@ describe("SettingsStore defaults", () => {
     );
   });
 
+  it("should set pomodoroDuration to 25:00 in the 2.4.0-rc.1 step only when it is missing", () => {
+    const migration = findStoreOptions("config").migrations?.["2.4.0-rc.1"];
+    expect(migration).toBeDefined();
+
+    const missingStore = createFakeStore();
+    migration?.(missingStore);
+    expect(missingStore.get("pomodoroDuration")).toBe("25:00");
+
+    const existingStore = createFakeStore();
+    existingStore.set("pomodoroDuration", "50:00");
+    migration?.(existingStore);
+    expect(existingStore.get("pomodoroDuration")).toBe("50:00");
+  });
+
   it("should not include keys that a later migration deletes", () => {
     const settingsOptions = findStoreOptions("config");
     const defaults = settingsOptions.defaults ?? {};

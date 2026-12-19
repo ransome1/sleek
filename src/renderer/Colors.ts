@@ -202,17 +202,15 @@ export function getCssVariables(theme: ColorTheme): Record<string, string> {
   Object.entries(colors.attributes.priority).forEach(([key, priorityColor]) => {
     vars[`--priority-${key}`] = priorityColor.background;
     vars[`--priority-${key}-selected`] = priorityColor.selected.background;
-
-    // Add pomodoro colors for current theme
-    vars["--pomodoro-text"] = pomodoroColors.text;
-    vars["--pomodoro-bg"] = pomodoroColors.background;
-    vars["--pomodoro-selected-text"] = pomodoroColors.selected.text;
-    vars["--pomodoro-selected-bg"] = pomodoroColors.selected.background;
-    vars["--pomodoro-badge-text"] = pomodoroColors.background;
-    vars["--pomodoro-badge-bg"] = pomodoroColors.text;
   });
 
   // Add pomodoro colors for current theme
+  vars["--pomodoro-text"] = pomodoroColors.text;
+  vars["--pomodoro-bg"] = pomodoroColors.background;
+  vars["--pomodoro-selected-text"] = pomodoroColors.selected.text;
+  vars["--pomodoro-selected-bg"] = pomodoroColors.selected.background;
+  vars["--pomodoro-badge-text"] = pomodoroColors.background;
+  vars["--pomodoro-badge-bg"] = pomodoroColors.text;
 
   // Add navigation colors for current theme
   vars["--navigation-icon-color"] = navigationColors.iconColor;

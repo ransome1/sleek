@@ -110,4 +110,17 @@ describe("groupTodoObjects", () => {
     expect(r[0].visible).toBeTruthy();
     expect(r[1].visible).toBeTruthy();
   });
+
+  it("groups pm:0 under 0, not under no value", () => {
+    const input: TodoObject[] = [
+      createTodoObject(1, "No pomodoro"),
+      createTodoObject(2, "Zero pm:0"),
+      createTodoObject(3, "Two pm:2"),
+    ];
+
+    const r = groupTodoObjects(input, "pm");
+
+    expect(r.map((group) => group.title)).toEqual([0, 2, null]);
+    expect(r[0].todoObjects[0].body).toBe("Zero pm:0");
+  });
 });

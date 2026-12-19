@@ -44,7 +44,7 @@ const DialogComponent: React.FC<DialogComponentProps> = memo(
     const [dueDate, setDueDate] = useState<string | null>(null);
     const [thresholdDate, setThresholdDate] = useState<string | null>(null);
     const [recurrence, setRecurrence] = useState<string | null>(null);
-    const [pomodoro, setPomodoro] = useState<number | string>(0);
+    const [pomodoro, setPomodoro] = useState<number | string>("");
     const [textFieldValue, setTextFieldValue] = useState<string>("");
     const numRowsWithContent = textFieldValue
       ?.split("\n")
@@ -97,7 +97,7 @@ const DialogComponent: React.FC<DialogComponentProps> = memo(
         setDueDate(todoObject?.due || null);
         setThresholdDate(todoObject?.t || null);
         setRecurrence(todoObject?.rec || null);
-        setPomodoro(todoObject?.pm || 0);
+        setPomodoro(todoObject?.pm ?? "");
       }
     };
 
@@ -117,8 +117,6 @@ const DialogComponent: React.FC<DialogComponentProps> = memo(
           if (dateValue && dateValue.isValid)
             updatedValue = dateValue.toFormat("yyyy-MM-dd");
           else updatedValue = null;
-        } else if (type === "pm") {
-          updatedValue = value === "0" ? null : value;
         } else {
           updatedValue = value;
         }

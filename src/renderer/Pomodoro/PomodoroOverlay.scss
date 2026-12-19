@@ -1,0 +1,109 @@
+// Layers: dim layer 11 (above navigation 10), open row 12, box 13; MUI dialogs (1300+) stay above.
+.pomodoro-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 11;
+  background: color-mix(in srgb, var(--color-background) 85%, transparent);
+}
+
+// Lifts the open pomodoro row above the dim layer
+.row[data-pomodoro-active] {
+  position: relative;
+  z-index: 12;
+}
+
+// A sibling of the dim layer, not a child, so the box is not trapped in its stacking context.
+// The wrapper ignores clicks so the row stays clickable around the box.
+.pomodoro-overlay-content {
+  position: fixed;
+  inset: 0;
+  z-index: 13;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  pointer-events: none;
+
+  // Same pattern as the welcome screen container
+  .pomodoro-overlay-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1em;
+    padding: 1.5em;
+    max-width: 500px;
+    border-radius: var(--radius);
+    background-color: var(--color-background);
+    border: 0.15em dashed var(--color-outlineVariant);
+    text-align: center;
+    pointer-events: auto;
+  }
+
+  .pomodoro-overlay-header {
+    display: flex;
+    align-items: center;
+    gap: 0.5em;
+  }
+
+  .pomodoro-overlay-icon {
+    width: 4em;
+    height: 4em;
+  }
+
+  .pomodoro-overlay-text {
+    display: flex;
+    align-items: center;
+    gap: 0.5em;
+    line-height: 1;
+    color: var(--color-onSurface);
+  }
+
+  .pomodoro-overlay-count {
+    color: var(--pomodoro-selected-bg);
+    font-weight: bold;
+  }
+
+  .pomodoro-overlay-text a {
+    display: flex;
+    align-items: center;
+    line-height: 0;
+  }
+
+  .pomodoro-overlay-help {
+    display: block;
+    width: 1em;
+    height: 1em;
+    color: var(--pomodoro-selected-bg);
+    margin: 0;
+  }
+
+  .pomodoro-overlay-buttons {
+    display: flex;
+    gap: 0.5em;
+
+    button {
+      padding: 0.5em 1.5em;
+      font-size: 1em;
+      cursor: pointer;
+      border: 2px solid var(--pomodoro-selected-bg);
+      border-radius: var(--radius);
+      background: var(--pomodoro-selected-bg);
+      color: var(--pomodoro-selected-text);
+    }
+
+    // Outline variant: no background, dashed border as wide as the box outline
+    button.pomodoro-overlay-button-run-again {
+      border: 0.15em dashed var(--pomodoro-selected-bg);
+      background: none;
+      color: var(--pomodoro-selected-bg);
+    }
+  }
+}
+
+// Rendered inside the overlay box, right of the icon
+.pomodoro-countdown {
+  font-weight: bold;
+  font-size: 4em;
+  line-height: 100%;
+  letter-spacing: -0.05em;
+  color: var(--pomodoro-selected-bg);
+}

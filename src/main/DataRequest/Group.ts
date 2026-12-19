@@ -9,7 +9,12 @@ const groupTodoObjects = (
   const grouped: TodoGroups = {};
 
   for (const todoObject of todoObjects) {
-    const groupKey = todoObject[attributeKey] || null;
+    const attributeValue = todoObject[attributeKey];
+    // 0 is a real value (pm:0), only a missing value is "no value"
+    const groupKey =
+      attributeValue === undefined || attributeValue === ""
+        ? null
+        : attributeValue;
     if (!grouped[groupKey]) {
       grouped[groupKey] = {
         title: groupKey,

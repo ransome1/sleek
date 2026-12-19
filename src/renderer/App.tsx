@@ -12,6 +12,7 @@ import { useIpcRenderer } from "./hooks/useIpcRenderer";
 import { useTodoData } from "./hooks/useTodoData";
 import { useTodoDialog } from "./hooks/useTodoDialog";
 import { useUndo } from "./hooks/useUndo";
+import { parsePomodoroDuration } from "./Pomodoro/pomodoroDuration";
 
 import NavigationComponent from "./Navigation";
 import GridComponent from "./Grid/Grid";
@@ -28,6 +29,8 @@ import { I18nextProvider } from "react-i18next";
 import { i18n } from "./Settings/LanguageSelector";
 import Settings from "./Settings/Settings";
 import Prompt from "./Prompt";
+import PomodoroOverlay from "./Pomodoro/PomodoroOverlay";
+import { PomodoroOverlayContext, usePomodoro } from "./Pomodoro/usePomodoro";
 import "./App.scss";
 import "./Buttons.scss";
 import "./Form.scss";
@@ -59,6 +62,12 @@ const App = (): JSX.Element => {
   const [welcomeScreenShown, setWelcomeScreenShown] = useState<boolean>(
     settings.welcomeScreenShown ?? false,
   );
+  const {
+    pomodoroTodo,
+    pomodoroOverlayValue,
+    isPomodoroPromptOpen,
+    handlePomodoroEscape,
+  } = usePomodoro({ promptItem, setPromptItem });
   const theme = useAppearance(settings);
   const searchFieldRef = useRef<HTMLInputElement>(null);
 
@@ -144,7 +153,7 @@ const App = (): JSX.Element => {
                 </>
               )}
               {todoData && headers && headers.availableObjects > 0 && (
-                <>
+                <PomodoroOverlayContext.Provider value={pomodoroOverlayValue}>
                   <GridComponent
                     todoData={todoData}
                     filters={filters}
@@ -156,7 +165,7 @@ const App = (): JSX.Element => {
                     headers={headers}
                     searchString={searchString}
                   />
-                </>
+                </PomodoroOverlayContext.Provider>
               )}
               {headers && (
                 <SplashScreen
@@ -167,6 +176,15 @@ const App = (): JSX.Element => {
               )}
             </div>
           </div>
+          {pomodoroTodo !== null && (
+            <PomodoroOverlay
+              key={pomodoroTodo.lineNumber}
+              todoObject={pomodoroTodo}
+              durationSeconds={parsePomodoroDuration(settings.pomodoroDuration)}
+              isPromptOpen={isPomodoroPromptOpen}
+              onEscape={handlePomodoroEscape}
+            />
+          )}
           {dialogOpen ? (
             <DialogComponent
               todoObject={todoObject}

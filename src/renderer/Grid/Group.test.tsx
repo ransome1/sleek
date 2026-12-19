@@ -44,4 +44,35 @@ describe("Group", () => {
       null,
     );
   });
+
+  it("should show a heading for the value 0 instead of a divider", () => {
+    // The main process sends the number 0 for pm:0
+    render(
+      <Group
+        attributeKey="pm"
+        value={0 as unknown as string}
+        filters={null}
+        setContextMenu={vi.fn()}
+        settings={null}
+      />,
+    );
+
+    expect(screen.getByTestId("datagrid-group-button-pm")).toHaveTextContent(
+      "0",
+    );
+  });
+
+  it("should show a divider when the value is null", () => {
+    const { container } = render(
+      <Group
+        attributeKey="pm"
+        value={null}
+        filters={null}
+        setContextMenu={vi.fn()}
+        settings={null}
+      />,
+    );
+
+    expect(container.querySelector("hr")).not.toBeNull();
+  });
 });

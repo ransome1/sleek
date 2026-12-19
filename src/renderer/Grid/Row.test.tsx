@@ -41,7 +41,6 @@ const todoObject = {
   tString: null,
   rec: null,
   pm: null,
-  spent: null,
   notify: false,
 } as unknown as TodoObject;
 
