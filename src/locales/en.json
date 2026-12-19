@@ -77,7 +77,7 @@
   "shared.attributeMapping.contexts": "Contexts",
   "shared.attributeMapping.priority": "Priority",
   "shared.attributeMapping.rec": "Recurrence",
-  "shared.attributeMapping.pm": "Pomodoros",
+  "shared.attributeMapping.pm": "Pomodori",
   "shared.attributeMapping.created": "Creation date",
   "shared.attributeMapping.completed": "Completion date",
   "splashscreen.noFiles.text": "Open an existing todo.txt file or create a new one",

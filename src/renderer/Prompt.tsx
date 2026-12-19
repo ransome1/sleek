@@ -32,6 +32,14 @@ const PromptComponent: React.FC<PromptComponentProps> = ({
       event.preventDefault();
       event.stopPropagation();
 
+      // A focused button is pressed through its own onClick, so validation
+      // runs like a mouse click. preventDefault above stops the browser's own
+      // click, so the button is not pressed twice.
+      if (event.target instanceof HTMLButtonElement) {
+        event.target.click();
+        return;
+      }
+
       const buttonToTrigger = promptItem?.enterKeyTriggersButton ?? 1;
       const handler =
         buttonToTrigger === 1 ? promptItem?.onButton1 : promptItem?.onButton2;

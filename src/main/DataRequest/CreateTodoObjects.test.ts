@@ -44,7 +44,7 @@ describe("createTodoObject", () => {
     it("sets context", () => {
       expect(todo.contexts).toEqual(["context"]);
     });
-    it("sets pomodoros", () => {
+    it("sets pomodori", () => {
       expect(todo.pm).toEqual(4);
     });
     it("is not completed", () => {

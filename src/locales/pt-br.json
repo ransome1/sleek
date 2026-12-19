@@ -173,7 +173,7 @@
   "pomodoro.startTimer": "Iniciar temporizador pomodoro",
   "pomodoro.endPrompt.headline": "Temporizador pomodoro",
   "pomodoro.endPrompt.text": "O temporizador pomodoro está pausado. Deseja encerrá-lo?",
-  "pomodoro.overlay.running": "Pomodoros gastos nesta tarefa: {{spent}}",
+  "pomodoro.overlay.running": "Pomodori gastos nesta tarefa: {{spent}}",
   "pomodoro.overlay.pause": "Pausar temporizador",
   "pomodoro.overlay.resume": "Retomar temporizador",
   "pomodoro.overlay.end": "Encerrar temporizador",

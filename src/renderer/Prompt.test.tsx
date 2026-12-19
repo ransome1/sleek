@@ -233,6 +233,143 @@ describe("Prompt characterization", () => {
     expect(setPromptItem).not.toHaveBeenCalled();
   });
 
+  describe("Enter on a focused button", () => {
+    const renderTwoButtons = (
+      extra: Partial<React.ComponentProps<typeof Prompt>["promptItem"]> = {},
+    ) => {
+      const onButton1 = vi.fn();
+      const onButton2 = vi.fn();
+      const onClose = vi.fn();
+      const setPromptItem = vi.fn();
+      render(
+        <Prompt
+          open
+          onClose={onClose}
+          promptItem={{
+            ...basePromptItem,
+            button2: "No",
+            button2Key: "no",
+            onButton1,
+            onButton2,
+            ...extra,
+          }}
+          setPromptItem={setPromptItem}
+          setContextMenu={vi.fn()}
+        />,
+      );
+      return { onButton1, onButton2, onClose, setPromptItem };
+    };
+
+    it("should call onButton2 with the input value when Enter is pressed on the second button", () => {
+      const { onButton1, onButton2, setPromptItem } = renderTwoButtons({
+        input: { label: "Name", defaultValue: "start", validate: () => true },
+      });
+      const button2 = screen.getByTestId("prompt-button-no");
+      button2.focus();
+
+      fireEvent.keyDown(button2, { key: "Enter" });
+
+      expect(onButton2).toHaveBeenCalledTimes(1);
+      expect(onButton2).toHaveBeenCalledWith("start");
+      expect(onButton1).not.toHaveBeenCalled();
+      expect(setPromptItem).toHaveBeenCalledWith(null);
+    });
+
+    it("should run validation when Enter is pressed on a button", () => {
+      const onValidationError = vi.fn();
+      const { onButton2, setPromptItem } = renderTwoButtons({
+        input: {
+          label: "Name",
+          defaultValue: "",
+          validate: (value) => (value ? true : "required"),
+          onValidationError,
+        },
+      });
+      const button2 = screen.getByTestId("prompt-button-no");
+      button2.focus();
+
+      fireEvent.keyDown(button2, { key: "Enter" });
+
+      expect(onValidationError).toHaveBeenCalledWith("required");
+      expect(onButton2).not.toHaveBeenCalled();
+      expect(setPromptItem).not.toHaveBeenCalled();
+    });
+
+    it("should call onClose when Enter is pressed on the cancel button", () => {
+      const { onButton1, onClose } = renderTwoButtons();
+      const cancel = screen.getByTestId("prompt-button-cancel");
+      cancel.focus();
+
+      fireEvent.keyDown(cancel, { key: "Enter" });
+
+      expect(onClose).toHaveBeenCalledTimes(1);
+      expect(onButton1).not.toHaveBeenCalled();
+    });
+
+    it("should call onButton1 when Enter is pressed on the input", () => {
+      const { onButton1, onButton2 } = renderTwoButtons({
+        input: { label: "Name", defaultValue: "start", validate: () => true },
+      });
+
+      fireEvent.keyDown(screen.getByRole("textbox"), { key: "Enter" });
+
+      expect(onButton1).toHaveBeenCalledWith("start");
+      expect(onButton2).not.toHaveBeenCalled();
+    });
+
+    it("should do nothing on Enter in a timer-style prompt when no button is focused", () => {
+      const onButton1 = vi.fn();
+      const setPromptItem = vi.fn();
+      render(
+        <Prompt
+          open
+          onClose={vi.fn()}
+          promptItem={{
+            ...basePromptItem,
+            button1: "End timer",
+            button1Key: "pomodoro-end",
+            onButton1,
+            enterKeyTriggersButton: 2,
+          }}
+          setPromptItem={setPromptItem}
+          setContextMenu={vi.fn()}
+        />,
+      );
+
+      fireEvent.keyDown(screen.getByRole("dialog"), { key: "Enter" });
+
+      expect(onButton1).not.toHaveBeenCalled();
+      expect(setPromptItem).not.toHaveBeenCalled();
+    });
+
+    it("should press End timer on Enter in a timer-style prompt when that button is focused", () => {
+      const onButton1 = vi.fn();
+      const setPromptItem = vi.fn();
+      render(
+        <Prompt
+          open
+          onClose={vi.fn()}
+          promptItem={{
+            ...basePromptItem,
+            button1: "End timer",
+            button1Key: "pomodoro-end",
+            onButton1,
+            enterKeyTriggersButton: 2,
+          }}
+          setPromptItem={setPromptItem}
+          setContextMenu={vi.fn()}
+        />,
+      );
+      const endButton = screen.getByTestId("prompt-button-pomodoro-end");
+      endButton.focus();
+
+      fireEvent.keyDown(endButton, { key: "Enter" });
+
+      expect(onButton1).toHaveBeenCalledTimes(1);
+      expect(setPromptItem).toHaveBeenCalledWith(null);
+    });
+  });
+
   it("should treat the Return key the same as Enter", () => {
     // CHARACTERIZATION: records current behavior; suspected bug, to be fixed in a later phase
     // "Return" is not a standard KeyboardEvent.key value, so this branch is suspected dead code.

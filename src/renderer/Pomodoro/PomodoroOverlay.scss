@@ -10,6 +10,8 @@
 .row[data-pomodoro-active] {
   position: relative;
   z-index: 12;
+  // Mouse clicks fall through to the dim layer; Row.tsx sets inert to block Tab
+  pointer-events: none;
 }
 
 // A sibling of the dim layer, not a child, so the box is not trapped in its stacking context.

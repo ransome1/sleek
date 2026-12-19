@@ -10,14 +10,18 @@ function applyAttributes(todoObjects: TodoObject[], filters: Filters) {
         const values = filter.value;
         const exclude = filter.exclude;
         if (key in todoObject && todoObject[key] !== null) {
-          const todoValue = String(todoObject[key]);
+          const todoValue = todoObject[key];
+          const isExactMatch = (value: string): boolean =>
+            Array.isArray(todoValue)
+              ? todoValue.some((item) => String(item) === value)
+              : String(todoValue) === value;
           if (exclude) {
-            if (values.some((value) => todoValue.includes(value))) {
+            if (values.some(isExactMatch)) {
               match = false;
               break;
             }
           } else {
-            if (!values.some((value) => todoValue.includes(value))) {
+            if (!values.some(isExactMatch)) {
               match = false;
               break;
             }

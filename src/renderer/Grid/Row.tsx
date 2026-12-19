@@ -192,15 +192,17 @@ const Row: React.FC<RowProps> = memo(
       }
     };
 
+    // The open row stays visible above the dim layer but takes no input (inert blocks Tab)
+    const isPomodoroRow = openRowLineNumber === todoObject.lineNumber;
+
     return (
       <>
         <li
           tabIndex={0}
           key={todoObject.lineNumber}
           className="row"
-          data-pomodoro-active={
-            openRowLineNumber === todoObject.lineNumber || undefined
-          }
+          data-pomodoro-active={isPomodoroRow || undefined}
+          inert={isPomodoroRow}
           data-complete={todoObject.complete}
           data-hidden={todoObject.hidden}
           onClick={(event) => handleRowClick(event)}

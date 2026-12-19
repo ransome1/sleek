@@ -160,6 +160,19 @@ describe("PomodoroOverlay", () => {
     expect(rows[1]).not.toHaveAttribute("data-pomodoro-active");
   });
 
+  it("should make only the open row inert while the overlay is open", () => {
+    render(<Harness />);
+    const rows = screen.getAllByTestId("datagrid-row");
+    expect(rows[1]).not.toHaveAttribute("inert");
+
+    fireEvent.click(screen.getAllByTestId("datagrid-button-pm-start")[1]);
+    expect(rows[0]).not.toHaveAttribute("inert");
+    expect(rows[1]).toHaveAttribute("inert");
+
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(rows[1]).not.toHaveAttribute("inert");
+  });
+
   it("should call onEscape when Escape is pressed", () => {
     render(<Harness />);
     fireEvent.click(screen.getAllByTestId("datagrid-button-pm-start")[0]);
