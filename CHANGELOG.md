@@ -9,6 +9,10 @@ All notable changes to sleek will be documented in this file. The format is base
 - Pomodoro timer for todos with a `pm:` value. The format is `pm:N`, where N is the number of finished pomodori, and `pm:0` is valid. A pomodoro chip shows N. Click the red start button to open a full-screen timer with a countdown. When the countdown reaches 00:00, one finished pomodoro is added to the todo and a notification is shown. You can pause, resume, end, and run the timer again. The timer length is set with `pomodoroDuration` in the format MM:SS, default 25:00.
 - Sounds play when a pomodoro starts and when it ends.
 
+### Enhanced
+
+- The macOS app icon now fills its full area, like the icons of other apps.
+
 ## [2.3.0]
 
 ### Added
