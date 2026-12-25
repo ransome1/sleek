@@ -59,6 +59,7 @@ button:hover:not(.MuiIconButton-root) {
     button {
       color: white;
       background: var(--color1);
+      border: 1px solid var(--semantic-primary);
     }
   }
   .selected.excluded {

@@ -42,6 +42,9 @@ const baseTheme: Theme = createTheme({
         paper: {
           backgroundColor: colors.theme.light.surfaceVariant,
         },
+        tag: {
+          border: `1px solid ${colors.semantic.primary}`,
+        },
       },
     },
     MuiLink: {
@@ -108,6 +111,9 @@ const dark: Theme = createTheme({
       styleOverrides: {
         paper: {
           backgroundColor: colors.theme.dark.background,
+        },
+        tag: {
+          border: `1px solid ${colors.semantic.primary}`,
         },
       },
     },
